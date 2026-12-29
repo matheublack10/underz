@@ -1,4 +1,4 @@
-/* UNDERZ — CIDADE: uma janela só, sem rolagem. O mapa noturno de São Paulo (fictícia)
+/* UNDERZ — CIDADE: uma janela só, sem rolagem. O mapa noturno de São Paulo
  * arrasta e amplia; ao lado (embaixo, no celular) os rolês de hoje e em breve,
  * ou a ficha do lugar escolhido.
  */
@@ -117,7 +117,7 @@
       const next = UZ.World.upcomingEvents(14).filter((e) => e.poi === id && e.day > st.time.day).slice(0, 6);
       const mine = st.cal.filter((e) => e.where === id && !today.concat(next).some((x) => x.id === e.ref) && ((e.status === 'pendente' && e.day >= st.time.day) || (e.status === 'feito' && e.day >= st.time.day - 1 && e.res)));
       const info = poi.studio ? [['Qualidade', poi.studio.q], ['Diária', U.money(poi.studio.price)]] : [poi.cap ? ['Capacidade', U.full(poi.cap)] : null, poi.rent ? ['Aluguel', U.money(poi.rent)] : null].filter(Boolean);
-      l.push(info.length ? UI.nums(info) : h('p.cid-desc', poi.desc));
+      if (info.length) l.push(UI.nums(info)); if (!info.length || poi.real) l.push(h('p.cid-desc', poi.desc));
       parte('Hoje', today.map((e) => WorldUI.eventRow(e, true)));
       parte('O que fazer', WorldUI.actions(poi));
       parte('Seus compromissos', mine.map((e) => h('div.cid-comp' + (e.status === 'feito' ? '.feito' : ''), WorldUI.data(e.day),
@@ -261,9 +261,7 @@
       const curso = (x, sub) => b(x.nome, sub, () => WorldUI.act(W.study(x.id)), { en: x.energy, rs: x.price });
       switch (poi.type) {
         case 'praca': a.push(b('Treinar freestyle na roda', 'Melhora a habilidade', () => WorldUI.act(W.practice()), { en: C.praticar }), meet()); break;
-        case 'casa_show': a.push(meet()); break;
-        case 'bar': a.push(meet()); break;
-        case 'galpao': a.push(meet()); break;
+        case 'casa_show': case 'bar': case 'galpao': case 'rua': case 'vale': case 'galeria': a.push(meet()); break;
         case 'parque': a.push(b('Caminhar e respirar', 'Recupera bem-estar', () => WorldUI.act(W.park(poi.id)), { en: C.parque, rs: 0 })); break;
         case 'escola': UZ.DATA.study.filter((x) => x.where === 'escola').forEach((x) => a.push(curso(x, 'Habilidade'))); break;
         case 'biblioteca': UZ.DATA.study.filter((x) => x.where === 'biblioteca').forEach((x) => a.push(curso(x, 'Habilidade'))); break;
@@ -351,7 +349,7 @@
       const v = Mapa.prende(Mapa.v), k = Mapa.k = Math.min(Mapa.W / L, Mapa.H / A) * v.z;
       const X = Mapa.X = (x) => (x - v.cx) * k + Mapa.W / 2, Y = Mapa.Y = (y) => (y - v.cy) * k + Mapa.H / 2;
       Mapa.g.setAttribute('transform', `translate(${X(0).toFixed(2)} ${Y(0).toFixed(2)}) scale(${k.toFixed(4)})`);
-      const mini = U.clamp(k / .36, .55, 1), n = U.clamp(27 * k, 15, 36) * mini; Mapa.n = n; Mapa.f = U.clamp(38 * k, 32, 46) * mini; // cidade inteira no celular: marcas menores
+      const mini = U.clamp(k / .36, .55, 1), n = U.clamp(23 * k, 11, 36) * mini; Mapa.n = n; Mapa.f = U.clamp(38 * k, 32, 46) * mini; // cidade inteira no celular: marcas menores
       Mapa.el.style.setProperty('--n', n.toFixed(1) + 'px'); Mapa.el.style.setProperty('--f', Mapa.f.toFixed(1) + 'px');
       Mapa.el.classList.toggle('longe', n < 19); Mapa.el.classList.toggle('perto', k > 1.5);
       for (const id in Mapa.pts) { const o = Mapa.pts[id]; o.x = X(o.p.x); o.y = Y(o.p.y); o.b.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px)`; }

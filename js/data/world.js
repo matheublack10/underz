@@ -1,5 +1,6 @@
 /* UNDERZ — São Paulo estilizada: zonas, pontos de interesse, empregos e bicos.
- * A posição no mapa (x, y) vem de js/data/mapa.js. Todos os locais são fictícios.
+ * A posição no mapa (x, y) vem de js/data/mapa.js. Os locais com real: true existem
+ * de verdade (preço, lotação e agenda são do jogo); os outros são fictícios.
  */
 (function (G) {
   'use strict';
@@ -30,6 +31,9 @@
     academia: { nome: 'Academia', icon: 'academia' },
     loja: { nome: 'Loja', icon: 'loja' },
     quebrada: { nome: 'Contato', icon: 'risco' },
+    rua: { nome: 'Rua de rolê', icon: 'cidade' },
+    vale: { nome: 'Espaço aberto', icon: 'show' },
+    galeria: { nome: 'Galeria', icon: 'loja' },
   };
 
   UZ.DATA.pois = [
@@ -77,6 +81,34 @@
     { id: 'o_estadio', nome: 'Pavilhão Oeste Arena', zone: 'oeste', type: 'casa_show', tier: 5, cap: 20000, rent: 220000, desc: 'Palco dos grandes festivais.' },
   ];
 
+  // ---- Rolês reais de São Paulo ----
+  UZ.DATA.pois.push(
+    { id: 'p_vale', nome: 'Vale do Anhangabaú', zone: 'centro', type: 'vale', real: true, desc: 'O chão mais famoso do Centro. Palco da Virada Cultural e de roda de rima debaixo do viaduto.' },
+    { id: 'p_joia', nome: 'Cine Joia', zone: 'centro', type: 'casa_show', real: true, tier: 3, cap: 1200, rent: 18000, desc: 'Cinema antigo da Liberdade que virou casa de show.' },
+    { id: 'p_rock', nome: 'Galeria do Rock', zone: 'centro', type: 'galeria', real: true, desc: 'Andares de disco, tênis, camiseta e tatuagem. A cena se cruza na escada.' },
+    { id: 'p_roosevelt', nome: 'Praça Roosevelt', zone: 'centro', type: 'praca', real: true, desc: 'Skate, teatro, bar em volta e roda de rima no concreto.' },
+    { id: 'p_augusta', nome: 'Rua Augusta', zone: 'centro', type: 'rua', real: true, desc: 'Uma balada atrás da outra. A noite começa na calçada e ninguém sabe onde termina.' },
+    { id: 'p_ccsp', nome: 'Centro Cultural São Paulo', zone: 'centro', type: 'cultural', real: true, desc: 'Ensaio de dança no corredor, biblioteca, shows e oficinas do lado do metrô Vergueiro.' },
+    { id: 's_vibra', nome: 'Vibra São Paulo', zone: 'sul', type: 'casa_show', real: true, tier: 4, cap: 7000, rent: 70000, desc: 'Palco das grandes turnês na Zona Sul.' },
+    { id: 's_tokio', nome: 'Tokio Marine Hall', zone: 'sul', type: 'casa_show', real: true, tier: 4, cap: 4000, rent: 48000, desc: 'Casa grande de Santo Amaro, pista cheia em noite de rap.' },
+    { id: 's_interlagos', nome: 'Autódromo de Interlagos', zone: 'sul', type: 'casa_show', real: true, tier: 5, cap: 60000, desc: 'Onde a cidade recebe os maiores festivais do país.' },
+    { id: 's_santacruz', nome: 'Metrô Santa Cruz', zone: 'sul', type: 'praca', real: true, desc: 'A calçada que formou gerações de MCs. Batalha toda segunda.' },
+    { id: 's_anarosa', nome: 'Largo Ana Rosa', zone: 'sul', type: 'praca', real: true, desc: 'Do lado do metrô. Batalha toda quinta, sempre lotada.' },
+    { id: 's_ibira', nome: 'Parque Ibirapuera', zone: 'sul', type: 'parque', real: true, desc: 'O parque da cidade inteira: marquise, lago e gente de todo canto.' },
+    { id: 's_mboi', nome: 'Casa de Cultura M\'Boi Mirim', zone: 'sul', type: 'cultural', real: true, desc: 'Oficinas, samba, rap e sarau no Jardim São Luís.' },
+    { id: 'l_quimica', nome: 'Neo Química Arena', zone: 'leste', type: 'casa_show', real: true, tier: 5, cap: 48000, desc: 'O estádio de Itaquera. Show aqui é para quem chegou lá.' },
+    { id: 'l_penha', nome: 'Centro Cultural da Penha', zone: 'leste', type: 'cultural', real: true, desc: 'Teatro, biblioteca e estúdio público na Zona Leste.' },
+    { id: 'l_tiradentes', nome: 'Centro Cultural Cidade Tiradentes', zone: 'leste', type: 'cultural', real: true, desc: 'Cinema, oficinas e palco no extremo leste.' },
+    { id: 'n_ccj', nome: 'Centro Cultural da Juventude', zone: 'norte', type: 'cultural', real: true, desc: 'O CCJ da Cachoeirinha: oficinas grátis, estúdio e shows de rap.' },
+    { id: 'n_anhembi', nome: 'Sambódromo do Anhembi', zone: 'norte', type: 'casa_show', real: true, tier: 5, cap: 30000, desc: 'Do carnaval aos festivais, a avenida vira plateia.' },
+    { id: 'o_meretriz', nome: 'Meretriz', zone: 'oeste', type: 'rua', real: true, desc: 'Rua de bares perto do metrô Faria Lima. Tem o bar principal, mas o rolê é a rua inteira, com gente na calçada até de manhã.' },
+    { id: 'o_natura', nome: 'Casa Natura Musical', zone: 'oeste', type: 'casa_show', real: true, tier: 3, cap: 700, rent: 12000, desc: 'Casa de Pinheiros que abre espaço para som novo.' },
+    { id: 'o_carioca', nome: 'Carioca Club', zone: 'oeste', type: 'casa_show', real: true, tier: 3, cap: 1200, rent: 15000, desc: 'Pista clássica de Pinheiros: rap, samba e baile.' },
+    { id: 'o_audio', nome: 'Audio', zone: 'oeste', type: 'casa_show', real: true, tier: 3, cap: 3000, rent: 35000, desc: 'Barra Funda. Rap e trap até de madrugada.' },
+    { id: 'o_unimed', nome: 'Espaço Unimed', zone: 'oeste', type: 'casa_show', real: true, tier: 4, cap: 8000, rent: 80000, desc: 'Um dos maiores palcos fechados da cidade, na Barra Funda.' },
+    { id: 'o_dedge', nome: 'D-Edge', zone: 'oeste', type: 'casa_show', real: true, tier: 2, cap: 500, rent: 9000, desc: 'Balada de luz no teto e grave no peito, na Barra Funda.' },
+    { id: 'o_sesc', nome: 'Sesc Pompeia', zone: 'oeste', type: 'cultural', real: true, desc: 'Fábrica que virou centro cultural. Shows, oficinas e exposições.' },
+  );
   UZ.DATA.pois.forEach((p) => { [p.x, p.y] = UZ.DATA.mapa.lugares[p.id]; });
 
   // dias fixos das batalhas semanais (0=domingo)
@@ -86,6 +118,15 @@
     { poi: 'p_se', wd: 4, nome: 'Batalha do Relógio' },
     { poi: 'l_praca', wd: 6, nome: 'Batalha Fim de Linha' },
     { poi: 'l_praca2', wd: 0, nome: 'Batalha da Esperança' },
+    { poi: 's_santacruz', wd: 1, nome: 'Batalha do Santa Cruz', real: true },
+    { poi: 's_anarosa', wd: 4, nome: 'Batalha do Ana Rosa', real: true },
+  ];
+  // rolê de rua: entrada livre. wd = dias em que pode rolar, ch = chance
+  UZ.DATA.roleRua = [
+    { poi: 'o_meretriz', wd: [4, 5, 6], ch: 0.6, nomes: ['Noite na Meretriz', 'Esquenta na Meretriz', 'After na Meretriz'] },
+    { poi: 'p_augusta', wd: [5, 6], ch: 0.45, nomes: ['Noite na Augusta', 'Augusta de ponta a ponta'] },
+    { poi: 'p_roosevelt', wd: [5, 0], ch: 0.35, nomes: ['Roda na Roosevelt', 'Som na Roosevelt'] },
+    { poi: 'p_vale', wd: [6, 0], ch: 0.3, nomes: ['Baile no Vale', 'Roda no Anhangabaú'] },
   ];
   UZ.DATA.weeklyOpenMics = [
     { poi: 's_bar', wd: 0, nome: 'Open mic do Tião' },

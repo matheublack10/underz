@@ -102,17 +102,21 @@ const vias = [
 
 // ---- lugares: bairro aproximado de cada um; depois se afastam até ter espaço ----
 const LUG = {
-  centro: { casa: [-46.6525, -23.5445], p_se: SE, p_galeria: [-46.641, -23.543], p_viaduto: [-46.625, -23.557], p_teatrao: [-46.645, -23.561], p_biblio: [-46.642, -23.551], p_cat: [-46.634, -23.533], p_casarao: [-46.654, -23.535], p_boate: [-46.656, -23.553] },
-  sul: { casa: [-46.775, -23.675], s_praca: [-46.70, -23.655], s_estudio: [-46.755, -23.69], s_bar: [-46.655, -23.65], s_galpao: [-46.73, -23.835], s_parque: [-46.70, -23.735], s_cultural: [-46.755, -23.64], s_contato: [-46.665, -23.775] },
-  leste: { casa: [-46.405, -23.585], l_praca: [-46.455, -23.54], l_praca2: [-46.525, -23.52], l_festival: [-46.43, -23.50], l_estudio: [-46.48, -23.61], l_galpao: [-46.59, -23.56], l_academia: [-46.555, -23.55], l_parque: [-46.475, -23.572] },
-  norte: { casa: [-46.69, -23.465], n_praca: [-46.62, -23.485], n_bar: [-46.735, -23.475], n_cultural: [-46.66, -23.475], n_casa: [-46.66, -23.502], n_parque: [-46.63, -23.445], n_estudio: [-46.585, -23.505] },
-  oeste: { casa: [-46.76, -23.572], o_estudio: [-46.70, -23.565], o_estudio2: [-46.735, -23.59], o_casa: [-46.69, -23.53], o_escola: [-46.70, -23.548], o_escrit: [-46.678, -23.59], o_shopping: [-46.67, -23.568], o_club: [-46.665, -23.522], o_parque: [-46.72, -23.545], o_estadio: [-46.785, -23.595] },
+  centro: { casa: [-46.6525, -23.5445], p_se: SE, p_galeria: [-46.641, -23.543], p_viaduto: [-46.625, -23.557], p_teatrao: [-46.645, -23.561], p_biblio: [-46.642, -23.551], p_cat: [-46.634, -23.533], p_casarao: [-46.654, -23.535], p_boate: [-46.656, -23.553],
+    p_vale: [-46.6367, -23.5455], p_joia: [-46.6359, -23.5533], p_rock: [-46.6391, -23.5443], p_roosevelt: [-46.6468, -23.5487], p_augusta: [-46.6515, -23.5515], p_ccsp: [-46.6402, -23.5706] },
+  sul: { casa: [-46.775, -23.675], s_praca: [-46.70, -23.655], s_estudio: [-46.755, -23.69], s_bar: [-46.655, -23.65], s_galpao: [-46.73, -23.835], s_parque: [-46.70, -23.735], s_cultural: [-46.755, -23.64], s_contato: [-46.665, -23.775],
+    s_vibra: [-46.7243, -23.6482], s_tokio: [-46.7206, -23.6388], s_interlagos: [-46.6969, -23.7018], s_santacruz: [-46.637, -23.598], s_anarosa: [-46.638, -23.5815], s_ibira: [-46.6585, -23.5877], s_mboi: [-46.7424, -23.6731] },
+  leste: { casa: [-46.405, -23.585], l_praca: [-46.455, -23.54], l_praca2: [-46.525, -23.52], l_festival: [-46.43, -23.50], l_estudio: [-46.48, -23.61], l_galpao: [-46.59, -23.56], l_academia: [-46.555, -23.55], l_parque: [-46.475, -23.572],
+    l_quimica: [-46.4743, -23.5453], l_penha: [-46.5485, -23.5258], l_tiradentes: [-46.3899, -23.5802] },
+  norte: { casa: [-46.69, -23.465], n_praca: [-46.62, -23.485], n_bar: [-46.735, -23.475], n_cultural: [-46.66, -23.475], n_casa: [-46.66, -23.502], n_parque: [-46.63, -23.445], n_estudio: [-46.585, -23.505], n_ccj: [-46.6704, -23.4759], n_anhembi: [-46.6452, -23.5165] },
+  oeste: { casa: [-46.76, -23.572], o_estudio: [-46.70, -23.565], o_estudio2: [-46.735, -23.59], o_casa: [-46.69, -23.53], o_escola: [-46.70, -23.548], o_escrit: [-46.678, -23.59], o_shopping: [-46.67, -23.568], o_club: [-46.665, -23.522], o_parque: [-46.72, -23.545], o_estadio: [-46.785, -23.595],
+    o_meretriz: [-46.6925, -23.567], o_natura: [-46.6908, -23.568], o_carioca: [-46.6948, -23.5693], o_audio: [-46.6696, -23.5284], o_unimed: [-46.668, -23.528], o_dedge: [-46.6622, -23.5281], o_sesc: [-46.6833, -23.5272] },
 };
 const dentro = (p, l) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; };
 const borda = (p, l) => Math.min(...l.map((a, i) => { const b = l[(i + 1) % l.length], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }));
 const pts = []; for (const z in LUG) for (const id in LUG[z]) pts.push({ z, id, p: geo(...LUG[z][id]) });
 const ok = (o, p) => dentro(p, zonas[o.z]) && borda(p, zonas[o.z]) > 15 && !represas.some((r) => dentro(p, r) || borda(p, r) < 12);
-const MIN = 50;
+const MIN = 42;
 for (let v = 0; v < 600; v++) for (const a of pts) {
   let mx = 0, my = 0; for (const b of pts) if (a !== b) { const dx = a.p[0] - b.p[0], dy = a.p[1] - b.p[1], d = Math.hypot(dx, dy) || 1; if (d < MIN) { mx += dx / d * (MIN - d) * .3; my += dy / d * (MIN - d) * .3; } }
   const n = [a.p[0] + mx, a.p[1] + my]; if (ok(a, n)) a.p = n; else if (!ok(a, a.p)) { let m = null, dm = 1e9; for (let r = 4; r < 160 && !m; r += 4) for (let g = 0; g < 24; g++) { const q = [a.p[0] + r * Math.cos(g * .2618), a.p[1] + r * Math.sin(g * .2618)]; if (ok(a, q) && r < dm) { m = q; dm = r; } } if (m) a.p = m; else console.log('fora', a.id); }

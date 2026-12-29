@@ -19,12 +19,26 @@
     tick(day) {
       const S = UZ.S();
       S.cityEvents = S.cityEvents.filter((e) => e.day >= day - 1);
+      // campanha começada antes dos rolês reais: completa os dias que já estavam sorteados
+      if (!S.flags.rolesReais) { if (S.cityGenUntil != null) for (let d = day + 1; d <= S.cityGenUntil; d++) World.genReais(d, true); S.flags.rolesReais = true; }
       const last = S.cityGenUntil == null ? day - 1 : S.cityGenUntil;
       for (let d = last + 1; d <= day + UZ.CFG.WORLD.cityEventsAhead; d++) World.genDay(d);
       S.cityGenUntil = day + UZ.CFG.WORLD.cityEventsAhead;
       World.illicitTick(day);
     },
+    /** ruas, Vale e Virada Cultural. velha = dia sorteado por uma versão anterior, sem as batalhas do metrô */
+    genReais(d, velha) {
+      const S = UZ.S(), wd = U.wd(d), dom = U.dom(d);
+      const add = (o) => S.cityEvents.push(Object.assign({ id: U.uid('ce'), day: d, price: 0, artists: [] }, o));
+      const gente = (n, a, b) => U.sample(UZ.Chars.activeArtists().filter((c) => c.art.tier >= a && c.art.tier <= b), n).map((c) => c.id);
+      if (velha) UZ.DATA.weeklyBattles.filter((b) => b.real && b.wd === wd).forEach((b) => add({ kind: 'batalha', nome: b.nome, poi: b.poi, tier: 0 }));
+      // Virada Cultural: terceiro sábado de maio e o domingo seguinte
+      const virada = U.month(d) === 4 && ((wd === 6 && dom >= 15 && dom <= 21) || (wd === 0 && dom >= 16 && dom <= 22));
+      if (virada) add({ kind: 'festival', nome: 'Virada Cultural', poi: 'p_vale', artists: gente(2, 0, 1).concat(gente(3, 1, 3)) });
+      UZ.DATA.roleRua.filter((r) => r.wd.includes(wd) && !(virada && r.poi === 'p_vale') && U.chance(r.ch)).forEach((r) => add({ kind: 'festa', nome: U.pick(r.nomes), poi: r.poi, artists: gente(U.ri(1, 2), 2, 4) }));
+    },
     genDay(d) {
+      World.genReais(d);
       const S = UZ.S(), wd = U.wd(d), dom = U.dom(d), mon = U.month(d);
       const add = (o) => S.cityEvents.push(Object.assign({ id: U.uid('ce'), day: d, price: 0, artists: [] }, o));
       UZ.DATA.weeklyBattles.filter((b) => b.wd === wd).forEach((b) => add({ kind: 'batalha', nome: b.nome, poi: b.poi, tier: 0 }));
@@ -32,7 +46,7 @@
       // seletiva mensal: primeiro sábado
       if (wd === 6 && dom <= 7) add({ kind: 'batalha', nome: 'Seletiva Regional de Rima', poi: U.pick(['l_praca', 's_praca', 'p_se']), tier: 1 });
       // estadual trimestral: segundo sábado de mar/jun/set/dez
-      if (wd === 6 && dom > 7 && dom <= 14 && [2, 5, 8, 11].includes(mon)) add({ kind: 'batalha', nome: 'Estadual de Rima', poi: 'p_teatrao', tier: 2 });
+      if (wd === 6 && dom > 7 && dom <= 14 && [2, 5, 8, 11].includes(mon)) add({ kind: 'batalha', nome: 'Estadual de Rima', poi: U.pick(['p_teatrao', 'p_vale']), tier: 2 });
       // final nacional: terceiro sábado de novembro
       if (wd === 6 && dom > 14 && dom <= 21 && mon === 10) add({ kind: 'batalha', nome: 'Final Nacional SP', poi: 'o_estadio', tier: 3 });
       const arts = UZ.Chars.activeArtists();
@@ -47,17 +61,17 @@
         }
       }
       // shows de NPCs em casas de show
-      if (U.chance(wd >= 4 || wd === 0 ? 0.7 : 0.25)) {
-        const v = U.pick(UZ.DATA.pois.filter((x) => x.type === 'casa_show' && x.tier <= 3));
-        const head = pickArts(1, v.tier >= 3 ? 1 : 2, v.tier >= 3 ? 2 : 3);
+      for (let k = U.chance(wd >= 4 || wd === 0 ? 0.7 : 0.25) ? (wd >= 5 && U.chance(0.4) ? 2 : 1) : 0; k > 0; k--) {
+        const v = U.pick(UZ.DATA.pois.filter((x) => x.type === 'casa_show' && x.tier <= 4 && !S.cityEvents.some((e) => e.day === d && e.poi === x.id)));
+        const head = pickArts(1, v.tier >= 4 ? 0 : v.tier >= 3 ? 1 : 2, v.tier >= 4 ? 1 : v.tier >= 3 ? 2 : 3);
         if (head.length) add({ kind: 'show', nome: `${UZ.Chars.name(head[0])} ao vivo`, poi: v.id, price: v.tier * 25, artists: head.concat(pickArts(1, 3, 4)) });
       }
       // festival mensal (último sábado)
       if (wd === 6 && dom > U.daysInMonth(d) - 7) {
-        add({ kind: 'festival', nome: U.pick(['Festival Periferia Viva', 'Garoa Fest', 'Concreto Sound', 'Festival Leste Vive', 'Rima & Raiz Fest']), poi: U.pick(['l_festival', 'o_estadio', 'p_teatrao']), price: U.pick([60, 90, 120]), artists: pickArts(2, 0, 1).concat(pickArts(3, 1, 3)) });
+        add({ kind: 'festival', nome: U.pick(['Festival Periferia Viva', 'Garoa Fest', 'Concreto Sound', 'Festival Leste Vive', 'Rima & Raiz Fest']), poi: U.pick(['l_festival', 'o_estadio', 'p_teatrao', 'p_vale', 's_interlagos', 'n_anhembi']), price: U.pick([60, 90, 120]), artists: pickArts(2, 0, 1).concat(pickArts(3, 1, 3)) });
       }
       // encontros de networking
-      if (wd === 2 && U.chance(0.6)) add({ kind: 'encontro', nome: U.pick(['Encontro de Beatmakers', 'Feira de Rap Independente', 'Roda de Conversa: Mercado da Música', 'Mostra de Clipes']), poi: U.pick(['p_casarao', 'n_cultural', 'o_escola', 's_cultural']), price: 0, artists: pickArts(2, 2, 4) });
+      if (wd === 2 && U.chance(0.6)) add({ kind: 'encontro', nome: U.pick(['Encontro de Beatmakers', 'Feira de Rap Independente', 'Roda de Conversa: Mercado da Música', 'Mostra de Clipes']), poi: U.pick(['p_casarao', 'n_cultural', 'o_escola', 's_cultural', 'p_ccsp', 'p_rock', 'o_sesc', 'n_ccj', 'l_penha', 'l_tiradentes', 's_mboi']), price: 0, artists: pickArts(2, 2, 4) });
     },
     /** marca um rolê futuro (ou de hoje) na agenda, com quem topou ir junto */
     scheduleRole(evId, withIds = []) {

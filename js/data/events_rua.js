@@ -13,7 +13,7 @@
 
   // ======================= NO SHOW =======================
   E({ id: 'sh_som_caiu', cat: 'carreira', tag: 'show', title: 'O som caiu', weight: 1.4,
-    text: (S, c) => `No meio do show na ${lugar(c.poi)} o som morre. Silêncio. Todo mundo olha pra você.`,
+    text: (S, c) => `No meio do show ${U.noNa(lugar(c.poi))} o som morre. Silêncio. Todo mundo olha pra você.`,
     choices: [
       { t: 'Rimar no gogó', fx: () => X.roll(0.3 + X.a().skill / 110) ? X.fx({ resp: 2.2, buzz: 3, fans: 25 }) + '. O público fez o beat na palma da mão.' : X.fx({ resp: -0.6, well: -2 }) + '. A voz não chegou no fundo.' },
       { t: 'Chamar o público pra cantar', fx: () => X.roll(0.35 + X.a().pop / 100) ? X.fx({ buzz: 2.5, well: 3 }) + '. Virou o melhor momento da noite.' : X.fx({ well: -3 }) + '. Ninguém sabia a letra.' },
@@ -45,7 +45,7 @@
       { t: 'Voltar com a que todo mundo sabe', fx: () => X.fx({ pop: 0.7, buzz: 1.5, fans: 15 }) },
       { t: 'Acenar e sair por cima', passive: true, fx: () => X.fx({ buzz: 0.8 }) } ] });
   E({ id: 'sh_cache', cat: 'dinheiro', tag: 'show', title: 'Cachê pela metade', weight: 0.9, cooldown: 40,
-    cond: (S, c) => c.tier >= 1, text: (S, c) => `O dono da ${lugar(c.poi)} diz que o caixa não fechou e pede de volta R$ 200 do seu cachê.`,
+    cond: (S, c) => c.tier >= 1 && !(UZ.World.poi(c.poi) || {}).real, text: (S, c) => `O dono da ${lugar(c.poi)} diz que o caixa não fechou e pede de volta R$ 200 do seu cachê.`,
     choices: [
       { t: 'Devolver e manter a porta aberta', req: paga(200), fx: () => X.fx({ money: [-200, 'show', 'Devolução de cachê'], pop: 0.4 }) },
       { t: 'Combinado é combinado', passive: true, fx: () => X.roll(0.6) ? X.fx({ resp: 0.7 }) : X.fx({ resp: 0.3, pop: -0.4 }) + '. Ele prometeu não te chamar mais.' },

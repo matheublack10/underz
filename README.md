@@ -2,8 +2,9 @@
 
 Simulador de carreira musical no underground de São Paulo, para navegador. Você cria um(a) artista e
 vive anos de carreira: compõe, grava e lança músicas; encara batalhas de rima, shows e confrontos;
-administra dinheiro, relações, imagem pública e bem-estar. Todos os artistas, marcas, lugares e
-organizações são fictícios.
+administra dinheiro, relações, imagem pública e bem-estar. Os artistas, marcas e organizações
+são fictícios. Alguns lugares famosos de São Paulo aparecem com o nome real, sem ligação com os
+estabelecimentos: lotação, preço e agenda são do jogo.
 
 **Jogue agora:** https://matheublack10.github.io/underz/
 
@@ -77,4 +78,4 @@ categoria, eventos mais frequentes, erros de execução e se o save sobrevive a 
 
 ## Mapa
 
-O formato da cidade e a divisão das zonas vêm dos dados abertos do [GeoSampa](https://geosampa.prefeitura.sp.gov.br), da Prefeitura de São Paulo. O Centro aparece ampliado para caberem os lugares do jogo, que são fictícios. Para gerar de novo: `tools/mapa.js`.
+O formato da cidade e a divisão das zonas vêm dos dados abertos do [GeoSampa](https://geosampa.prefeitura.sp.gov.br), da Prefeitura de São Paulo. O Centro aparece ampliado para caberem os lugares do jogo. Para gerar de novo: `tools/mapa.js`.

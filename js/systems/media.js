@@ -226,7 +226,7 @@
             Media.post({ author: 'page:' + page, text: U.tpl(list, cx), kind: 'pagina' });
           } else if (roll < 0.93 && evs.length) {
             const e = U.pick(evs);
-            Media.post({ author: 'page:' + UZ.World.poi(e.poi).nome, text: U.tpl(F.agenda, evCtx(e)), kind: 'agenda' });
+            Media.post({ author: 'page:' + (UZ.World.poi(e.poi).real ? 'Cena Paulista' : UZ.World.poi(e.poi).nome), text: U.tpl(F.agenda, evCtx(e)), kind: 'agenda' });
           } else {
             const t = U.tpl(F.loja, Media.ctx(null));
             Media.post({ author: 'page:' + (t.includes('Quarto Andar') ? 'Quarto Andar' : t.includes('MyCar') ? 'MyCar' : 'PicadilhaStore'), text: t, kind: 'loja' });

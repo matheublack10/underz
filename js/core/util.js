@@ -121,7 +121,7 @@
     dayNameLong: (w) => DIAS_LONGO[w],
     dname: (day) => DIAS[U.wd(day)],
     // preposição certa antes do nome de um lugar: 'na Casa X', 'no Bar Y'
-    noNa: (nome) => (/^(Praça|Galeria|Biblioteca|Central|Esquina|Quadra|Arena|Academia|Fábrica|Casa|Cápsula|Escola|Rua|Laje|Feira|Ocupação|Estação|Vila|Associação|Tenda|Sala|Usina)\b/.test(nome) ? 'na ' : 'no ') + nome,
+    noNa: (nome) => (/^(Praça|Galeria|Biblioteca|Central|Esquina|Quadra|Arena|Academia|Fábrica|Casa|Cápsula|Escola|Rua|Laje|Feira|Ocupação|Estação|Vila|Associação|Tenda|Sala|Usina|Meretriz|Audio|Vibra|D-Edge|Neo)\b/.test(nome) ? 'na ' : 'no ') + nome,
     // dia como se fala numa conversa: hoje, amanhã, sábado, quinta
     fala: (day) => { const t = UZ.S ? UZ.S().time.day : null; if (day === t) return 'hoje'; if (day === t + 1) return 'amanhã'; return DIAS_LONGO[U.wd(day)].replace('-feira', ''); },
     mname: (day) => MESES[U.month(day)],

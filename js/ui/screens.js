@@ -60,7 +60,7 @@
           h('button.btn.sm.ink', { 'aria-label': 'Continuar ' + c.nome, onclick: (e) => Screens.load(c.id, e.currentTarget) }, 'Continuar'),
           Screens.botaoExcluir(c))))));
       root.append(h('footer.tl-pe', h('p', UZ.Save.persistent ? 'O jogo salva sozinho neste navegador.' : 'Este navegador não permite salvar. Use o código de backup para não perder a campanha.'),
-        h('p', 'Todos os artistas, marcas, lugares e organizações do jogo são fictícios.')));
+        h('p', 'Artistas, marcas e histórias são fictícios. Alguns lugares existem de verdade, mas o que acontece neles no jogo é inventado, sem ligação com os estabelecimentos.')));
     },
     botaoExcluir(m) {
       return h('button.tl-excluir', { 'aria-label': 'Excluir campanha de ' + m.nome, title: 'Excluir campanha', onclick: () => UI.ask('Excluir campanha?', `"${m.nome}" será apagada deste navegador para sempre. Exporte um código antes se quiser guardar.`, async () => { await UZ.Save.remove(m.id); Screens.title(); }, { danger: true, yes: 'Excluir' }) }, icon('close'), h('span', 'Excluir'));

@@ -70,7 +70,7 @@
         const date = Career.freeDay(day, 5, 18); if (date == null) continue;
         const fee = Career.showFee(t.id);
         const crowd = U.ri(...t.crowd);
-        Career.addOffer('show', { tier: t.id, poi: venue.id, date, fee, crowd }, 4, `Convite: show no ${venue.nome} (${t.nome}) em ${U.fmtDate(date, { short: true })} — cachê ${U.money(fee)}`);
+        Career.addOffer('show', { tier: t.id, poi: venue.id, date, fee, crowd }, 4, `Convite: show ${U.noNa(venue.nome)} (${t.nome}) em ${U.fmtDate(date, { short: true })} — cachê ${U.money(fee)}`);
       }
     },
     acceptShow(id) {

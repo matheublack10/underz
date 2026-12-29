@@ -19,7 +19,7 @@
 .cid-ponto { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; outline: 0; }
 .cid-selo { position: absolute; display: grid; place-items: center; width: var(--n); height: var(--n); left: calc(var(--n) / -2); top: calc(var(--n) / -2); background: var(--preto); color: var(--tinta-2); border: 2px solid var(--tinta-3); transition: transform var(--medio) var(--mola); }
 .cid-selo svg { width: 66%; height: 66%; stroke-width: 2.4; }
-.longe .cid-ponto:not(.hoje, .meu, .sel, .luz) .cid-selo { background: var(--tinta-2); border: 3px solid var(--preto); } .longe .cid-ponto:not(.hoje, .meu, .sel, .luz) svg { display: none; }
+.longe .cid-ponto:not(.hoje, .meu, .sel, .luz) .cid-selo { background: var(--tinta-2); border: 2px solid var(--preto); } .longe .cid-ponto:not(.hoje, .meu, .sel, .luz) svg { display: none; }
 .cid-ponto:is(.hoje, .meu, .sel, .luz) .cid-selo { width: var(--f); height: var(--f); left: calc(var(--f) / -2); top: calc(var(--f) / -2); }
 .cid-ponto.hoje .cid-selo { background: var(--mag); color: #fff; border-color: var(--preto); clip-path: polygon(6% 0, 100% 5%, 94% 100%, 0 93%); }
 .cid-ponto.meu .cid-selo { background: var(--tinta); color: var(--preto); border-color: var(--preto); clip-path: polygon(0 6%, 95% 0, 100% 94%, 5% 100%); }
