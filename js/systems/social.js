@@ -221,12 +221,14 @@
   const Corre = {
     TIPOS: CORRES,
     feitos: () => S().stats.corres || 0,
+    /** dias desde o último corre (infinito para quem nunca fez) */
+    dias: () => { const s = S(), d = (s.player.last || {}).corre; return !Corre.feitos() || d == null ? Infinity : s.time.day - d; },
     risco(k) { const p = S().player; return U.clamp(CORRES[k].cai + (p.heat || 0) / 260 + (p.attrs.pop > 40 ? 0.05 : 0) - Math.min(0.08, Corre.feitos() * 0.004), 0.03, 0.85); },
     trava(k) { const C = CORRES[k], n = C.pe - Corre.feitos(), d = S().daily; return n > 0 ? `Faltam ${n} ${n === 1 ? 'corre' : 'corres'} para confiarem em você.` : d.corre ? 'Já deu por hoje.' : S().player.energy < C.en ? 'Sem energia.' : null; },
     fazer(k) {
       const s = S(), p = s.player, C = CORRES[k], t = Corre.trava(k); if (t) return { ok: false, msg: t };
       const r = Corre.risco(k); if (!UZ.Time.spend(C.en, 'Corre')) return { ok: false, msg: 'Sem energia.' };
-      s.daily.corre = 1; s.stats.corres = Corre.feitos() + 1; UZ.World.contatoCorre();
+      s.daily.corre = 1; s.stats.corres = Corre.feitos() + 1; p.last.corre = s.time.day; UZ.World.contatoCorre();
       const caiu = U.chance(r); p.heat = Math.min(100, (p.heat || 0) + U.rf(...C.calor) * (caiu ? 1.5 : 1)); ch('well', C.well * (caiu ? 1.8 : 1), 'Tensão do corre'); if (C.resp) ch('resp', C.resp, 'Corre por fora');
       if (caiu) {
         if (U.chance(0.35 + C.cai)) { UZ.Events.trigger('flagrante', {}, true); p.heat = Math.max(0, p.heat - 40); return { ok: true, bad: true, msg: 'Deu errado. Você foi levado para prestar depoimento.' }; }

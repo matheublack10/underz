@@ -302,7 +302,7 @@
       p.heat = Math.min(100, (p.heat || 0) + U.rf(...I.heatGain) * (p.attrs.pop > 40 ? 1.3 : 1));
       UZ.Econ.tx(pay, 'ilicito', 'Corre por fora');
       UZ.Attr.change('well', -2.5, 'Tensão do corre');
-      S.stats.corres = (S.stats.corres || 0) + 1;
+      S.stats.corres = (S.stats.corres || 0) + 1; p.last.corre = S.time.day;
       World.contatoCorre();
       return { ok: true, msg: `Você fez um corre arriscado: +${U.money(pay)}. Calor: ${Math.round(p.heat)}/100. Quanto mais calor, maior o risco.` };
     },
@@ -318,9 +318,10 @@
     illicitTick(day) {
       const S = UZ.S(), p = S.player, I = UZ.CFG.ILLICIT;
       if (!p.heat) return;
-      if (U.chance(p.heat * p.heat * I.bustK)) { UZ.Events.trigger('flagrante', {}); p.heat = Math.max(0, p.heat - 40); return; }
-      p.heat = Math.max(0, p.heat - I.heatDecay);
-      if (p.heat > 35 && U.chance(0.02)) UZ.Events.trigger('familia_desconfia', {});
+      const dias = UZ.Corre.dias(), parado = dias > I.esfria; // quem parou não é mais abordado nem cobrado em casa
+      if (!parado && U.chance(p.heat * p.heat * I.bustK)) { UZ.Events.trigger('flagrante', {}); p.heat = Math.max(0, p.heat - 40); return; }
+      p.heat = Math.max(0, p.heat - I.heatDecay * (parado ? 3 : 1));
+      if (!parado && p.heat > 35 && S.time.day - dias > (S.flags.parouCorre ?? -1) && U.chance(0.02)) UZ.Events.trigger('familia_desconfia', {});
     },
 
     // ======================= ROTINA =======================

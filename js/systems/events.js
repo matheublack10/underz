@@ -139,14 +139,14 @@
         Events.choose(p.iid, idx >= 0 ? idx : t ? t.choices.length - 1 : 0);
       });
     },
-    // sorteio diário
+    // sorteio diário (evento com tag só sai na hora: depois de um show, festa, rolê, corre...)
     daily(day) {
       const S = UZ.S();
       Events.expireOld();
       if (day < 2) return;
       if (S.pending.length >= 2) return;
       if (!U.chance(UZ.CFG.EVENTS.dailyChance)) return;
-      const pool = UZ.DATA.events.filter((t) => !t.trigger && Events.eligible(t, S, {}));
+      const pool = UZ.DATA.events.filter((t) => !t.trigger && !t.tag && Events.eligible(t, S, {}));
       for (let tries = 0; tries < 4 && pool.length; tries++) {
         const t = U.pickW(pool, (t) => (typeof t.weight === 'function' ? t.weight(S) : t.weight || 1));
         if (!t) return;

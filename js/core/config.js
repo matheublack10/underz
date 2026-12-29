@@ -203,6 +203,7 @@
       payout: [350, 1400],
       heatGain: [12, 22],
       heatDecay: 0.8,
+      esfria: 7, // dias sem corre para pararem de te procurar
       bustK: 1 / 36000, // chance diária = heat² * bustK
     },
   };

@@ -376,6 +376,8 @@
         const fr = UZ.Rel.contacts().filter((x) => x.c.role === 'amigo').map((x) => x.c);
         if (!fr.some((c) => c.romanceable && UZ.Chars.likes(c))) UZ.Chars.romanceFriends(fr);
       }
+      // cobrança por corre que ficou na fila de quem nunca fez ou já parou
+      if (UZ.Corre.dias() > 1) S.pending = S.pending.filter((x) => (UZ.Events.get(x.id) || {}).tag !== 'corre');
       UZ.Attr.recalc();
       return true;
     },

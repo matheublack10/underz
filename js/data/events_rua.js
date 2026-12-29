@@ -226,7 +226,7 @@
   // ======================= CORRE =======================
   E({ id: 'cr_amigo', cat: 'ilicito', tag: 'corre', title: 'Ficou sabendo', weight: 1.4, bind: comAmigo(2), text: (S, c) => `${X.n(c.npc)} descobriu de onde veio o dinheiro: "Você tem talento. Pra que isso?"`,
     choices: [
-      { t: 'Prometer parar', fx: (S, c) => { X.p().heat = Math.max(0, (X.p().heat || 0) - 6); return X.fx({ rel: [[c.npc, 0.5]], well: 2 }); } },
+      { t: 'Prometer parar', fx: (S, c) => { X.p().heat = Math.max(0, (X.p().heat || 0) - 6); S.flags.parouCorre = S.time.day; return X.fx({ rel: [[c.npc, 0.5]], well: 2 }); } },
       { t: 'Dizer que é só por enquanto', passive: true, fx: (S, c) => X.fx({ rel: [[c.npc, -0.3]], well: -1 }) },
       { t: 'Mandar cuidar da própria vida', fx: (S, c) => X.fx({ rel: [[c.npc, -1.2, true]] }) } ] });
   E({ id: 'cr_cobranca', cat: 'ilicito', tag: 'corre', title: 'Querem uma parte', weight: 1.1, text: () => 'Alguém que você não conhece sabe seu nome, seu endereço e quer uma parte.',
