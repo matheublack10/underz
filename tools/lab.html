@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><title>UNDERZ lab</title>
+<script>
+/* Laboratório: abre o jogo com um save pronto e SEM gravar nada no navegador.
+   tools/lab.html?save=novo|meio|topo   (sem save = tela inicial)   &pend=1 mantém decisões pendentes */
+(async () => {
+  const q = new URLSearchParams(location.search), save = q.get('save');
+  let s = await (await fetch('/index.html', { cache: 'no-store' })).text();
+  const data = save ? await (await fetch('/tools/saves/' + save + '.json')).text() : 'null';
+  s = s.replace('<head>', '<head><base href="/">')
+    .replace(/<script src="js\/ui\/main\.js[^>]*><\/script>/, `<script>window.LAB=${data.replace(/</g, '\\u003c')};
+      UZ.Save.now=async()=>{};UZ.Save.auto=()=>{};UZ.Save.list=async()=>[];UZ.Save.remove=async()=>{};<\/script>
+      ${save ? '<script>UZ.setState(window.LAB);UZ.S().flags.seenHelp=true;' + (q.get('pend') ? '' : 'UZ.S().pending=[];') + 'UZ.Attr.recalc();UZ.Hub.mount();<\/script>' : '$&'}`);
+  document.open(); document.write(s); document.close();
+})();
+</script>

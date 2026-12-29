@@ -1,0 +1,136 @@
+# UNDERZ — Parâmetros de balanceamento
+
+Todos os números vivem em `js/core/config.js` (`UZ.CFG`). Nenhum sistema usa número mágico de
+balanceamento fora dele (exceto efeitos pontuais de cada evento, que ficam no próprio modelo).
+
+## Início (`START`)
+
+| Parâmetro | Valor | Comentário |
+|---|---|---|
+| Data | 04/01/2027 | segunda-feira |
+| Saldo | R$ 900 | + R$ 300/mês de ajuda da família enquanto mora com ela |
+| Seguidores | 500 | Socialgram |
+| Bem-estar | 50% | 4 barras de energia |
+| Respeito | 12 | |
+| Habilidade | 14 + bônus da origem | |
+
+## Energia (`ENERGY`)
+
+Barras = mín(6, 2 + piso(bem-estar/20)) → 2/3/4/5/6 nas faixas do GDD.
+Custos: bico 1, estudar curso 2, estudar livre 1, praticar 1, compor 1, visitar 1, encontro 2,
+conhecer gente 2, rolê 2, batalha 2, show 2, festival 3, gravação 2, evento próprio 3, corre 2,
+clipe 2, descansar 1, procurar emprego 1. Ações gratuitas com limite diário: 3 posts, 8 mensagens
+(no máximo 1 conversa por pessoa por dia, +0,09 coração), 1 encontro pessoal por pessoa por dia,
+2 práticas com benefício, 3 entrevistas de emprego. Rolê junto: +0,42 coração (+0,48 com quem você namora).
+
+## Atributos (`ATTR`)
+
+- **Influência**: pesos 0,35 / 0,30 / 0,15 / 0,15 / 0,05.
+- **Popularidade**: 21 pontos por década de seguidores a partir de 200 (500 → ~8, 10 mil → ~36,
+  100 mil → ~57, 1 milhão → ~78) + até 10 pontos de buzz (decai 6%/dia).
+- **Habilidade**: ganho × (1 − skill/100)^1,9 ÷ (1 + carga recente/4). A carga cai 10% ao dia,
+  então estudar 8 horas por dia rende pouco mais que estudar 2.
+- **Respeito**: ganho × (1 − resp/125); perdas escalam com o respeito atual (0,55 + resp/160).
+- **Seguidores**: ganho × (1 + fãs/60 mil)^−0,6 × (1 − fãs/12 mi). Perda diária 0,04% base,
+  0,22% em inatividade (sem lançar 60 dias, sem show 30, sem post 10), maior para perfis enormes.
+- **Bem-estar**: deriva 10%/dia para a linha de base. Base 48 + vínculos (−8…+15) + namoro (+6/−4)
+  + inimizades (−2 cada, até −8) + dívida (−8 −1,2 por mil, até −18) + reserva (+4) / aperto (−3)
+  + cansaço (−2,2 por dia de energia zerada seguida, até −12) + casa + humores temporários.
+  Ganhos acima da base perdem força até zerar 30 pontos acima.
+- **Life Style**: roupas (peso decrescente 1 / 0,45 / 0,2…, teto 38, perdem frescor em 18 meses),
+  casa (teto 40), veículos (teto 26), marca própria e extras.
+
+## Economia (`ECON`)
+
+| Parâmetro | Valor |
+|---|---|
+| Custo de vida mensal | 520 + LS² × 1,15 (morando com a família paga 45%) |
+| Transporte | R$ 9 por saída sem veículo |
+| Cheque especial | 6% a.m., incidindo no máximo sobre R$ 8 mil |
+| Limite de crédito | −R$ 2.500 (compras bloqueadas abaixo) |
+| Despejo | dívida de −R$ 4.000 em imóvel alugado |
+| Royalties | R$ 0,008 por stream (pagos dia 15) |
+| Revenda | roupas 25%, imóveis 90%, veículos depreciam 13%/ano |
+| Manutenção | veículo 0,65% do valor/mês, imóvel 0,28%/mês |
+
+## Música (`MUSIC`)
+
+Qualidade = beat 30% + letra 30% + voz 25% + mix 15% (+ feat). Potencial comercial separado:
+refrão/hook, tendência do estilo, tema, divulgação (5,5 ouvintes por R$ na 1ª semana), clipe
+(até +25% no pico), alcance (33% dos seguidores no pico), gravadora. Decaimento diário 0,885 com
+cauda longa de 2,8%. Chances: viral 0,1%/dia, ressurgir 0,07%/semana, radar de curadoria 35% para
+qualidade ≥ 70.
+
+## Shows (`SHOWS`) e batalhas (`BATTLES`)
+
+Cachê base = 90 × e^(0,075 × influência) × multiplicador do nível, limitado por teto do nível.
+Equipe consome 0–40% do cachê. Faltar custa −5 de respeito.
+
+| Nível | Público | Exige (pop/resp/hab) | Teto de cachê |
+|---|---|---|---|
+| Open mic | 25–70 | — | — |
+| Bar / sarau | 60–160 | 12/14/15 | R$ 650 |
+| Casa pequena | 150–400 | 24/24/25 | R$ 2.200 |
+| Casa média | 400–1.200 | 38/35/35 | R$ 9.000 |
+| Festival | 1.500–6.000 | 35/50/40 | R$ 30.000 |
+| Arena | 8.000–30.000 | 72/55/60 | R$ 110.000 |
+
+Batalhas: praça (R$ 80–250), seletiva (resp 22, R$ 400–900), estadual (resp 40 + 4 títulos,
+R$ 2.500–4.000), nacional (resp 55 + 10 títulos, R$ 9–15 mil).
+
+Minigame de batalha: nota = pontos dos versos × 0,55 + habilidade × 0,3; adversário = nível × 1,1
++ 8 ± 8. Um bom jogador com habilidade baixa vence a praça; para a final nacional é preciso jogar
+bem **e** ter habilidade.
+
+## Relações (`REL`)
+
+Família e amigos começam com 3,2 corações. Visita ≥ 2, namoro ≥ 5. Esfriamento após carência
+(40 dias com 1 coração… 12 dias com 5) a 0,018 coração/dia. Amizade que zera tem 35% de chance
+de virar inimizade.
+
+## Mundo (`WORLD`)
+
+112 artistas iniciais, ~1,6 novatos por mês, até ~165 ativos (os esquecidos se aposentam),
+parada com 50 músicas, premiação em dezembro.
+
+## Resultados das simulações (3 anos, robôs jogando todos os dias)
+
+`node tools/sim.js 3 1 <estratégia>` — 0 erros de execução e save íntegro em todas.
+
+| Estratégia | Saldo final | Seguidores | Pop | Resp | Hab | Observação |
+|---|---|---|---|---|---|---|
+| músico | R$ 112 mil | 130 mil | 68 | 54 | 78 | 16 lançamentos, profissionais caros |
+| CLT + música | R$ 243 mil | 76 mil | 62 | 38 | 76 | cresce mais devagar, sobrecarga pesa no bem-estar |
+| batalha | R$ 321 mil | 101 mil | 66 | 60 | 79 | respeito alto, poucos lançamentos |
+| comercial | R$ 410 mil | 137 mil | 67 | 76 | 78 | shows grandes; gasta muito com equipe |
+| parado | −R$ 53 mil | 1,7 mil | 19 | 19 | 31 | só eventos: dívida, juros e agiota |
+| exploit | R$ 60 mil | 129 mil | 68 | 13 | 76 | corre ilícito: R$ 218 mil entrando, R$ 156 mil em multas, respeito destruído por polêmicas |
+
+Leitura: o primeiro semestre é de sobrevivência (saldo de R$ 2–5 mil); o primeiro ano fecha
+entre R$ 4 mil e R$ 50 mil conforme o caminho; ninguém fica milionário em semanas. Os robôs
+jogam de forma incansável e ótima — um jogador humano progride mais devagar. Caminhos diferentes
+chegam a perfis diferentes (respeito × dinheiro × alcance), sem uma estratégia dominante em
+todos os eixos.
+
+## Longo prazo (10 anos, robô comercial)
+
+| Ano | Saldo | Seguidores | Pop | Resp |
+|---|---|---|---|---|
+| 1 | R$ 43 mil | 13 mil | 44 | 33 |
+| 3 | R$ 325 mil | 136 mil | 69 | 84 |
+| 5 | R$ 1,75 mi | 399 mil | 79 | 80 |
+| 10 | R$ 7 mi | 1,18 mi | 88 | 89 |
+
+O primeiro milhão chega por volta do 5º ano jogando de forma ótima todos os dias, já no topo da
+cena (arenas, publicidade, royalties de um catálogo de ~50 lançamentos). O robô nunca compra
+imóvel nem carro, então acumula tudo; um jogador que investe em patrimônio e Life Style tem saldo
+bem menor. Os maiores artistas fictícios ficam na faixa de 0,9–1,8 mi de seguidores.
+
+## Tamanho do save
+
+~2 MB em 3 anos e ~4 MB em 10 anos, a maior parte o catálogo de músicas dos ~160 artistas.
+IndexedDB (padrão) comporta isso; no modo localStorage os decimais são arredondados e, se o
+navegador recusar por falta de espaço, o jogo avisa e o backup em texto continua disponível.
+
+## v32
+`EVENTS.dailyChance` 0,5 e `EVENTS.tagChance` 0,55. Respeito ganho em evento diminui conforme o respeito atual. Robô de 1 ano (músico, uma campanha): popularidade 50, respeito 45, habilidade 58.

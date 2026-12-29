@@ -1,0 +1,209 @@
+/* UNDERZ — PARÂMETROS DE BALANCEAMENTO (fonte única).
+ * Todos os números de economia, atributos, energia e simulação ficam aqui.
+ * Para ajustar o jogo, altere este arquivo; os sistemas apenas o consultam.
+ * Documentação de cada grupo: docs/BALANCEAMENTO.md
+ */
+(function (G) {
+  'use strict';
+  const UZ = (G.UZ = G.UZ || {});
+
+  UZ.CFG = {
+    VERSION: '1.0.0',
+    SAVE_VERSION: 1,
+
+    START: {
+      date: '2027-01-04', // segunda-feira
+      money: 900,
+      fans: 500, // seguidores no Socialgram
+      well: 50,
+      respect: 12,
+      skillBase: 14, // + bônus da origem escolhida
+      familyContribution: 300, // ajuda mensal em casa enquanto mora com a família
+    },
+
+    // ---------- Energia (GDD p.3) ----------
+    ENERGY: {
+      // energia = min(6, 2 + piso(bem-estar / 20))
+      max: (well) => Math.min(6, 2 + Math.floor(Math.max(0, Math.min(100, well)) / 20)),
+      cost: {
+        bico: 1, procurarEmprego: 1, estudarCurso: 2, estudarLivre: 1, praticar: 1,
+        compor: 1, beatProprio: 1, mixProprio: 1, visitar: 1, encontro: 2, conhecer: 2, role: 2,
+        batalha: 2, show: 2, festival: 3, gravacao: 2, eventoProprio: 3, descansar: 1,
+        parque: 1, academia: 1, corre: 2, publicidade: 1, clipe: 2, confronto: 1, reuniao: 1,
+      },
+      // limites diários de ações gratuitas que geram benefício
+      freeLimits: { posts: 3, mensagens: 8, mensagemPorContato: 1, praticarComBeneficio: 2 },
+    },
+
+    // ---------- Atributos (GDD p.4-5) ----------
+    ATTR: {
+      influenceWeights: { pop: 0.35, resp: 0.30, skill: 0.15, life: 0.15, well: 0.05 },
+      // popularidade derivada da audiência acumulada (inércia natural) + buzz temporário
+      popPerDecade: 21, // pontos de popularidade a cada 10x de seguidores
+      popFansZero: 200, // seguidores que correspondem a popularidade 0
+      buzzWeight: 0.5,
+      buzzDecay: 0.94, // por dia
+      buzzMax: 20,
+      // ganhos decrescentes
+      skillCap: 100, // ganho efetivo = ganho * (1 - skill/skillCap)^skillExp / (1 + learn/learnSat)
+      skillExp: 1.9,
+      learnSat: 4, // carga de aprendizado recente que reduz o ganho pela metade
+      learnDecay: 0.1, // a carga de aprendizado cai 10% ao dia
+      respGainDamp: 125, // ganho efetivo = ganho * (1 - resp/respGainDamp)
+      respLossScale: (resp) => 0.55 + resp / 160, // quem tem mais respeito tem mais a perder
+      // churn diário de seguidores
+      fanSatScale: 60000, // ganhos de seguidores *= (1 + fãs/escala)^-exp * (1 - fãs/marketCap)
+      fanSatExp: 0.6,
+      marketCap: 12e6, // público máximo alcançável pelo rap nacional na simulação
+      churnSizeScale: 3e6,
+      npcChurnSizeScale: 8e6,
+      churnBase: 0.0004,
+      churnInactive: 0.0022, // sem lançar há 60d, sem show há 30d e sem postar há 10d
+      // bem-estar: deriva diária em direção à linha de base calculada pelas condições de vida
+      wellDrift: 0.1,
+      wellGainRange: 30, // acima da linha de base, ganhos de bem-estar diminuem até zerar 30 pontos acima
+      wellGainFloor: 0.15,
+      fatigueStart: 3, // dias seguidos gastando toda a energia
+      personaDecayWeekly: 0.97,
+    },
+
+    // ---------- Life Style (ganho decrescente por categoria) ----------
+    LIFE: {
+      wardrobeWeights: [1, 0.45, 0.2, 0.1, 0.05],
+      wardrobeCap: 38,
+      freshnessDays: 540, // roupa perde valor de imagem com o tempo
+      freshnessFloor: 0.35,
+      vehicleCap: 26,
+      homeCap: 40,
+    },
+
+    // ---------- Economia (R$) ----------
+    ECON: {
+      costOfLiving: (life) => 520 + life * life * 1.15, // mensal, cobrado semanalmente
+      transportFare: 9, // por saída sem veículo
+      overdraftInterest: 0.06, // mensal sobre saldo negativo
+      interestCap: -8000, // juros incidem no máximo sobre R$ 8 mil de dívida (renegociação)
+      familyLivingShare: 0.45, // fração do custo de vida paga por quem mora com a família
+      creditLimit: -2500, // abaixo disso compras ficam bloqueadas
+      evictionDebt: -4000, // dívida que força mudança de imóvel alugado
+      royaltyPerStream: 0.008,
+      clothesResale: 0.25,
+      vehicleDepreciationYear: 0.13,
+      vehicleUpkeepMonthly: 0.0065, // manutenção + IPVA sobre valor
+      propertyUpkeepMonthly: 0.0028, // IPTU + condomínio + manutenção sobre valor
+      propertyResale: 0.9,
+      salaryDay: 5,
+      billsDay: 1,
+      royaltyDay: 15,
+      familyLoanCooldown: 45,
+    },
+
+    // ---------- Bem-estar: componentes da linha de base ----------
+    WELL: {
+      base: 48,
+      socialTop: 6, socialOffset: 10, socialMul: 0.75, socialMin: -8, socialMax: 15,
+      partnerGood: 6, partnerBad: -4,
+      enemyEach: -2, enemyCap: -8,
+      debtBase: -8, debtPer1000: -1.2, debtCap: -18,
+      tightMoney: -3, comfortMoney: 4,
+      fatiguePer: -2.2, fatigueCap: -12,
+    },
+
+    // ---------- Música ----------
+    MUSIC: {
+      tracks: { single: [1, 1], ep: [3, 6], album: [8, 14] },
+      tracksPerSession: 3,
+      mixDays: { self: 1, pro: 4 },
+      internetBeatPrice: 80,
+      internetBeatQ: [33, 44],
+      selfBeatQ: (skill, studio) => Math.min(30 + studio * 0.55, 8 + skill * 0.55),
+      weights: { beat: 0.3, lyrics: 0.3, vocal: 0.25, mix: 0.15 },
+      // alcance
+      fanReach: 0.33, // fração de seguidores que escuta no pico
+      promoPerReal: 5.5, // ouvintes extras por R$ de divulgação (primeira semana)
+      decay: 0.885,
+      tailBase: 0.028,
+      discoveryBase: 45,
+      radarMinQ: 70,
+      radarChance: 0.35,
+      viralDaily: 0.001,
+      revivalWeekly: 0.0007,
+      fanConv: 0.01,
+      clipBoost: 0.25, // multiplica o pico por até +25% conforme qualidade do clipe
+      labelMarketing: true,
+    },
+
+    // ---------- Shows ----------
+    SHOWS: {
+      feeBase: (inf) => 90 * Math.exp(0.075 * inf),
+      tiers: [
+        { id: 0, nome: 'Open mic', mult: 0, crowd: [25, 70], req: { pop: 0, resp: 0, skill: 0 }, maxFee: 0 },
+        { id: 1, nome: 'Bar / sarau pago', mult: 0.55, crowd: [60, 160], req: { pop: 12, resp: 14, skill: 15 }, maxFee: 650 },
+        { id: 2, nome: 'Casa pequena', mult: 1, crowd: [150, 400], req: { pop: 24, resp: 24, skill: 25 }, maxFee: 2200 },
+        { id: 3, nome: 'Casa média', mult: 1.5, crowd: [400, 1200], req: { pop: 38, resp: 35, skill: 35 }, maxFee: 9000 },
+        { id: 4, nome: 'Festival', mult: 2.1, crowd: [1500, 6000], req: { pop: 35, resp: 50, skill: 40 }, maxFee: 30000 },
+        { id: 5, nome: 'Grande festival / arena', mult: 2.8, crowd: [8000, 30000], req: { pop: 72, resp: 55, skill: 60 }, maxFee: 110000 },
+      ],
+      crewCost: [0, 0.1, 0.22, 0.3, 0.35, 0.4], // fração do cachê que paga a equipe, por nível
+      inviteWeekly: 0.55,
+      missRespect: -5,
+    },
+
+    // ---------- Batalhas ----------
+    BATTLES: {
+      tiers: [
+        { id: 0, nome: 'Batalha de praça', prize: [80, 250], req: { resp: 0 }, opp: [16, 40] },
+        { id: 1, nome: 'Seletiva regional', prize: [400, 900], req: { resp: 22 }, opp: [30, 52] },
+        { id: 2, nome: 'Estadual de Rima', prize: [2500, 4000], req: { resp: 40, wins: 4 }, opp: [42, 66] },
+        { id: 3, nome: 'Final Nacional SP', prize: [9000, 15000], req: { resp: 55, wins: 10 }, opp: [58, 84] },
+      ],
+      rounds: 3,
+    },
+
+    // ---------- Relacionamentos (GDD p.11) ----------
+    REL: {
+      startFamily: 3.2, startFriends: 3.2,
+      visitMin: 2, datingMin: 4, climaMin: 2,
+      // dias sem contato antes de começar a esfriar (por nível)
+      neglectGrace: { 0: 9999, 1: 40, 2: 30, 3: 21, 4: 16, 5: 12 },
+      neglectRate: 0.018, // corações por dia após a carência
+      partnerNeglectGrace: 6,
+      msgGain: 0.09, visitGain: 0.45, dateGain: 0.55, roleGain: 0.3,
+      hostileFlipChance: 0.35, // amizade que cai a zero pode virar inimizade
+    },
+
+    // ---------- Mundo ----------
+    WORLD: {
+      startArtists: 112,
+      newArtistMonthly: 1.6,
+      maxActive: 165, // acima disso, artistas esquecidos se aposentam mais rápido
+      cityEventsAhead: 21,
+      chartSize: 50,
+      awardsMonth: 11, // dezembro (0-index)
+    },
+
+    // ---------- Eventos ----------
+    EVENTS: {
+      dailyChance: 0.5,
+      tagChance: 0.55, // chance de algo acontecer em show, batalha, festa ou rolê
+      minGapDays: 1,
+      defaultCooldown: 60,
+    },
+
+    // ---------- Negócios ----------
+    BIZ: {
+      brand: { req: { life: 45, pop: 28, resp: 20 }, cost: 18000, opMonthly: 1400 },
+      produtora: { req: { inf: 42, skill: 45, resp: 40 }, cost: 60000, opMonthly: 3800, studioQ: 72, artistSupport: 1500, share: 0.3 },
+      mob: { req: { pop: 18, resp: 22 }, cost: 1500 },
+      event: { minLead: 10 },
+    },
+
+    // ---------- Atividade ilícita fictícia (abstrata) ----------
+    ILLICIT: {
+      payout: [350, 1400],
+      heatGain: [12, 22],
+      heatDecay: 0.8,
+      bustK: 1 / 36000, // chance diária = heat² * bustK
+    },
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
