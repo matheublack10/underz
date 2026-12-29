@@ -88,6 +88,14 @@
     const ritmo = (o, k) => U.clamp(1.04 + skill * 0.005 - ((o && o.lvl) || 30) * 0.0085, 0.5, 1.25) * (!A.fim && n0 + k < 3 ? 1.35 : 1);
     let passo = 1;
     const used = new Set(), palavrasUsadas = new Set();
+    // o que saiu nas últimas batalhas fica de fora por um tempo, para não repetir
+    const rec = (F.batRec = F.batRec || { w: [], v: [] });
+    const lembra = (l, x, max) => { const i = l.indexOf(x); if (i >= 0) l.splice(i, 1); l.push(x); if (l.length > max) l.splice(0, l.length - max); };
+    /** sorteia preferindo o que não apareceu há pouco */
+    const inedito = (l) => { const n = l.filter((d) => !rec.v.includes(d.id) && !used.has(d.id)), d = pick(n.length ? n : l); lembra(rec.v, d.id, 170); return d; };
+    const semAc = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    /** o verso fala mesmo da palavra gritada? vale para qualquer verso, não só os escritos para ela */
+    const falaDe = (l, w) => l.d.w === w || new RegExp('(^|[^a-z])' + semAc(w) + '($|[^a-z])').test(semAc(l.t));
     const result = { rounds: [], champion: false, met: [] };
     const nomeEu = p.artName || 'Você';
     const mcTipo = (g, k) => (g === 'f' ? 'tranca' : ['capuz', 'bone'][k % 2]);
@@ -192,13 +200,13 @@
       if (/frase pronta/.test(t)) return 'Isso é frase pronta: serve para qualquer batalha e o público não liga.';
       if (/ataque|outra coisa/.test(t)) return `Esse não responde o ataque: "${D.battleAttacks[q.atk]}".`;
       if (/palavra/.test(t)) return `Esse não fala de ${q.word.w.toLowerCase()}.`;
-      if (/não rimou/.test(t)) return `Não rima com "${UZ.Rima.ultima(q.ant.t)}".`;
+      if (/não rimou/.test(t)) return `"${UZ.Rima.ultima(v.txt || '')}" não rima com "${UZ.Rima.ultima(q.ant.t)}".`;
       if (/assunto|sentido/.test(t)) return 'Rima, mas não continua a ideia do verso anterior.';
       return 'A frase ficou fora de ordem.';
     };
     const TXT_JEITO = {
-      completar: 'O verso está pronto, só falta a última palavra. Toque na que rima e faz sentido.',
-      ordem: 'O verso veio em pedaços. Toque neles na ordem certa. Para tirar um pedaço, toque nele de novo.',
+      completar: 'O verso está pronto, só falta a última palavra. Só uma das opções rima: toque nela.',
+      ordem: 'O verso veio em pedaços. Comece pelo que tem letra maiúscula e termine no que rima. Para tirar um pedaço, toque nele de novo.',
       viradas: 'Cada carta mostra só um pedaço do verso. O primeiro toque vira a carta, o segundo canta.',
       memoria: 'Leia bem: daqui a pouco os versos somem e ficam só os números. Aí você escolhe de cabeça.',
     };
@@ -246,8 +254,8 @@
 
     /** sorteia a palavra sem repetir na mesma batalha */
     function novaPalavra() {
-      const l = D.battleWords.filter((w) => !palavrasUsadas.has(w.w)), w = pick(l.length ? l : D.battleWords);
-      palavrasUsadas.add(w.w); return w;
+      const l = D.battleWords.filter((w) => !palavrasUsadas.has(w.w)), n = l.filter((w) => !rec.w.includes(w.w)), w = pick(n.length ? n : l.length ? l : D.battleWords);
+      palavrasUsadas.add(w.w); lembra(rec.w, w.w, 20); return w;
     }
     const mostraPalavra = (word) => { palavra.replaceChildren(h('span', 'Palavra do público'), h('small', `tema ${TEMA[word.tema] || word.tema}`), cssv(h('b.disp', word.w), '--n', word.w.length)); };
     async function anuncia(word, chamada) {
@@ -290,7 +298,7 @@
       if (!alive) { beat.stop(); return false; }
       fase('oponente');
       // ---- vez do oponente: dupla sobre a palavra + dupla de ataque ----
-      const atk = pick(Object.keys(D.battleAtk[style])), dw = pick(word.dele), da = D.battleAtk[style][atk];
+      const da = inedito(Object.values(D.battleAtk[style]).flat()), atk = da.resp, dw = inedito(word.dele);
       divisor(`Vez de ${o.nome}`); falando('op');
       await aula('dele', verse, `${o.nome} começa`, 'São quatro versos. Os dois primeiros falam da palavra. ', h('b', 'Os dois últimos são um ataque a você'), ': preste atenção no que vai ser dito.');
       const calma = !A.fim && A.n < 2 ? 1.5 : 1;
@@ -316,19 +324,19 @@
       if (!alive) { beat.stop(); return false; }
       // ---- sua vez ----
       const jeitos = sorteiaJeitos(o.lvl), troca = (A.fim || A.n >= 3) && rnd() < U.clamp(0.12 + o.lvl * 0.006, 0, 0.5);
-      let soma = 0, seguidos = 0, aggr = 0, alvo = pick(word.meus), ant = null;
+      let soma = 0, seguidos = 0, aggr = 0, alvo = inedito(word.meus), ant = null;
       divisor('Sua vez'); falando('eu'); fase('turno');
       const placar = (n) => U.clamp(soma * 0.85 + skill * 0.15 * (n / 4) + (seguidos >= 4 ? 4 : 0), 0, 100);
       for (let li = 0; li < 4 && alive; li++) {
         if (li === 2) { // segunda dupla: responder o ataque, ou a palavra nova se a plateia trocar
           if (troca) {
-            word = novaPalavra(); alvo = pick(word.meus);
+            word = novaPalavra(); alvo = inedito(word.meus);
             fase('anuncio'); await anuncia(word, 'O público trocou de palavra');
             if (!alive) break;
             mostraPalavra(word); ataques.replaceChildren(h('span', 'Mudou o assunto'), h('p', 'Fale da palavra nova.')); fase('turno');
             await aula('troca', palavra, 'Trocaram a palavra', 'Esqueça o ataque. Agora o público quer ouvir sobre ', h('b', word.w), '.');
             if (!alive) break;
-          } else alvo = pick(D.battleResp[atk]);
+          } else alvo = inedito(D.battleResp[atk]);
         }
         const quer = { li, alvo, word, atk: li >= 2 && !troca ? atk : null, ant, lvl: o.lvl, nome: o.nome };
         const c = await recebe(jeitos[li], quer);
@@ -363,7 +371,7 @@
         if (!alive) { beat.stop(); return false; }
         let certas = 0;
         for (let k = 0; k < 3 && alive; k++) {
-          const w = pick(D.battleWords), d = pick(w.meus.filter((x) => !used.has(x.id)).concat(w.meus.slice(0, 1)));
+          const w = pick(D.battleWords), d = inedito(w.meus);
           const quer = { li: 1, alvo: d, word: w, ant: d.l[0], lvl: o.lvl, rapido: k + 1 };
           const c = await recebe('completar', quer), ok = c.txt && avalia(c, quer).q >= 0.75;
           if (!alive) break;
@@ -406,10 +414,10 @@
       if (q.li % 2 === 0) {
         if (q.atk) {
           if (l.d.resp === q.atk) return { q: 1, tags: [['resposta certa']] };
-          if (l.d.w === q.word.w) return { q: 0.5, tags: [[q.word.w.toLowerCase()], ['ignorou o ataque', 1]] };
+          if (falaDe(l, q.word.w)) return { q: 0.5, tags: [[q.word.w.toLowerCase()], ['ignorou o ataque', 1]] };
           return { q: 0.2, tags: [[l.d.resp ? 'respondeu outra coisa' : 'fugiu do ataque', 1]] };
         }
-        if (l.d.w === q.word.w) return { q: 1, tags: [[q.word.w.toLowerCase()]] };
+        if (falaDe(l, q.word.w)) return { q: 1, tags: [[q.word.w.toLowerCase()]] };
         if (l.d.tema === q.word.tema) return { q: 0.4, tags: [['passou perto'], ['sem a palavra', 1]] };
         return { q: 0.15, tags: [['fora da palavra', 1]] };
       }
@@ -417,27 +425,40 @@
       tags.push(rima ? ['rima'] : ['não rimou', 1]);
       const liga = l.d === q.ant.d;
       if (liga) tags.push(['fechou a ideia']); else if (rima) tags.push(['mudou de assunto', 1]);
-      return { q: rima ? (liga ? 1 : 0.42) : 0.1, tags };
+      return { q: rima ? (liga ? 1 : 0.5) : 0.1, tags };
     }
 
-    /** monta as 4 opções. Todas parecem boas; só uma (às vezes duas) serve */
+    /** monta as 4 opções. A errada tem que ser errada de verdade: outro assunto, outro som ou frase pronta */
     function opcoes(q) {
       const todas = D.battleWords.flatMap((w) => w.meus), resp = Object.values(D.battleResp).flat();
       const livres = (l) => shuffle(l.filter((d) => !used.has(d.id)));
       let out;
       if (q.li % 2 === 0) {
-        const vizinhas = livres(todas.filter((d) => d.tema === q.word.tema && d.w !== q.word.w)).map((d) => d.l[0]);
-        const outrasResp = shuffle(resp.filter((d) => d.resp !== (q.atk || '') )).map((d) => d.l[0]);
-        const certa = q.alvo.l[0], extra = q.atk ? [] : q.lvl < 34 ? livres(q.word.meus).filter((d) => d !== q.alvo).slice(0, 1).map((d) => d.l[0]) : [];
-        out = q.atk ? [certa, ...outrasResp.filter((l, k, a) => a.findIndex((x) => x.d.resp === l.d.resp) === k).slice(0, 2), pick(q.word.meus.filter((d) => !used.has(d.id))).l[0]] : [certa, ...extra, ...vizinhas.slice(0, 2), outrasResp[0], pick(D.battleCliche)];
+        const certa = q.alvo.l[0], tipos = new Set();
+        const outrasResp = shuffle(resp.filter((d) => d.resp !== q.atk && (q.atk || !falaDe(d.l[0], q.word.w)))).filter((d) => !tipos.has(d.resp) && tipos.add(d.resp)).map((d) => d.l[0]);
+        if (q.atk) out = [certa, ...outrasResp.slice(0, 2), livres(q.word.meus).concat(q.word.meus)[0].l[0]];
+        else {
+          const extra = q.lvl < 34 ? livres(q.word.meus).filter((d) => d !== q.alvo).slice(0, 1).map((d) => d.l[0]) : [];
+          const vizinhas = livres(todas.filter((d) => d.tema === q.word.tema && !falaDe(d.l[0], q.word.w))).map((d) => d.l[0]);
+          out = [certa, ...extra, ...vizinhas.slice(0, 2), outrasResp[0], ...vizinhas.slice(2)];
+        }
       } else {
-        const r = q.ant.r, base = todas.concat(resp).filter((d) => d !== q.ant.d);
-        const mesmaRima = shuffle(base.filter((d) => d.l[1].r === r)).map((d) => d.l[1]);
-        const mesmoAssunto = shuffle(base.filter((d) => d.l[1].r !== r && (q.ant.d.w ? d.tema === q.ant.d.tema : d.resp))).map((d) => d.l[1]);
+        const r = q.ant.r, dele = q.ant.d, base = todas.concat(resp).filter((d) => d !== dele);
+        // rima, mas é de outro assunto. Fechamento genérico (solto) serviria de verdade, então não entra
+        const outroAssunto = shuffle(base.filter((d) => d.l[1].r === r && !d.l[1].solto && (dele.w ? d.tema !== dele.tema : !d.resp) && !(dele.w && falaDe(d.l[1], dele.w)))).map((d) => d.l[1]);
+        // mesmo assunto, mas o final soa diferente
+        const semRima = shuffle(base.filter((d) => !UZ.Rima.quase(d.l[1].r, r) && (dele.w ? d.tema === dele.tema : d.resp))).map((d) => d.l[1]);
         const cli = shuffle(D.battleCliche.filter((l) => l.r === r));
-        out = [q.ant.d.l[1], mesmaRima[0], mesmoAssunto[0], q.lvl >= 40 && mesmaRima[1] ? mesmaRima[1] : cli[0], cli[1], mesmaRima[2], mesmoAssunto[1]];
+        out = [dele.l[1], outroAssunto[0], semRima[0], q.lvl >= 40 && outroAssunto[1] ? outroAssunto[1] : cli[0], ...semRima.slice(1)];
       }
       return shuffle([...new Set(out.filter(Boolean))].slice(0, 4));
+    }
+    /** palavras para completar: só uma rima. Nos difíceis, as outras têm a mesma vogal forte (calada / calado) */
+    function palavras(certa, q) {
+      const ult = UZ.Rima.ultima(certa.t), n = q.lvl < 34 ? 3 : 4, vog = (r) => semAc(r)[0];
+      const l = shuffle([...new Set(D.battleWords.flatMap((w) => w.meus).flatMap((d) => d.l).filter((x) => !UZ.Rima.quase(x.r, certa.r)).map((x) => UZ.Rima.ultima(x.t)))]).filter((w) => w.length > 3 && w !== ult);
+      const perto = l.filter((w) => vog(UZ.Rima.chave(w)) === vog(certa.r)).slice(0, q.lvl < 34 ? 0 : q.lvl < 52 ? 1 : 3);
+      return shuffle([ult, ...new Set([...perto, ...l])].slice(0, n + 1));
     }
 
     /** entrega o verso num dos jeitos e devolve {txt, linha?, nota?, tags?, left} */
@@ -457,7 +478,7 @@
           if (livre && r.txt) { // na primeira vez, errar não custa: explica e deixa tentar de novo
             const v = avalia(r, q);
             if (v.q < 0.75) {
-              erros++; UZ.Audio.sfx('bad'); dica.textContent = porque(v, q) + (erros < 2 ? (jeito === 'ordem' ? ' Tente de novo.' : ' Tente outro.') : jeito === 'ordem' ? ` O certo é: "${certa.t}"` : ' O certo está marcado.');
+              erros++; UZ.Audio.sfx('bad'); v.txt = r.txt; dica.textContent = porque(v, q) + (erros < 2 ? (jeito === 'ordem' ? ' Tente de novo.' : ' Tente outro.') : jeito === 'ordem' ? ` O certo é: "${certa.t}"` : ' O certo está marcado.');
               if (limpa) limpa(); else if (ultimo) { ultimo.disabled = true; ultimo.classList.add('nao'); }
               if (erros >= 2) [...opts.children].forEach((b) => b.classList.toggle('certo', !!b.certo));
               return;
@@ -501,30 +522,30 @@
         }
 
         if (jeito === 'completar') { // falta a última palavra
-          const ult = UZ.Rima.ultima(certa.t), todas = D.battleWords.flatMap((w) => w.meus).concat(Object.values(D.battleResp).flat());
-          const pal = (f) => shuffle([...new Set(todas.filter((d) => d !== certa.d && f(d.l[1].r)).map((d) => UZ.Rima.ultima(d.l[1].t)))]).filter((w) => w !== ult && w !== UZ.Rima.ultima(q.ant.t));
-          const nR = q.lvl < 34 ? 1 : 2, lista = shuffle([ult, ...pal((r) => r === certa.r).slice(0, nR), ...pal((r) => r !== certa.r).slice(0, 5 - nR)]);
+          const ult = UZ.Rima.ultima(certa.t), lista = palavras(certa, q);
           const corte = certa.t.slice(0, certa.t.toLowerCase().lastIndexOf(ult));
           opts.append(h('p.bat-lacuna', corte, h('i')));
           lista.forEach((w, k) => opts.append(marca(botao('bat-verso.pal', () => {
-            const rima = UZ.Rima.chave(w) === q.ant.r;
-            finda({ txt: corte + w, nota: w === ult ? 1 : rima ? 0.45 : 0.1, tags: w === ult ? [['rima'], ['fechou a ideia']] : rima ? [['rima'], ['não fez sentido', 1]] : [['não rimou', 1]] });
+            finda({ txt: corte + w, nota: w === ult ? 1 : 0.1, tags: w === ult ? [['rima'], ['fechou a ideia']] : [['não rimou', 1]] });
           }, kbd(k), h('span.bat-txt', w)), w === ult)));
         }
 
         if (jeito === 'ordem') { // pedaços fora de ordem; nos difíceis entra um intruso
-          const ps = certa.t.split(' '), n = U.clamp(Math.round(ps.length / 2.4), 3, 5), pedacos = [];
-          for (let k = 0; k < n; k++) pedacos.push(ps.slice(Math.round(k * ps.length / n), Math.round((k + 1) * ps.length / n)).join(' '));
-          const intruso = q.lvl >= 45 ? pick(D.battleCliche).t.split(' ').slice(-2).join(' ') : null;
+          const pedacos = UZ.Rima.pedacos(certa.t, 4), n = pedacos.length;
+          const intruso = q.lvl >= 45 ? pick(D.battleIntruso) : null;
           let mix = shuffle(pedacos); while (mix.join() === pedacos.join()) mix = shuffle(pedacos);
           if (intruso) mix.splice(Math.floor(rnd() * (mix.length + 1)), 0, intruso);
           const feito = [], linha = h('p.bat-lacuna.monta', { 'aria-live': 'polite' }, h('i'));
           const canta = () => {
-            const txt = feito.map((x) => x.p).join(' '), ok = feito.every((x, k) => x.p === pedacos[k]), ultOk = feito[feito.length - 1].p === pedacos[n - 1];
-            finda({ txt: maiuscula(txt), linha: ok ? certa : null, nota: ok ? 1 : ultOk ? 0.45 : 0.12, tags: ok ? [['no lugar'], fecha ? ['rima'] : [q.atk ? 'resposta certa' : q.word.w.toLowerCase()]] : ultOk ? [['rima'], ['embolou', 1]] : [['embolou tudo', 1]] });
+            const l = feito.map((x) => x.p), txt = l.join(' '), item = (p) => /,$/.test(p) && !/^(e|que|mas) /i.test(p);
+            const fora = l.map((p, k) => (p === pedacos[k] ? -1 : k)).filter((k) => k >= 0), pontas = l[0] === pedacos[0] && l[n - 1] === pedacos[n - 1];
+            // "com bife, com ovo," e "com ovo, com bife," dizem o mesmo: itens de lista podem trocar de lugar
+            const ini = new Set(fora.map((k) => l[k].split(' ')[0])); // "na foto, na voz": também é lista
+            const ok = !fora.length || (pontas && (ini.size === 1 || fora.every((k) => item(l[k])))), quase = !ok && pontas && !l.includes(intruso), ultOk = l[n - 1] === pedacos[n - 1];
+            finda({ txt: maiuscula(txt), linha: ok || quase ? certa : null, nota: ok ? 1 : quase ? 0.6 : ultOk ? 0.45 : 0.12, tags: ok ? [['no lugar'], fecha ? ['rima'] : [q.atk ? 'resposta certa' : q.word.w.toLowerCase()]] : quase ? [['quase'], ['inverteu um pedaço', 1]] : ultOk ? [['rima'], ['embolou', 1]] : [['embolou tudo', 1]] });
           };
           const pinta = () => linha.replaceChildren(...feito.map((x) => h('span', x.p + ' ')), h('i'));
-          prompt.append(h('small', intruso ? 'Toque na ordem. Um pedaço é intruso.' : 'Toque nos pedaços na ordem certa.'));
+          prompt.append(h('small', intruso ? 'Comece pela letra maiúscula. Um pedaço é intruso.' : 'Comece pela letra maiúscula e termine na rima.'));
           opts.append(linha);
           limpa = () => { feito.splice(0).forEach((x) => x.b.classList.remove('usado')); pinta(); };
           mix.forEach((p, k) => opts.append(botao('bat-verso.pal', (b) => {
@@ -533,7 +554,7 @@
             if (feito.length >= n) return; // já fechou o verso: um toque a mais não pode travar
             feito.push({ p, b }); b.classList.add('usado'); pinta();
             if (feito.length === n) setTimeout(() => { if (!fim && feito.length === n) canta(); }, 260);
-          }, kbd(k), h('span.bat-txt', p.toLowerCase()))));
+          }, kbd(k), h('span.bat-txt', p))));
         }
 
         keyHandler = (e) => { const n = parseInt(e.key, 10); if (n >= 1 && n <= teclas.length && !e.repeat && !document.querySelector('.modal-bg') && !soltaAula) { e.preventDefault(); teclas[n - 1](); } if (e.key === 'Escape') quit(); };
