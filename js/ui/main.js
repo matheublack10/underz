@@ -17,7 +17,10 @@
   });
   let lastCash = 0;
   UZ.bus.on('money', (d) => { const n = Date.now(); if (d && d.v > 0 && d.cat !== 'outros' && n - lastCash > 1500 && UZ.S() && UZ.S().player) { lastCash = n; UZ.Audio.sfx('cash'); } });
-  UZ.bus.on('saveError', () => UI.toast('Não foi possível salvar neste navegador. Use Menu → Exportar.', 'bad'));
+  // avisa uma vez, não a cada salvamento; volta a valer se o save funcionar e cair de novo
+  let avisou = false;
+  UZ.bus.on('saved', () => { avisou = false; });
+  UZ.bus.on('saveError', () => { if (avisou) return; avisou = true; UI.toast('Este navegador não está guardando sua campanha. Se for aba privada, abra numa aba normal. Para não perder, exporte o código na engrenagem.', 'bad'); });
 
   // destrava o áudio no primeiro toque (política dos navegadores)
   const unlock = () => { UZ.Audio.init(); document.removeEventListener('pointerdown', unlock); document.removeEventListener('keydown', unlock); };

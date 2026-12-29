@@ -1,6 +1,8 @@
 /* UNDERZ — Persistência de campanhas.
  * Interface única (UZ.Save) sobre adaptadores intercambiáveis:
  *   IndexedDB (preferido) -> localStorage -> memória (último recurso).
+ * O Safari pode derrubar o IndexedDB com a página aberta: se um lugar falha, o save reconecta,
+ * tenta de novo e passa para o próximo. Ao abrir, vale sempre a cópia mais recente.
  * Um adaptador remoto (servidor/nuvem) pode ser registrado no futuro com
  * UZ.Save.registerAdapter(adapter) sem alterar o resto do jogo.
  * Cada adaptador implementa: init(), list(), load(id), put(meta, data), remove(id).
@@ -12,25 +14,42 @@
   const UZ = (G.UZ = G.UZ || {});
   const DB_NAME = 'underz', STORE = 'campaigns', LS_PREFIX = 'underz.save.', LS_INDEX = 'underz.index';
 
+  const prazo = (p, ms, nome) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('timeout ' + nome)), ms); p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); }); });
+
   const IDBAdapter = {
     name: 'indexeddb', db: null,
     init() {
-      return new Promise((res, rej) => {
+      this.solta();
+      return prazo(new Promise((res, rej) => {
         if (typeof indexedDB === 'undefined') return rej(new Error('sem indexedDB'));
         let req;
         try { req = indexedDB.open(DB_NAME, 1); } catch (e) { return rej(e); }
         req.onupgradeneeded = () => { req.result.createObjectStore(STORE, { keyPath: 'id' }); };
-        req.onsuccess = () => { this.db = req.result; res(); };
+        req.onsuccess = () => {
+          const db = req.result; this.db = db;
+          db.onclose = () => { if (this.db === db) this.db = null; };
+          db.onversionchange = () => db.close();
+          res();
+        };
         req.onerror = () => rej(req.error);
-        setTimeout(() => rej(new Error('timeout idb')), 4000);
-      });
+        req.onblocked = () => rej(new Error('idb bloqueado'));
+      }), 4000, 'idb');
     },
-    tx(mode) { return this.db.transaction(STORE, mode).objectStore(STORE); },
-    p(req) { return new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); },
-    async list() { const all = await this.p(this.tx('readonly').getAll()); return all.map((r) => r.meta); },
-    async load(id) { const r = await this.p(this.tx('readonly').get(id)); return r ? r.data : null; },
-    async put(meta, data) { await this.p(this.tx('readwrite').put({ id: meta.id, meta, data })); },
-    async remove(id) { await this.p(this.tx('readwrite').delete(id)); },
+    solta() { try { if (this.db) this.db.close(); } catch (e) { /* já caiu */ } this.db = null; },
+    /** uma operação completa; se a conexão caiu, reabre e tenta mais uma vez */
+    async faz(mode, op) {
+      const uma = () => prazo(new Promise((res, rej) => {
+        const t = this.db.transaction(STORE, mode), req = op(t.objectStore(STORE));
+        t.oncomplete = () => res(req.result);
+        t.onerror = () => rej(t.error || req.error); t.onabort = () => rej(t.error || req.error || new Error('idb interrompido'));
+      }), 6000, 'idb');
+      if (!this.db) await this.init();
+      try { return await uma(); } catch (e) { await this.init(); return uma(); }
+    },
+    async list() { return (await this.faz('readonly', (o) => o.getAll())).map((r) => r.meta); },
+    async load(id) { const r = await this.faz('readonly', (o) => o.get(id)); return r ? r.data : null; },
+    async put(meta, data) { await this.faz('readwrite', (o) => o.put({ id: meta.id, meta, data })); },
+    async remove(id) { await this.faz('readwrite', (o) => o.delete(id)); },
   };
 
   const LSAdapter = {
@@ -59,15 +78,34 @@
     async remove(id) { delete this.mem[id]; },
   };
 
+  const LUGARES = [IDBAdapter, LSAdapter, MemAdapter];
   let adapter = null;
+  /** todas as cópias que dá para ler, da mais nova para a mais velha */
+  async function copias() {
+    const l = await Promise.all(LUGARES.map(async (a) => { try { return (await a.list()).map((meta) => ({ a, meta })); } catch (e) { return []; } }));
+    return l.flat().sort((x, y) => y.meta.savedAt - x.meta.savedAt);
+  }
+  /** grava no primeiro lugar que aceitar */
+  async function grava(meta, data) {
+    let erro = null;
+    for (const a of LUGARES) {
+      try { await a.put(meta, data); } catch (e) { erro = e; console.warn('Save: ' + a.name + ' falhou', e); continue; }
+      adapter = a;
+      // a cópia de reserva ficou velha: libera o espaço
+      if (a !== LSAdapter && a !== MemAdapter) { try { if (LSAdapter.idx().some((m) => m.id === meta.id)) await LSAdapter.remove(meta.id); } catch (e) { /* ok */ } }
+      if (a === MemAdapter) throw erro || new Error('sem armazenamento');
+      return;
+    }
+  }
   let saving = false, again = false, timer = null;
 
   UZ.Save = {
     get adapterName() { return adapter ? adapter.name : '—'; },
     get persistent() { return adapter && adapter.name !== 'memoria'; },
-    registerAdapter(a) { adapter = a; },
+    registerAdapter(a) { LUGARES.unshift(a); adapter = a; },
     async init() {
-      for (const a of [IDBAdapter, LSAdapter, MemAdapter]) {
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* opcional */ }
+      for (const a of LUGARES) {
         try { await a.init(); adapter = a; return a.name; } catch (e) { /* tenta o próximo */ }
       }
     },
@@ -79,13 +117,15 @@
         look: p.look,
       };
     },
-    async list() { const l = await adapter.list(); return l.sort((a, b) => b.savedAt - a.savedAt); },
+    async list() { const vistos = new Set(); return (await copias()).filter((c) => !vistos.has(c.meta.id) && vistos.add(c.meta.id)).map((c) => c.meta); },
     async load(id) {
-      const data = await adapter.load(id);
-      if (!data) return null;
-      return UZ.Save.migrate(data);
+      for (const c of await copias()) {
+        if (c.meta.id !== id) continue;
+        try { const data = await c.a.load(id); if (data) return UZ.Save.migrate(data); } catch (e) { console.warn('Save: cópia ilegível em ' + c.a.name, e); }
+      }
+      return null;
     },
-    async remove(id) { await adapter.remove(id); },
+    async remove(id) { for (const c of await copias()) if (c.meta.id === id) await c.a.remove(id); },
     // salva imediatamente (encadeia se já houver um salvamento em curso)
     async now() {
       const S = UZ.S(); if (!S || !S.player) return;
@@ -94,7 +134,7 @@
       try {
         UZ.syncRng();
         S.meta.savedAt = Date.now();
-        await adapter.put(UZ.Save.metaOf(S), S);
+        await grava(UZ.Save.metaOf(S), S);
         UZ.bus.emit('saved', { at: S.meta.savedAt });
       } catch (e) {
         console.error('Falha ao salvar', e);
