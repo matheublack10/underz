@@ -173,7 +173,7 @@
     b_role(id, c, r) {
       const R = UZ.Rel, s = S(), C = UZ.CFG.ENERGY.cost, lv = R.level(id), seen = R.seenToday(id), A = APPS.zap.acao, en = s.player.energy;
       const visto = 'Vocês já se viram hoje';
-      const cost = Math.round(60 + s.player.attrs.life * 4);
+      const cost = UZ.Encontro.custo();
       const semEn = (n) => (en < n ? `Precisa de ${n} de energia (tem ${en})` : null);
       return [h('div.zap-acoes',
         A('home', c.role === 'familia' ? 'Visitar' : 'Encontrar pessoalmente', `${C.visitar} energia + transporte`, () => {
@@ -184,11 +184,9 @@
         A('ticket', 'Chamar pra um rolê', 'Uma vez por dia', () => APPS.zap.pickEvent(id),
           c.role === 'contato' ? 'Contato só de trabalho' : lv < 1 ? 'Precisa de 1 coração' : (s.daily.invited || {})[id] ? `Você já chamou ${c.nome} hoje` : null),
         R.isRomantic(id) ? A('heart', r.dating ? 'Sair com quem você namora' : 'Chamar para um encontro', `${C.encontro} energia + ${U.money(cost)}`, () => {
-          if (R.seenToday(id)) return UI.toast('Vocês já se viram hoje.', 'bad');
-          if (!UZ.Econ.canAfford(cost)) return UI.toast('Sem grana para o encontro (' + U.money(cost) + ').', 'bad');
-          if (!UZ.Time.spend(C.encontro, 'Encontro')) return UI.toast('Sem energia.', 'bad');
-          act(R.date(id)); Phone.redraw();
-        }, lv < 2 ? `Precisa de 2 corações (tem ${Math.max(0, lv)})` : seen ? visto : !UZ.Econ.canAfford(cost) ? `Sem grana para o encontro (${U.money(cost)})` : semEn(C.encontro), '.amor') : null)];
+          const m = UZ.Encontro.motivo(id); if (m) return UI.toast(m + '.', 'bad');
+          UI.encontro(id, () => Phone.redraw());
+        }, UZ.Encontro.motivo(id), '.amor') : null)];
     },
     b_amor(id, c, r) {
       const R = UZ.Rel, RC = UZ.CFG.REL, lv = R.level(id), cl = R.clima(id), A = APPS.zap.acao, par = R.partner();
@@ -199,7 +197,7 @@
       return [h('h4.zap-gtit', 'Caminho pro namoro'),
         h('ul.zap-caminho',
           passo(lv >= RC.datingMin, 'Corações', Math.max(0, lv), RC.datingMin, 'Conversas, rolês e encontros'),
-          passo(cl >= RC.climaMin, 'Clima entre vocês', cl, RC.climaMin, 'Flerte correspondido ou encontro bom'),
+          passo(cl >= RC.climaMin, 'Clima entre vocês', cl, RC.climaMin, 'Flerte correspondido ou encontro com beijo'),
           passo(!par, par ? `Você está namorando ${outro ? par.c.nome : ''}` : 'Livre pra namorar', 0, 0, par ? 'Não dá pra namorar duas pessoas' : 'Você não está namorando ninguém')),
         h('button.btn.block' + (pode ? '.red' : '.off'), { 'aria-disabled': pode ? null : 'true', onclick: () => { act(R.askOut(id)); Phone.redraw(); } }, icon('heart'), h('span', 'Pedir em namoro', h('small', pode ? 'Pode ser recusado' : 'Ainda falta caminho')))];
     },

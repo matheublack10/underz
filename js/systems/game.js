@@ -376,6 +376,8 @@
         const fr = UZ.Rel.contacts().filter((x) => x.c.role === 'amigo').map((x) => x.c);
         if (!fr.some((c) => c.romanceable && UZ.Chars.likes(c))) UZ.Chars.romanceFriends(fr);
       }
+      // romance só entre adultos: desfaz o que campanhas antigas tenham criado
+      Object.values(S.chars).forEach((c) => { if (c.age < 18 && c.romanceable) { c.romanceable = false; const r = S.rel[c.id]; if (r && r.dating) r.dating = false; } });
       // cobrança por corre que ficou na fila de quem nunca fez ou já parou
       if (UZ.Corre.dias() > 1) S.pending = S.pending.filter((x) => (UZ.Events.get(x.id) || {}).tag !== 'corre');
       UZ.Attr.recalc();

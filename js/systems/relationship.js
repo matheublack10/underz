@@ -85,9 +85,9 @@
     canVisit(id) { return Rel.level(id) >= R().visitMin; },
     canAskOut(id) {
       const c = UZ.Chars.get(id), r = Rel.get(id);
-      return !!(c && r && c.romanceable && c.role !== 'familia' && Rel.level(id) >= R().datingMin && Rel.clima(id) >= R().climaMin && !r.dating && !Rel.partner());
+      return !!(c && r && c.romanceable && c.age >= 18 && c.role !== 'familia' && Rel.level(id) >= R().datingMin && Rel.clima(id) >= R().climaMin && !r.dating && !Rel.partner());
     },
-    isRomantic(id) { const c = UZ.Chars.get(id); const r = UZ.S().rel[id]; return !!(c && c.romanceable && c.role !== 'familia' && (UZ.Chars.likes(c) || (r && (r.dating || r.ex)))); },
+    isRomantic(id) { const c = UZ.Chars.get(id); const r = UZ.S().rel[id]; return !!(c && c.romanceable && c.age >= 18 && c.role !== 'familia' && (UZ.Chars.likes(c) || (r && (r.dating || r.ex)))); },
 
     // ---------- interações ----------
     // compatibilidade de personalidade: influencia ganhos
@@ -296,38 +296,6 @@
       }
       if (c.battleFriend && U.chance(0.5)) { UZ.Attr.change('skill', 0.4, 'Treino de freestyle'); extra += ' Rolou um treino de freestyle.'; }
       return { ok: true, msg: `Você passou um tempo com ${c.nome}.${extra}` };
-    },
-    date(id) {
-      const S = UZ.S(), c = UZ.Chars.get(id), r = Rel.get(id);
-      if (!Rel.isRomantic(id) || Rel.level(id) < 2) return { ok: false, msg: 'Precisa de mais intimidade (2 corações).' };
-      const cost = Math.round(60 + S.player.attrs.life * 4);
-      if (!UZ.Econ.canAfford(cost)) return { ok: false, msg: 'Sem grana para o encontro (' + U.money(cost) + ').' };
-      UZ.Econ.tx(-cost, 'lazer', 'Encontro com ' + c.nome);
-      Rel.markSeen(id);
-      const p = UZ.Rel.partner();
-      if (p && p.id !== id) {
-        // sair com outra pessoa estando em um relacionamento tem consequências
-        if (U.chance(0.35)) {
-          Rel.change(p.id, -2.5, 'Descobriu um encontro escondido', { hostile: true });
-          UZ.Attr.change('well', -8, 'Traição descoberta');
-          UZ.Attr.change('resp', -2, 'Fofoca de traição');
-          UZ.Media.post({ author: 'fofoca', text: `Babado: ${S.player.artName} foi visto(a) num encontro com outra pessoa. ${p.c.nome} já deu unfollow.`, tags: ['polemica'] });
-        }
-      }
-      UZ.Attr.change('well', U.rf(3, 6), 'Encontro');
-      if (r.dating) {
-        Rel.change(id, R().dateGain * (0.8 + c.traits.humor * 0.4), 'Encontro');
-        return { ok: true, msg: `Saída com ${c.nome}. ${U.pick(['A noite rendeu.', 'Vocês riram muito.', 'Conversa até tarde.', 'Que sorte ter essa pessoa.'])}` };
-      }
-      // encontro antes do namoro: a química decide se rola clima
-      r.flags = r.flags || {};
-      if (U.chance(Rel.attraction(id) + 0.15)) {
-        r.flags.clima = (r.flags.clima || 0) + 1;
-        Rel.change(id, R().dateGain * (0.9 + c.traits.humor * 0.4), 'Encontro com clima');
-        return { ok: true, msg: `Encontro com ${c.nome}. ${U.pick(['Rolou química de verdade.', 'Vocês não queriam ir embora.', 'Teve aquele silêncio bom no final.', 'Rolou um beijo na saída.'])}` };
-      }
-      Rel.change(id, R().dateGain * 0.45, 'Encontro');
-      return { ok: true, msg: `Encontro com ${c.nome}. ${U.pick(['Foi legal, mas pareceu mais rolê de amigos.', 'Conversa boa, sem faísca.', 'Ficou meio sem assunto no meio.'])}` };
     },
     askOut(id) {
       const S = UZ.S(), c = UZ.Chars.get(id), r = Rel.get(id), p = S.player;

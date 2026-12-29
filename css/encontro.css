@@ -1,0 +1,94 @@
+/* UNDERZ — ENCONTRO (dating simulator). Tela cheia: cenário, pessoa e caixa de conversa. Montada em js/ui/encontro.js. */
+.modal.enc {
+  position: fixed; inset: 0; width: auto; max-height: none; padding: 0; border: 0; clip-path: none; overflow: hidden auto; background: var(--preto);
+  display: grid; grid-template: auto minmax(180px, 1fr) auto / minmax(0, 1fr); animation: none; outline: 0;
+}
+.modal.enc::before { content: none; }
+.enc-fundo { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.enc-fundo svg { position: absolute; inset: 0; width: 100%; height: 72%; }
+.convite .enc-fundo, .espera .enc-fundo, .nao .enc-fundo { background: url(../assets/ui/nevoa_magenta.webp) center / cover; }
+.convite .enc-fundo svg, .espera .enc-fundo svg, .nao .enc-fundo svg { display: none; }
+.nao .enc-fundo, .final.ruim .enc-fundo { filter: grayscale(1) brightness(.6); }
+
+.enc-topo { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: calc(12px + var(--st)) 20px 10px; background: var(--preto); }
+.enc-topo .disp { font-size: clamp(17px, 2vw, 26px); line-height: 1.1; }
+.enc-passos { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.enc-passos svg { display: block; width: 30px; height: 30px; color: var(--risco); }
+.enc-passos .agora svg { color: var(--tinta); animation: enc-pulsa 1.1s infinite alternate; }
+.enc-passos .bom svg { color: var(--mag-claro); fill: currentColor; } .enc-passos .meio svg { color: var(--tinta-2); fill: currentColor; } .enc-passos .ruim svg { color: var(--ruim); }
+
+/* a pessoa */
+.enc-palco { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 0; overflow: hidden; }
+.enc-rosto { height: 100%; max-height: 460px; aspect-ratio: 200 / 248; margin-bottom: -12px; transform-origin: 50% 100%; }
+.enc-rosto svg, .enc-beijo svg { display: block; width: 100%; height: 100%; }
+.sim .enc-rosto, .reacao.bom .enc-rosto { animation: enc-pulo .6s var(--mola); }
+.reacao.ruim .enc-rosto, .nao .enc-rosto { animation: enc-nega .5s; }
+.enc-jeito { position: absolute; left: 50%; bottom: 30px; display: grid; gap: 7px; margin: 0 0 0 clamp(120px, 18vw, 210px); padding: 0; list-style: none; }
+.enc-jeito li { width: fit-content; padding: 5px 13px; background: var(--preto); border-left: 5px solid var(--mag-claro); font-size: 16px; font-weight: 700; }
+.enc-selo { position: absolute; left: 50%; bottom: 14%; padding: 8px 26px 10px; background: var(--mag); color: #fff; font-size: clamp(34px, 6vw, 76px); line-height: 1; white-space: nowrap; transform: translateX(-50%) rotate(-5deg); animation: enc-selo .4s var(--sai) .15s backwards; }
+.nao .enc-selo { background: var(--tinta); color: var(--preto); }
+.enc-chuva { position: absolute; inset: 0; pointer-events: none; }
+.enc-chuva span { position: absolute; bottom: 8%; opacity: 0; color: var(--mag-claro); animation: enc-sobe 1.7s var(--sai) forwards; }
+.enc-chuva svg { width: 44px; height: 44px; fill: currentColor; }
+.ruim .enc-chuva span { color: var(--tinta-3); bottom: auto; top: 14%; animation-name: enc-desce; }
+
+/* a conversa */
+.enc-caixa { position: relative; width: min(100%, 980px); margin: 0 auto; padding: 34px 30px calc(22px + var(--sb)); background: var(--preto); border-top: 4px solid var(--mag); outline: 0; }
+.enc-nome { position: absolute; left: 24px; top: -24px; padding: 6px 20px 8px; background: var(--mag); color: #fff; font-weight: 900; font-stretch: 115%; font-size: 21px; line-height: 1.2; transform: rotate(-2deg); }
+.enc-nar { color: var(--tinta-2); font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+.enc-fala { margin: 8px 0 18px; font-size: clamp(20px, 2vw, 25px); font-weight: 700; line-height: 1.35; text-wrap: pretty; animation: sobe var(--lento) var(--sai) .08s backwards; }
+.enc-eu { width: fit-content; max-width: 88%; margin: 0 0 14px auto; padding: 10px 16px; background: var(--muro-2); font-size: 17px; line-height: 1.35; }
+.enc-efeito { margin: -8px 0 16px; font-weight: 800; color: var(--tinta-2); } .bom .enc-efeito { color: var(--mag-claro); } .ruim .enc-efeito { color: var(--ruim); }
+.enc-ops { display: grid; gap: 8px; }
+.enc-op { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 18px 10px 10px; background: var(--muro-2); text-align: left; font-size: 18px; font-weight: 700; line-height: 1.25; transition: background var(--rapido), transform var(--rapido) var(--sai); animation: sobe var(--medio) var(--sai) .16s backwards; }
+.enc-op small { display: block; margin-top: 2px; font-size: 15px; font-weight: 500; color: var(--tinta-2); }
+.enc-num { display: grid; place-items: center; flex: none; width: 34px; height: 34px; background: var(--mag); color: #fff; font-size: 17px; }
+.enc-op:active { background: var(--mag); transform: scale(.99); } .enc-op:active .enc-num { background: var(--preto); }
+@media (hover: hover) { .enc-op:hover { background: var(--mag); transform: translateX(6px); } .enc-op:hover .enc-num { background: var(--preto); } .enc-op:hover small { color: #fff; } }
+.enc-op:focus-visible { outline-offset: -4px; outline-color: #fff; }
+.enc-segue { width: 100%; }
+.enc-nota { margin: 12px 0; color: var(--tinta-2); font-size: 16px; } .enc-nota.mal { color: var(--ruim); font-weight: 700; }
+.enc-chance { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; } .enc-chance p { font-size: 16px; } .enc-chance b { color: var(--mag-claro); font-size: 22px; }
+.enc-medidor { position: relative; display: inline-block; line-height: 0; color: var(--risco); } .enc-medidor span { display: inline-flex; } .enc-medidor svg { width: 30px; height: 30px; flex: none; fill: currentColor; }
+.enc-medidor .enc-cheio { position: absolute; left: 0; top: 0; overflow: hidden; color: var(--mag-claro); }
+.enc-digita { padding-bottom: 70px; font-size: 19px; font-weight: 700; } .enc-digita i { display: inline-block; width: 8px; height: 8px; margin-left: 6px; background: var(--mag-claro); animation: enc-ponto .8s infinite alternate; } .enc-digita i:nth-of-type(2) { animation-delay: .2s; } .enc-digita i:nth-of-type(3) { animation-delay: .4s; }
+
+/* final */
+.final h2 { font-size: clamp(32px, 5vw, 62px); line-height: 1; } .final.beijo h2 { color: var(--mag-claro); } .enc-fala.solta { margin-top: 12px; font-weight: 500; }
+.enc-saldo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; font-size: 18px; }
+.enc-beijo { position: relative; height: 100%; width: 100%; max-height: 460px; margin-bottom: -6px; } .enc-beijo > div { height: 100%; }
+.enc-beijo svg { overflow: visible; } .enc-beijo .bj-a { animation: enc-chega-e 1.1s var(--sai) backwards; } .enc-beijo .bj-b { animation: enc-chega-d 1.1s var(--sai) backwards; }
+.enc-coracao { position: absolute; left: 50%; top: 2%; width: clamp(54px, 8vw, 84px); color: var(--mag-claro); transform: translateX(-50%); animation: enc-coracao .7s var(--mola) .8s backwards; } .enc-coracao svg { overflow: visible; display: block; width: 100%; height: auto; fill: currentColor; stroke: var(--preto); stroke-width: 1; }
+
+@keyframes enc-pulsa { to { transform: scale(1.2); } }
+@keyframes enc-ponto { to { opacity: .2; transform: translateY(-4px); } }
+@keyframes enc-pulo { 40% { transform: translateY(-16px) scale(1.03); } }
+@keyframes enc-nega { 25% { transform: translateX(-12px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-6px); } }
+@keyframes enc-selo { from { opacity: 0; transform: translateX(-50%) rotate(-14deg) scale(1.8); } }
+@keyframes enc-sobe { 15% { opacity: 1; } to { opacity: 0; transform: translateY(-260px) rotate(14deg); } }
+@keyframes enc-desce { 15% { opacity: 1; } to { opacity: 0; transform: translateY(150px) rotate(-30deg); } }
+@keyframes enc-chega-e { from { opacity: 0; transform: translateX(-120px); } }
+@keyframes enc-chega-d { from { opacity: 0; transform: translateX(120px); } }
+@keyframes enc-coracao { from { opacity: 0; transform: translateX(-50%) scale(0); } }
+
+@media (max-width: 640px) {
+  .enc-caixa { padding: 30px 16px calc(16px + var(--sb)); } .enc-nome { left: 14px; font-size: 19px; } .enc-op { font-size: 17px; } .enc-nar { font-size: 16px; }
+  .enc-topo { padding-inline: 16px; }
+  .convite .enc-palco, .cena:not(.reacao) .enc-palco { justify-content: flex-start; padding-left: 6px; } .convite .enc-rosto, .cena:not(.reacao) .enc-rosto { height: min(100%, 230px); flex: none; }
+  .enc-jeito { position: static; align-self: center; flex: 1; min-width: 0; margin: 0 10px 0 2px; } .enc-jeito li { font-size: 15px; padding: 4px 9px; line-height: 1.25; }
+}
+/* tela baixa (celular deitado): pessoa à esquerda, conversa à direita */
+@media (max-height: 560px) and (min-width: 560px) {
+  .modal.enc { grid-template: auto minmax(0, 1fr) / minmax(0, 36%) minmax(0, 1fr); overflow: hidden; }
+  .enc-topo { grid-column: 1 / -1; padding-block: calc(6px + var(--st)) 6px; } .enc-fundo svg { height: 100%; }
+  .enc-caixa { overflow-y: auto; margin: 0; padding: 14px 18px 14px; border-top: 0; border-left: 4px solid var(--mag); } .enc-nome { position: static; width: fit-content; margin-bottom: 8px; font-size: 17px; padding: 3px 12px 4px; }
+  .enc-op { min-height: 46px; padding-block: 6px; font-size: 16px; } .enc-nar { font-size: 15px; } .enc-fala { margin: 4px 0 10px; font-size: 18px; }
+  .enc-palco { display: block; } .enc-rosto { width: 100%; height: 78%; aspect-ratio: auto; margin: 0; position: absolute; bottom: 0; } .enc-jeito { position: absolute; left: 8px; top: 6px; bottom: auto; margin: 0; gap: 3px; z-index: 1; } .enc-jeito li { font-size: 14px; padding: 2px 8px; }
+  .enc-beijo { position: absolute; inset: auto 0 0; height: 86%; margin: 0; } .enc-selo { font-size: 30px; }
+}
+/* celular pequeno em pé: a conversa e as três opções cabem sem rolar */
+@media (max-width: 640px) and (max-height: 720px) {
+  .modal.enc { grid-template-rows: auto minmax(130px, 1fr) auto; } .enc-topo { padding-block: calc(6px + var(--st)) 6px; }
+  .enc-caixa { padding: 24px 14px calc(12px + var(--sb)); } .enc-nome { top: -20px; font-size: 17px; } .enc-op { min-height: 48px; padding-block: 6px; font-size: 16px; } .enc-op small { font-size: 14px; } .enc-ops { gap: 6px; }
+  .enc-fala { margin: 6px 0 12px; font-size: 19px; line-height: 1.3; } .enc-nar { font-size: 15px; } .enc-chance { gap: 2px 14px; margin-bottom: 8px; } .enc-chance p { font-size: 15px; } .enc-nota { margin: 8px 0; font-size: 15px; } .enc-jeito { gap: 4px; } .enc-jeito li { font-size: 14px; }
+}

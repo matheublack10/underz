@@ -123,12 +123,14 @@
     // ---- rosto (estêncil)
     const sob = lum(hair) > 0.55 ? mix(hair, '#12061a', 0.55) : mix(hair, INK, 0.5);
     s('M70 100Q82 90 95 101L93 108Q82 113 71 107Z', '#fff'); s('M130 100Q118 90 105 101L107 108Q118 113 129 107Z', '#fff');
-    s(bola(84, 103, 5.5), INK); s(bola(116, 103, 5.5), INK);
-    l('M68 101Q82 89 96 101M132 101Q118 89 104 101', INK, 5.5);
+    const cara = opt.cara || ''; // expressão: feliz, triste
+    s(bola(84, cara === 'triste' ? 105 : 103, 5.5), INK); s(bola(116, cara === 'triste' ? 105 : 103, 5.5), INK); l('M68 101Q82 89 96 101M132 101Q118 89 104 101', INK, 5.5);
     if (fem) l('M69 101L63 96M131 101L137 96', INK, 4.5);
     s(fem ? 'M69 87Q82 78 94 86L93 90Q82 84 70 90Z M131 87Q118 78 106 86L107 90Q118 84 130 90Z' : 'M67 89L93 83L95 91L69 95Z M133 89L107 83L105 91L131 95Z', sob);
     l('M101 104L96 123Q101 128 108 124', INK, 4.5);
     if (nome(fit.anel, /grillz/i)) { s('M82 134Q100 140 118 134Q114 149 100 149Q86 149 82 134Z', INK); s('M87 138Q100 142 113 138L110 144Q100 146 90 144Z', fit.anel.cor); }
+    else if (cara === 'feliz') { s('M82 133Q100 139 118 133Q114 152 100 152Q86 152 82 133Z', INK); s('M87 137.5Q100 141.5 113 137.5L111 142Q100 145 89 142Z', '#fff'); }
+    else if (cara === 'triste') l('M86 145Q100 134 114 145', INK, 5);
     else if (fem) { s('M84 137Q93 130 100 134Q107 130 116 137Q109 148 100 148Q91 148 84 137Z', mix(skin, '#8a0f4c', 0.62)); l('M84 137Q100 141 116 137', INK, 3.5); }
     else { l('M84 137Q101 143 116 135', INK, 5); l('M94 148H107', skS, 4); }
 
@@ -171,6 +173,37 @@
       `<path d="${sil.join('')}" fill="#fff" stroke="#fff" stroke-width="19"/>${arte.join('')}</svg>`;
   }
 
+  // ---------- beijo: duas pessoas de perfil, olhos fechados ----------
+  function perfil(look, fit) {
+    look = look || {}; fit = fit || {};
+    const skin = look.skin || '#c98b5e', skS = sombra(skin), hair = tinta(look.hair || '#111'), hrL = luz(hair), hs = (look.hs || 0) % 6;
+    const top = tinta((fit.jaqueta || fit.moletom || fit.camiseta || {}).cor || look.top || '#222'), cap = fit.bone || (look.acc === 1 ? { cor: '#aa1b85' } : null);
+    const sil = [], arte = [], f = (d, c) => { sil.push(d); arte.push(`<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="7"/>`); };
+    const s = (d, c) => arte.push(`<path d="${d}" fill="${c}"/>`), l = (d, c, w) => arte.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`);
+    const bola = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+    if (hs === 3) f('M124 44C76 36 60 74 62 120C62 170 52 200 44 236L72 230L84 242L112 226L122 120Z', hair);
+    if (hs === 5) for (let i = 4; i >= 0; i--) f(bola(74 - i * 4, 138 + i * 20, 12 - i), hair);
+    if (hs === 2) f(bola(104, 82, 58), hair);
+    f('M100 140L94 216H152L150 176Z', skin); s('M112 160L150 178L151 192C132 192 116 180 112 160Z', skS);
+    f('M12 310C10 246 52 212 92 202C108 216 136 216 152 204C178 212 192 250 194 310Z', top); s('M152 206C176 214 190 250 191 307H160C168 270 164 234 152 206Z', sombra(top));
+    f('M122 46C152 46 174 60 177 84L176 96L194 121Q196 129 186 130L186 135Q200 139 196 146Q200 153 191 158L188 164Q192 182 174 186C154 189 138 182 126 166C96 160 80 136 80 104C80 68 96 46 122 46Z', skin);
+    s('M118 150C132 172 152 184 172 182C154 186 140 180 128 164Z', skS); s('M186 137Q199 140 194 146Q198 152 189 157Q184 147 186 137Z', mix(skin, '#8a0f4c', 0.62));
+    f(bola(114, 120, 10), skin); s(bola(150, 134, 9), mix(skin, '#f04c7c', 0.3));
+    l('M146 104Q157 114 169 104', INK, 5.5); l('M145 90Q156 82 170 87', mix(hair, INK, 0.5), 7);
+    if (cap) { const c = tinta(cap.cor || '#aa1b85'); if (hs !== 4) f('M82 92L80 130L98 134L104 104Z', hair); f('M176 80C176 34 142 22 116 24C82 26 70 52 74 92C104 76 144 74 176 80Z', c); f('M84 86C62 84 40 92 32 104C50 110 72 106 90 98Z', sombra(c)); }
+    else if (hs === 2) { f('M172 74C160 58 136 58 126 74L118 104L100 128C70 118 62 70 92 50C120 28 164 40 172 74Z', hair); l('M84 62Q96 44 116 40', hrL, 5); }
+    else if (hs === 4) { s('M84 116C78 70 98 50 122 50L132 72L114 104Z', mix(skin, hair, 0.45)); f('M176 72C178 40 168 18 136 10C110 6 88 18 80 40C92 38 100 44 98 54C120 50 150 52 176 72Z', hair); }
+    else if (hs === 3) { f('M176 76C166 40 118 28 88 50C66 70 64 120 66 160L104 150L106 112L126 78C144 66 162 66 176 76Z', hair); l('M84 80Q78 110 80 146', hrL, 5); }
+    else if (hs === 1) { [[84, 110, 18], [82, 80, 22], [100, 54, 24], [130, 42, 22], [156, 54, 18]].forEach(([x, y, r]) => f(bola(x, y, r), hair)); s('M84 112L90 60L130 44L160 58L128 78L108 108Z', hair); l('M96 60Q110 46 128 46', hrL, 5); }
+    else { f('M177 80C172 38 118 24 88 48C62 68 66 110 84 136L104 132L106 108L126 78C144 70 162 70 177 80Z', hair); l('M90 66Q104 48 126 46', hrL, 5); }
+    return { sil: sil.join(''), arte: arte.join('') };
+  }
+  function beijo(a, fa, b, fb) {
+    const A = perfil(a, fa), B = perfil(b, fb), g = (cls, tr, p) => `<g class="${cls}"><g transform="${tr}">${p}</g></g>`, tA = 'translate(3 0)', tB = 'matrix(-1 0 0 1 397 0)';
+    const br = (p) => `<path d="${p.sil}" fill="#fff" stroke="#fff" stroke-width="19"/>`;
+    return '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">' + g('bj-b', tB, br(B)) + g('bj-a', tA, br(A)) + g('bj-b', tB, B.arte) + g('bj-a', tA, A.arte) + '</svg>';
+  }
+
   // ---------- ícones dos apps ----------
   /* bg/fg: bloco do app; claro: a mesma cor para texto e ícone sobre preto (AA); glifo: desenho cheio em 48x48 */
   const APPS = {
@@ -185,5 +218,5 @@
     calendario: { nome: 'Calendário', bg: '#c4122f', fg: '#ffffff', claro: '#ff8a98', icon: 'cal', glifo: 'M4 8h8V4h6v4h12V4h6v4h8v34H4zM9 18v19h30V18zM13 22h6v5h-6zM22 22h6v5h-6zM31 22h5v5h-5zM13 30h6v4h-6zM22 30h6v4h-6z' },
   };
 
-  UZ.Art = { avatar, outfit, APPS };
+  UZ.Art = { avatar, beijo, outfit, APPS };
 })(typeof window !== 'undefined' ? window : globalThis);

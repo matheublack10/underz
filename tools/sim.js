@@ -137,7 +137,7 @@ function generic(UZ, S, o) {
   if (o.romance !== false) {
     const cand = UZ.Rel.contacts().filter((x) => UZ.Rel.isRomantic(x.id) && x.lv >= 1 && !x.r.ex).sort((a, b) => b.lv - a.lv)[0];
     if (cand && !UZ.Rel.talkedToday(cand.id) && U.chance(0.5)) UZ.Rel.message(cand.id, 'flerte');
-    if (cand && cand.lv >= 2 && !UZ.Rel.seenToday(cand.id) && p.money > 800 && U.chance(0.12) && UZ.Time.spend(2, 'Encontro')) UZ.Rel.date(cand.id);
+    if (cand && cand.lv >= 2 && !UZ.Rel.seenToday(cand.id) && p.money > 800 && U.chance(0.12) && !UZ.Encontro.motivo(cand.id)) UZ.Encontro.auto(cand.id);
     if (cand && UZ.Rel.canAskOut(cand.id) && U.chance(0.3)) UZ.Rel.askOut(cand.id);
   }
   // convites: responde metade, conversa com quem mandou mensagem

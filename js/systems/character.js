@@ -42,6 +42,7 @@
         id, kind: 'fictional', limits: null, nome: '', g: 'm', age: U.ri(19, 34), role: 'local', sub: '', zone: U.pick(Object.keys(UZ.DATA.zones)),
         traits: Chars.randTraits(), values: U.pick(VALUES), romanceable: false, look: null, bio: '', interests: [],
       }, o);
+      if (c.age < 18) c.romanceable = false; // romance só entre adultos
       if (!c.look) c.look = Chars.randLook(c.g);
       S.chars[id] = c;
       return c;

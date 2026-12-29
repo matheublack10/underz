@@ -168,6 +168,8 @@
       neglectGrace: { 0: 9999, 1: 40, 2: 30, 3: 21, 4: 16, 5: 12 },
       neglectRate: 0.018, // corações por dia após a carência
       partnerNeglectGrace: 6,
+      encAceita: [0, 0.45, 0.65, 0.8, 0.92, 1], // chance de aceitar o convite, por corações
+      dateLoss: 0.5, // encontro que deu errado
       msgGain: 0.09, visitGain: 0.45, dateGain: 0.55, roleGain: 0.3,
       hostileFlipChance: 0.35, // amizade que cai a zero pode virar inimizade
     },
