@@ -40,7 +40,7 @@
   const NV = NIVEIS.slice().sort((a, b) => b.length - a.length).join('|');
   const NUM = 'Respeito|Popularidade|Bem-estar|Habilidade|Seguidores|Energia|Hype';
   const RX = {
-    corte: new RegExp(` · |(?<=[.!?]) (?=(?:${NUM}) [+-]?\\d|[+-]\\s?R\\$)`),
+    corte: new RegExp(`([.!?]) (?=(?:${NUM}) [+-]?\\d|[+-]\\s?R\\$)`, 'g'), // sem lookbehind: Safari antigo não entende
     num: new RegExp(`^(${NUM}) ([+-]?\\d+(?:[.,]\\d+)?)([\\s\\S]*)$`),
     grana: /^([+-]?\s?R\$\s?-?\d[\d.]*(?:,\d+)?)([\s\S]*)$/,
     rel: new RegExp(`^([^:.!?]{1,40}): (?:(${NV}) → (${NV})|relação (melhorou|piorou))([\\s\\S]*)$`),
@@ -48,7 +48,7 @@
   function lerDesfecho(texto) {
     const saldo = [], fala = [];
     const sobra = (s) => { s = s.replace(/^[\s.·]+/, '').trim(); if (!s) return; s = s[0].toUpperCase() + s.slice(1); fala.push(/[.!?…"”)]$/.test(s) ? s : s + '.'); };
-    String(texto || '').split(RX.corte).forEach((ped) => {
+    String(texto || '').replace(RX.corte, '$1 · ').split(' · ').forEach((ped) => {
       let m;
       if ((m = ped.match(RX.num))) { const v = parseFloat(m[2].replace(',', '.')); if (v) saldo.push({ n: m[1], v: m[2].replace('.', ','), bom: v > 0 }); sobra(m[3]); }
       else if ((m = ped.match(RX.grana))) { saldo.push({ n: 'Dinheiro', v: m[1], bom: !m[1].includes('-') }); sobra(m[2]); }
