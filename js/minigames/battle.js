@@ -3,6 +3,8 @@
  * uma dupla te atacando. Você responde com 4 versos: abre com a palavra, fecha rimando; responde o ataque, fecha rimando.
  * Cada verso chega de um JEITO diferente (UZ.MG.jeitos): escolher, montar o verso embaralhado, completar a última
  * palavra, cartas viradas, memória. O público pode trocar de palavra no meio, e placar apertado vai para o tira-teima.
+ * Quem nunca batalhou aprende jogando: cada mecânica é explicada na primeira vez que aparece (aula), com o relógio
+ * parado e direito a tentar de novo; os jeitos entram um por confronto. Fica em S.flags.batAula {n, visto, fim}.
  * A habilidade dá tempo, mas não escolhe por você. done({rounds, champion, met}) ou done(null) para automático.
  */
 (function (G) {
@@ -80,8 +82,10 @@
     const p = UZ.S().player, D = UZ.DATA;
     const skill = p.attrs.skill;
     const opps = setup.opponents || [];
-    /** ritmo: multiplica o tempo de cada jeito. MC mais forte aperta, habilidade alivia */
-    const ritmo = (o) => U.clamp(1.04 + skill * 0.005 - ((o && o.lvl) || 30) * 0.0085, 0.5, 1.25);
+    const F = UZ.S().flags, A = (F.batAula = F.batAula || { n: 0, visto: {}, fim: false }), n0 = A.n;
+    const novo = (id) => !A.fim && !A.visto[id];
+    /** ritmo: multiplica o tempo de cada jeito. MC mais forte aperta, habilidade alivia; os três primeiros confrontos têm folga */
+    const ritmo = (o, k) => U.clamp(1.04 + skill * 0.005 - ((o && o.lvl) || 30) * 0.0085, 0.5, 1.25) * (!A.fim && n0 + k < 3 ? 1.35 : 1);
     let passo = 1;
     const used = new Set(), palavrasUsadas = new Set();
     const result = { rounds: [], champion: false, met: [] };
@@ -120,7 +124,7 @@
     root.append(h('header.bat-topo', h('div.bat-titulo', title, hud), chave, btSair), topic, crowd, arena, turno);
     document.body.appendChild(root);
 
-    let alive = true, acabou = false, keyHandler = null, tmr = 0, rafT = 0;
+    let alive = true, acabou = false, keyHandler = null, tmr = 0, rafT = 0, som = null, soltaAula = null;
     const wait = (ms) => new Promise((r) => setTimeout(() => r(), ms));
     const fase = (f) => { root.dataset.fase = f; };
     const rolar = () => { verse.scrollTop = verse.scrollHeight; };
@@ -154,7 +158,53 @@
       chave.setAttribute('aria-label', `Rodada ${atual + 1} de ${opps.length}`);
     };
 
+    // ---------- tutorial ----------
+    /** explica uma mecânica uma única vez: acende o pedaço da tela, para tudo e espera a pessoa. true = acabou de ensinar */
+    function aula(id, alvo, titulo, ...txt) {
+      if (!alive || !novo(id)) return Promise.resolve(false);
+      A.visto[id] = 1;
+      return new Promise((resolve) => {
+        const luz = h('div.bat-aula-luz'), ok = h('button.btn.red', { onclick: () => fecha() }, 'Entendi');
+        const card = h('div.bat-aula-card', { role: 'dialog', 'aria-label': titulo }, h('h3.disp', titulo), h('p', txt),
+          h('div.bat-aula-pe', ok, h('button.bat-aula-pula', { onclick: () => { A.fim = true; fecha(); } }, 'Pular tutorial')));
+        const tela = h('div.bat-aula', luz, card);
+        const poe = () => {
+          const R = root.getBoundingClientRect(), r = alvo.getBoundingClientRect(), t = Math.max(4, r.top - R.top - 6), b = Math.min(R.height - 4, r.bottom - R.top + 6);
+          Object.assign(luz.style, { left: Math.max(4, r.left - R.left - 6) + 'px', top: t + 'px', width: Math.min(R.width - 8, r.width + 12) + 'px', height: b - t + 'px' });
+          card.style.width = '';
+          let a = card.offsetHeight; const cima = t - 12, baixo = R.height - b - 12, esq = r.left - R.left - 30, dir = R.right - r.right - 30;
+          if (Math.max(cima, baixo) < a + 8 && Math.max(esq, dir) >= 230) { // celular deitado: o cartão vai para o lado
+            card.style.width = Math.min(430, Math.max(esq, dir)) + 'px'; a = card.offsetHeight;
+            card.style.left = (esq >= dir ? 12 : r.right - R.left + 18) + 'px'; card.style.top = U.clamp(t, 8, Math.max(8, R.height - a - 8)) + 'px';
+            return;
+          }
+          card.style.top = U.clamp(baixo >= a || baixo > cima ? b + 12 : t - 12 - a, 8, Math.max(8, R.height - a - 8)) + 'px';
+          card.style.left = U.clamp(r.left - R.left + r.width / 2 - card.offsetWidth / 2, 12, Math.max(12, R.width - card.offsetWidth - 12)) + 'px';
+        };
+        const fecha = () => { if (!soltaAula) return; soltaAula = null; window.removeEventListener('resize', poe); tela.remove(); resolve(true); };
+        soltaAula = fecha; root.append(tela); poe(); requestAnimationFrame(poe); setTimeout(() => tela.isConnected && poe(), 320); window.addEventListener('resize', poe);
+        ok.focus({ preventScroll: true });
+      });
+    }
+    /** por que o verso não serviu, em português claro */
+    const porque = (v, q) => {
+      const t = v.tags.filter((x) => x[1]).map((x) => x[0]).join(' ');
+      if (/frase pronta/.test(t)) return 'Isso é frase pronta: serve para qualquer batalha e o público não liga.';
+      if (/ataque|outra coisa/.test(t)) return `Esse não responde o ataque: "${D.battleAttacks[q.atk]}".`;
+      if (/palavra/.test(t)) return `Esse não fala de ${q.word.w.toLowerCase()}.`;
+      if (/não rimou/.test(t)) return `Não rima com "${UZ.Rima.ultima(q.ant.t)}".`;
+      if (/assunto|sentido/.test(t)) return 'Rima, mas não continua a ideia do verso anterior.';
+      return 'A frase ficou fora de ordem.';
+    };
+    const TXT_JEITO = {
+      completar: 'O verso está pronto, só falta a última palavra. Toque na que rima e faz sentido.',
+      ordem: 'O verso veio em pedaços. Toque neles na ordem certa. Para tirar um pedaço, toque nele de novo.',
+      viradas: 'Cada carta mostra só um pedaço do verso. O primeiro toque vira a carta, o segundo canta.',
+      memoria: 'Leia bem: daqui a pouco os versos somem e ficam só os números. Aí você escolhe de cabeça.',
+    };
+
     function intro() {
+      const verde = !A.fim && !A.n;
       const go = h('button.btn.red.big', { onclick: () => { card.remove(); run(); } }, UI.icon('mic'), 'Pegar o microfone');
       const card = h('div.bat-cartaz',
         h('div.bat-cartaz-corpo',
@@ -166,14 +216,15 @@
             h('ol', opps.map((o, k) => { const d = diffOf(o.lvl); return cssv(h('li.' + d.cls,
               h('span.bat-fase-nome', ROUND_NAME[k] || 'Rodada'),
               h('b.disp', o.nome),
-              h('span.bat-ficha', h('span', 'Estilo ' + o.estilo), h('em', d.nome), h('span.mono', seg(JEITO.escolha.t * ritmo(o)) + ' por verso'))), '--i', k); })),
-            h('ul.bat-regras',
+              h('span.bat-ficha', h('span', 'Estilo ' + o.estilo), h('em', d.nome), h('span.mono', seg(JEITO.escolha.t * ritmo(o, k)) + ' por verso'))), '--i', k); })),
+            verde ? h('ul.bat-regras', h('li', h('b', 'Primeira batalha?'), ' Cada parte é explicada na hora em que aparece, com o tempo parado.')) : h('ul.bat-regras',
               h('li', 'O público grita uma palavra. O adversário rima sobre ela e te ataca.'),
               h('li', h('b', 'Versos 1 e 3'), ' abrem a ideia: fale da palavra, depois responda o ataque.'),
               h('li', h('b', 'Versos 2 e 4'), ' fecham: têm que rimar com o anterior e continuar o assunto.'),
               h('li', 'Cada verso vem de um jeito: embaralhado, com a rima faltando, de cartas viradas...'),
               h('li', 'Frase pronta e silêncio derrubam o público.')))),
         h('div.bat-cartaz-pe', go,
+          verde ? null : h('button.btn', { onclick: () => { F.batAula = Object.assign(A, { n: 0, visto: {}, fim: false }); card.remove(); intro(); } }, 'Rever tutorial'),
           h('button.btn', { onclick: () => { cleanup(); done(null); } }, 'Resolver no automático')));
       fase('cartaz'); aquecer();
       root.appendChild(card);
@@ -185,7 +236,7 @@
       for (let i = 0; i < opps.length && alive; i++) {
         const won = await match(i, opps[i]);
         if (!alive) return;
-        result.rounds.push(won);
+        result.rounds.push(won); A.n++;
         if (!won) break;
       }
       if (!alive) return;
@@ -207,6 +258,8 @@
     }
     /** quatro jeitos para os quatro versos, sem repetir o vizinho e com pelo menos três diferentes */
     function sorteiaJeitos(lvl) {
+      // tutorial: um jeito novo por confronto; do quarto em diante, sorteio normal
+      if (!A.fim && A.n < 3) return [['escolha', 'escolha', 'escolha', 'escolha'], ['escolha', 'completar', 'escolha', 'completar'], ['ordem', 'completar', 'escolha', 'ordem']][A.n];
       const pode = (k, li) => (JEITO[k].min || 0) <= lvl && !(JEITO[k].so && li % 2 === 0);
       for (let n = 0; n < 60; n++) {
         const l = [0, 1, 2, 3].map((li) => pick(Object.keys(JEITO).filter((k) => pode(k, li))));
@@ -219,7 +272,7 @@
       verse.innerHTML = ''; opts.innerHTML = ''; palco.innerHTML = '';
       const style = STY[o.estilo] || 'agressivo';
       let word = novaPalavra();
-      passo = ritmo(o);
+      passo = ritmo(o, i);
       const dif = diffOf(o.lvl);
       title.textContent = ROUND_NAME[i] || 'Rodada';
       hud.innerHTML = '';
@@ -230,16 +283,19 @@
       const listaAtk = (txt) => ataques.replaceChildren(h('span', 'Ataque para responder'), txt ? h('ul', h('li', txt)) : h('p', `Escute o que ${o.nome} vai mandar.`));
       listaAtk('');
       reagir('', ''); meter(0, 0, o.nome);
-      const beat = UZ.Audio.beat(88 + Math.floor(rnd() * 8), 'boombap', 0.2);
+      const beat = som = UZ.Audio.beat(88 + Math.floor(rnd() * 8), 'boombap', 0.2);
       fase('anuncio');
       await anuncia(word, 'O público grita');
+      await aula('palavra', palavra, 'A palavra', 'O público gritou ', h('b', word.w), '. O confronto começa com ela: os dois têm que rimar sobre isso.');
       if (!alive) { beat.stop(); return false; }
       fase('oponente');
       // ---- vez do oponente: dupla sobre a palavra + dupla de ataque ----
       const atk = pick(Object.keys(D.battleAtk[style])), dw = pick(word.dele), da = D.battleAtk[style][atk];
       divisor(`Vez de ${o.nome}`); falando('op');
+      await aula('dele', verse, `${o.nome} começa`, 'São quatro versos. Os dois primeiros falam da palavra. ', h('b', 'Os dois últimos são um ataque a você'), ': preste atenção no que vai ser dito.');
+      const calma = !A.fim && A.n < 2 ? 1.5 : 1;
       for (const l of [...dw.l, ...da.l]) {
-        await wait(1250 + l.t.length * 24);
+        await wait((1250 + l.t.length * 24) * calma);
         if (!alive) break;
         say(l.t, false, l.d === da ? 'ataque' : '', word.w);
         UZ.Audio.sfx('whoosh');
@@ -256,8 +312,10 @@
       fase('prepara');
       await wait(2200);
       if (!alive) { beat.stop(); return false; }
+      await aula('placar', crowd, 'O placar', `${o.nome} fez ${Math.round(oppScore)} pontos. Você também tem quatro versos: `, h('b', 'passe dessa nota'), ' e o confronto é seu.');
+      if (!alive) { beat.stop(); return false; }
       // ---- sua vez ----
-      const jeitos = sorteiaJeitos(o.lvl), troca = rnd() < U.clamp(0.12 + o.lvl * 0.006, 0, 0.5);
+      const jeitos = sorteiaJeitos(o.lvl), troca = (A.fim || A.n >= 3) && rnd() < U.clamp(0.12 + o.lvl * 0.006, 0, 0.5);
       let soma = 0, seguidos = 0, aggr = 0, alvo = pick(word.meus), ant = null;
       divisor('Sua vez'); falando('eu'); fase('turno');
       const placar = (n) => U.clamp(soma * 0.85 + skill * 0.15 * (n / 4) + (seguidos >= 4 ? 4 : 0), 0, 100);
@@ -268,13 +326,15 @@
             fase('anuncio'); await anuncia(word, 'O público trocou de palavra');
             if (!alive) break;
             mostraPalavra(word); ataques.replaceChildren(h('span', 'Mudou o assunto'), h('p', 'Fale da palavra nova.')); fase('turno');
+            await aula('troca', palavra, 'Trocaram a palavra', 'Esqueça o ataque. Agora o público quer ouvir sobre ', h('b', word.w), '.');
+            if (!alive) break;
           } else alvo = pick(D.battleResp[atk]);
         }
-        const quer = { li, alvo, word, atk: li >= 2 && !troca ? atk : null, ant, lvl: o.lvl };
+        const quer = { li, alvo, word, atk: li >= 2 && !troca ? atk : null, ant, lvl: o.lvl, nome: o.nome };
         const c = await recebe(jeitos[li], quer);
         if (!alive) break;
         const v = avalia(c, quer);
-        const pts = Math.round(v.q * 21 + (v.q >= 0.75 ? c.left * 4 : 0));
+        const pts = Math.round(v.q * 21 + (v.q >= 0.75 ? c.left * 4 : 0)); // na aula (sem relógio) left fica em 0,5
         soma += pts;
         if (v.q >= 0.75) seguidos++; else seguidos = 0;
         if (quer.atk && v.q >= 0.75) aggr++;
@@ -299,6 +359,8 @@
         fase('anuncio'); await anuncia({ w: 'TIRA-TEIMA' }, 'Empatou no grito');
         if (!alive) { beat.stop(); return false; }
         divisor('Tira-teima: três rimas relâmpago'); fase('turno');
+        await aula('tira', crowd, 'Tira-teima', 'As notas ficaram quase iguais. São três rimas seguidas, com pouco tempo. ', h('b', `Acerte ${o.lvl >= 60 ? 'as três' : 'duas'} e você leva.`));
+        if (!alive) { beat.stop(); return false; }
         let certas = 0;
         for (let k = 0; k < 3 && alive; k++) {
           const w = pick(D.battleWords), d = pick(w.meus.filter((x) => !used.has(x.id)).concat(w.meus.slice(0, 1)));
@@ -387,22 +449,34 @@
         const ms = J.t * passo * 1000 * (q.rapido ? 0.62 : 1);
         const oQue = q.rapido ? `Rima ${q.rapido} de 3` : !fecha ? (q.atk ? 'Responda o ataque' : ['Fale de ', h('strong.disp', q.word.w.toLowerCase())]) : ['Rime com ', h('strong.disp', UZ.Rima.ultima(q.ant.t))];
         prompt.replaceChildren(h('span.mono.bat-num', q.rapido ? 'Tira-teima' : `Verso ${q.li + 1}/4`), h('span.bat-jeito', J.nome), h('p', oQue), ...(fecha ? [h('small', rimado(q.ant.t))] : []));
-        let fim = false, t0 = performance.now(), travado = false;
+        let fim = false, t0 = performance.now(), travado = false, livre = false, erros = 0, ultimo = null, limpa = null, comeca = null;
+        const dica = h('small.bat-dica', { role: 'status' });
         const teclas = [];
         const finda = (r) => {
-          if (fim) return; fim = true;
+          if (fim) return;
+          if (livre && r.txt) { // na primeira vez, errar não custa: explica e deixa tentar de novo
+            const v = avalia(r, q);
+            if (v.q < 0.75) {
+              erros++; UZ.Audio.sfx('bad'); dica.textContent = porque(v, q) + (erros < 2 ? (jeito === 'ordem' ? ' Tente de novo.' : ' Tente outro.') : jeito === 'ordem' ? ` O certo é: "${certa.t}"` : ' O certo está marcado.');
+              if (limpa) limpa(); else if (ultimo) { ultimo.disabled = true; ultimo.classList.add('nao'); }
+              if (erros >= 2) [...opts.children].forEach((b) => b.classList.toggle('certo', !!b.certo));
+              return;
+            }
+          }
+          fim = true;
           clearInterval(tmr); cancelAnimationFrame(rafT); document.removeEventListener('keydown', keyHandler);
-          resolve(Object.assign({ left: U.clamp(1 - (performance.now() - t0) / ms, 0, 1) }, r));
+          resolve(Object.assign({ left: livre ? 0.5 : U.clamp(1 - (performance.now() - t0) / ms, 0, 1) }, r));
         };
         /** botão que responde no toque; 160ms barram o toque duplo do verso anterior */
         const botao = (cls, fn, ...kids) => {
           const nasceu = performance.now();
-          const b = h('button.' + cls, { onpointerdown: (e) => { if (e.button || performance.now() - nasceu < 160) return; e.preventDefault(); UZ.Audio.sfx('click'); fn(b); }, onclick: (e) => { if (!e.detail) fn(b); } }, kids);
-          teclas.push(() => { if (!b.disabled) fn(b); }); return b;
+          const b = h('button.' + cls, { onpointerdown: (e) => { if (e.button || performance.now() - nasceu < 160) return; e.preventDefault(); if (b.disabled) return; UZ.Audio.sfx('click'); ultimo = b; fn(b); }, onclick: (e) => { if (!e.detail) { ultimo = b; fn(b); } } }, kids);
+          teclas.push(() => { if (!b.disabled) { ultimo = b; fn(b); } }); return b;
         };
         const kbd = (k) => h('kbd', k + 1), diz = (l) => finda({ txt: l.t, linha: l });
 
-        if (jeito === 'escolha') opcoes(q).forEach((l, k) => opts.append(botao('bat-verso', () => diz(l), kbd(k), h('span.bat-txt', rimado(l.t)))));
+        const marca = (b, sim) => { b.certo = sim; return b; };
+        if (jeito === 'escolha') opcoes(q).forEach((l, k) => opts.append(marca(botao('bat-verso', () => diz(l), kbd(k), h('span.bat-txt', rimado(l.t))), l === certa)));
 
         if (jeito === 'viradas') { // vê só um pedaço; o primeiro toque vira, o segundo canta
           let aberta = null;
@@ -415,15 +489,15 @@
               aberta = b; b.classList.remove('virada'); b.classList.add('aberta'); txt.replaceChildren(...rimado(l.t));
             }, kbd(k), txt);
             b.fechar = () => { b.classList.add('virada'); b.classList.remove('aberta'); txt.replaceChildren(...(fecha ? [ini, '...'] : ['... ', h('mark', UZ.Rima.ultima(l.t))])); };
-            opts.append(b);
+            opts.append(marca(b, l === certa));
           });
         }
 
         if (jeito === 'memoria') { // lê, apaga, escolhe de cabeça
           const ver = U.clamp(5200 * passo, 3200, 6000); travado = true;
           prompt.append(h('small', 'Decore: os versos vão sumir.'));
-          opcoes(q).forEach((l, k) => { const b = botao('bat-verso', () => { if (!travado) diz(l); }, kbd(k), h('span.bat-txt', rimado(l.t))); b.some = () => { b.classList.add('apagada'); b.lastChild.textContent = 'Verso ' + (k + 1); }; opts.append(b); });
-          setTimeout(() => { if (fim || !alive) return; travado = false; t0 = performance.now(); [...opts.children].forEach((b) => b.some()); UZ.Audio.sfx('whoosh'); }, ver);
+          opcoes(q).forEach((l, k) => { const b = botao('bat-verso', () => { if (!travado) diz(l); }, kbd(k), h('span.bat-txt', rimado(l.t))); b.some = () => { b.classList.add('apagada'); b.lastChild.textContent = 'Verso ' + (k + 1); }; opts.append(marca(b, l === certa)); });
+          comeca = () => setTimeout(() => { if (fim || !alive) return; travado = false; t0 = performance.now(); [...opts.children].forEach((b) => b.some()); UZ.Audio.sfx('whoosh'); }, ver);
         }
 
         if (jeito === 'completar') { // falta a última palavra
@@ -432,10 +506,10 @@
           const nR = q.lvl < 34 ? 1 : 2, lista = shuffle([ult, ...pal((r) => r === certa.r).slice(0, nR), ...pal((r) => r !== certa.r).slice(0, 5 - nR)]);
           const corte = certa.t.slice(0, certa.t.toLowerCase().lastIndexOf(ult));
           opts.append(h('p.bat-lacuna', corte, h('i')));
-          lista.forEach((w, k) => opts.append(botao('bat-verso.pal', () => {
+          lista.forEach((w, k) => opts.append(marca(botao('bat-verso.pal', () => {
             const rima = UZ.Rima.chave(w) === q.ant.r;
             finda({ txt: corte + w, nota: w === ult ? 1 : rima ? 0.45 : 0.1, tags: w === ult ? [['rima'], ['fechou a ideia']] : rima ? [['rima'], ['não fez sentido', 1]] : [['não rimou', 1]] });
-          }, kbd(k), h('span.bat-txt', w))));
+          }, kbd(k), h('span.bat-txt', w)), w === ult)));
         }
 
         if (jeito === 'ordem') { // pedaços fora de ordem; nos difíceis entra um intruso
@@ -452,27 +526,45 @@
           const pinta = () => linha.replaceChildren(...feito.map((x) => h('span', x.p + ' ')), h('i'));
           prompt.append(h('small', intruso ? 'Toque na ordem. Um pedaço é intruso.' : 'Toque nos pedaços na ordem certa.'));
           opts.append(linha);
+          limpa = () => { feito.splice(0).forEach((x) => x.b.classList.remove('usado')); pinta(); };
           mix.forEach((p, k) => opts.append(botao('bat-verso.pal', (b) => {
             const ja = feito.findIndex((x) => x.b === b);
             if (ja >= 0) { feito.splice(ja, 1); b.classList.remove('usado'); return pinta(); }
+            if (feito.length >= n) return; // já fechou o verso: um toque a mais não pode travar
             feito.push({ p, b }); b.classList.add('usado'); pinta();
             if (feito.length === n) setTimeout(() => { if (!fim && feito.length === n) canta(); }, 260);
           }, kbd(k), h('span.bat-txt', p.toLowerCase()))));
         }
 
-        keyHandler = (e) => { const n = parseInt(e.key, 10); if (n >= 1 && n <= teclas.length && !e.repeat && !document.querySelector('.modal-bg')) { e.preventDefault(); teclas[n - 1](); } if (e.key === 'Escape') quit(); };
+        keyHandler = (e) => { const n = parseInt(e.key, 10); if (n >= 1 && n <= teclas.length && !e.repeat && !document.querySelector('.modal-bg') && !soltaAula) { e.preventDefault(); teclas[n - 1](); } if (e.key === 'Escape') quit(); };
         document.addEventListener('keydown', keyHandler);
         const relogio = () => {
           if (fim || !alive) return;
-          const f = travado ? 1 : Math.max(0, 1 - (performance.now() - t0) / ms), s = f * ms / 1000;
+          const f = travado || livre || soltaAula ? 1 : Math.max(0, 1 - (performance.now() - t0) / ms), s = f * ms / 1000;
           timer.firstChild.style.transform = `scaleX(${f})`;
-          segundos.textContent = s < 3 ? s.toFixed(1).replace('.', ',') : Math.ceil(s);
+          segundos.classList.toggle('livre', livre); segundos.textContent = soltaAula && !A.visto.tempo ? '' : livre ? 'sem tempo' : s < 3 ? s.toFixed(1).replace('.', ',') : Math.ceil(s);
           const est = f <= 0.3 ? 'fim' : f <= 0.55 ? 'meio' : 'cheio';
           if (turno.dataset.tempo !== est) turno.dataset.tempo = est;
           rafT = requestAnimationFrame(relogio);
         };
-        relogio();
-        tmr = setInterval(() => { if (!alive || (!travado && performance.now() - t0 >= ms)) finda({ txt: null }); }, 60);
+        // aulas do que é novo neste verso; o relógio só anda depois da última
+        const ensinar = async () => {
+          const papel = q.rapido ? null : fecha ? 'rima' : q.atk ? 'ataque' : 'abre', forte = (t) => h('b', t);
+          if (papel === 'abre') livre = await aula('abre', turno, 'Sua vez: abra a ideia', 'Escolha um verso que fale de ', forte(q.word.w.toLowerCase()), '. Toque nele para cantar. Está sem tempo: se errar, dá para tentar de novo.');
+          if (papel === 'rima') livre = await aula('rima', turno, 'Agora feche rimando', 'A última palavra tem que rimar com ', forte(UZ.Rima.ultima(q.ant.t)), ' e o verso tem que continuar o mesmo assunto.');
+          if (papel === 'ataque') {
+            livre = await aula('ataque', turno, 'Responda o ataque', forte(`${q.nome} ${D.battleAttacks[q.atk].charAt(0).toLowerCase()}${D.battleAttacks[q.atk].slice(1)}.`), ' Escolha o verso que responde isso. No próximo, feche rimando de novo.');
+            if (q.lvl >= 52) await aula('ouvido', ataques, 'Agora é de ouvido', 'Contra MC forte o ataque não fica anotado. Você tem que lembrar do que ouviu.');
+          }
+          if (TXT_JEITO[jeito]) livre = (await aula('j-' + jeito, turno, J.nome, TXT_JEITO[jeito])) || livre;
+          if (jeito === 'ordem' && q.lvl >= 45) await aula('intruso', opts, 'Tem um intruso', 'Um dos pedaços não é desse verso. Deixe ele de fora.');
+          if (!livre && !q.rapido) await aula('tempo', turno, 'Agora vale o tempo', 'Se a barra acabar, você trava e não ganha ponto. ', forte('Responder rápido dá pontos a mais.'));
+          if (q.rapido || A.fim) livre = false;
+          if (livre) prompt.append(dica);
+        };
+        const jaVai = () => { if (fim || !alive) return; t0 = performance.now(); if (comeca) comeca(); tmr = setInterval(() => { if (!alive || (!travado && !livre && performance.now() - t0 >= ms)) finda({ txt: null }); }, 60); };
+        const temAula = [q.rapido ? '' : fecha ? 'rima' : q.atk ? 'ataque' : 'abre', TXT_JEITO[jeito] ? 'j-' + jeito : '', q.rapido ? '' : 'tempo', q.atk && !fecha && q.lvl >= 52 ? 'ouvido' : '', jeito === 'ordem' && q.lvl >= 45 ? 'intruso' : ''].some((x) => x && novo(x));
+        if (temAula) { travado = true; relogio(); ensinar().then(() => { travado = jeito === 'memoria'; jaVai(); }); } else { relogio(); jaVai(); }
       });
     }
     const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -503,7 +595,7 @@
       }, { yes: 'Sair', danger: true });
     }
     function cleanup() {
-      alive = false; clearInterval(tmr); cancelAnimationFrame(rafT);
+      alive = false; clearInterval(tmr); cancelAnimationFrame(rafT); if (som) som.stop(); if (soltaAula) soltaAula();
       if (keyHandler) document.removeEventListener('keydown', keyHandler);
       root.remove();
     }

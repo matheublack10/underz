@@ -274,3 +274,15 @@
 }
 @keyframes lut-aviso { 0% { opacity: 0; transform: scale(1.7) rotate(-5deg); } 16% { opacity: 1; transform: rotate(-2deg); } 75% { opacity: 1; transform: rotate(-2deg); } 100% { opacity: 0; transform: rotate(-2deg) translateY(-14px); } }
 @keyframes lut-pronta { to { transform: scale(1.04); } }
+
+/* ---------- batalha: tutorial na hora (uma mecânica por vez) ---------- */
+.bat-aula { position: absolute; inset: 0; z-index: 60; overflow: hidden; }
+.bat-aula-luz { position: absolute; border: 3px solid var(--mag-claro); box-shadow: 0 0 0 200vmax rgba(5, 3, 8, .8); pointer-events: none; }
+.bat-aula-card { position: absolute; width: min(430px, calc(100% - 24px)); padding: 18px 20px 14px; background: var(--tinta); color: var(--preto); animation: bat-aula-entra var(--medio) var(--sai); }
+.bat-aula-card h3 { font-size: 24px; line-height: 1.05; color: var(--preto); } .bat-aula-card p { margin: 8px 0 14px; font-size: 17px; line-height: 1.4; } .bat-aula-card p b { color: #a3107f; }
+.bat-aula-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .bat-aula-pe .btn { min-width: 130px; }
+.bat-aula-pula { min-height: 44px; padding: 0 6px; color: #4a4354; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes bat-aula-entra { from { transform: translateY(10px); opacity: 0; } }
+.bat-pedido small.bat-dica { flex-basis: 100%; color: var(--alerta); font-size: 16px; font-weight: 700; white-space: normal; } .bat-pedido small.bat-dica:empty { display: none; }
+.bat-verso.nao { opacity: .35; text-decoration: line-through; } .bat-verso.certo { outline: 3px solid var(--ok); outline-offset: -3px; }
+.bat-seg.livre { font-size: 17px; white-space: nowrap; color: var(--tinta-2); }
