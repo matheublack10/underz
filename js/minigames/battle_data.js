@@ -23,7 +23,7 @@
     ultima(t) { const m = t.match(/([\p{L}-]+)[^\p{L}]*$/u); return m ? m[1].toLowerCase() : ''; },
     /** escreve a palavra como ela soa: praça → prassa, casa → caza, bicho → bixo, três/vez → s */
     som(w) {
-      return w.replace(/ç/g, 'ss').replace(/sc(?=[eiéêí])/g, 'ss').replace(/c(?=[eiéêí])/g, 'ss').replace(/(?<=[aeiouáéíóúâêôãõ])s(?=[aeiouáéíóúâêôãõ])/g, 'z').replace(/ch/g, 'x')
+      return w.replace(/ç/g, 'ss').replace(/sc(?=[eiéêí])/g, 'ss').replace(/c(?=[eiéêí])/g, 'ss').replace(/([aeiouáéíóúâêôãõ])s(?=[aeiouáéíóúâêôãõ])/g, '$1z').replace(/ch/g, 'x')
         .replace(/([gq])u(?=[eiéêí])/g, (m, c) => (c === 'g' ? 'G' : 'k')).replace(/g(?=[eiéêí])/g, 'j').replace(/z$/, 's');
     },
     /** da vogal tônica até o fim, pelo som: "portão" → ão, "jornada" → ada, "falou" → ou */
