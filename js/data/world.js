@@ -1,5 +1,5 @@
 /* UNDERZ — São Paulo estilizada: zonas, pontos de interesse, empregos e bicos.
- * Coordenadas no mapa SVG (1000 x 760). Todos os locais são fictícios.
+ * A posição no mapa (x, y) vem de js/data/mapa.js. Todos os locais são fictícios.
  */
 (function (G) {
   'use strict';
@@ -7,11 +7,11 @@
   UZ.DATA = UZ.DATA || {};
 
   UZ.DATA.zones = {
-    norte: { nome: 'Zona Norte', cor: '#4ad3ff', desc: 'Circuitos locais, eventos de bairro e muita gente nova chegando.', label: [500, 95] },
-    sul: { nome: 'Zona Sul', cor: '#ff6f3c', desc: 'Coletivos, batalhas, festas independentes e estúdios.', label: [470, 690] },
-    leste: { nome: 'Zona Leste', cor: '#c6ff3d', desc: 'Batalhas, coletivos e festivais periféricos.', label: [850, 360] },
-    oeste: { nome: 'Zona Oeste', cor: '#c45cff', desc: 'Produtoras, estúdios, marcas e casas de show.', label: [140, 360] },
-    centro: { nome: 'Centro', cor: '#ffd23f', desc: 'Festivais, noite, networking e diversidade cultural.', label: [500, 360] },
+    norte: { nome: 'Zona Norte', cor: '#4ad3ff', desc: 'Circuitos locais, eventos de bairro e muita gente nova chegando.' },
+    sul: { nome: 'Zona Sul', cor: '#ff6f3c', desc: 'Coletivos, batalhas, festas independentes e estúdios.' },
+    leste: { nome: 'Zona Leste', cor: '#c6ff3d', desc: 'Batalhas, coletivos e festivais periféricos.' },
+    oeste: { nome: 'Zona Oeste', cor: '#c45cff', desc: 'Produtoras, estúdios, marcas e casas de show.' },
+    centro: { nome: 'Centro', cor: '#ffd23f', desc: 'Festivais, noite, networking e diversidade cultural.' },
   };
 
   // type -> atividades possíveis (resolvidas no World Manager)
@@ -34,48 +34,50 @@
 
   UZ.DATA.pois = [
     // ---- Centro ----
-    { id: 'p_se', nome: 'Praça do Relógio Torto', zone: 'centro', type: 'praca', x: 505, y: 345, desc: 'Ponto de encontro histórico. Batalha toda quinta.' },
-    { id: 'p_galeria', nome: 'Galeria Subsolo', zone: 'centro', type: 'loja', x: 470, y: 318, desc: 'Galeria de lojas de rua: roupas, discos e tatuagem.' },
-    { id: 'p_viaduto', nome: 'Baixo do Viaduto Lume', zone: 'centro', type: 'galpao', x: 545, y: 378, desc: 'Festas gratuitas e encontros de skate e rap.', cap: 400, rent: 2500 },
-    { id: 'p_teatrao', nome: 'Teatro Operário', zone: 'centro', type: 'casa_show', x: 530, y: 310, tier: 3, cap: 900, rent: 14000, desc: 'Casa histórica que virou palco da cena.' },
-    { id: 'p_biblio', nome: 'Biblioteca Lima Barreto', zone: 'centro', type: 'biblioteca', x: 488, y: 392, desc: 'Silêncio, internet grátis e acervo de teoria musical.' },
-    { id: 'p_cat', nome: 'Central do Trampo', zone: 'centro', type: 'empregos', x: 455, y: 360, desc: 'Vagas CLT e bicos do dia.' },
-    { id: 'p_casarao', nome: 'Casarão Cultural Aurora', zone: 'centro', type: 'cultural', x: 560, y: 340, desc: 'Oficinas baratas, sarau e muita gente da cena.' },
-    { id: 'p_boate', nome: 'Clube Neon 22', zone: 'centro', type: 'casa_show', x: 515, y: 410, tier: 2, cap: 450, rent: 6000, desc: 'Noite eletrônica e rap às sextas.' },
+    { id: 'p_se', nome: 'Praça do Relógio Torto', zone: 'centro', type: 'praca', desc: 'Ponto de encontro histórico. Batalha toda quinta.' },
+    { id: 'p_galeria', nome: 'Galeria Subsolo', zone: 'centro', type: 'loja', desc: 'Galeria de lojas de rua: roupas, discos e tatuagem.' },
+    { id: 'p_viaduto', nome: 'Baixo do Viaduto Lume', zone: 'centro', type: 'galpao', desc: 'Festas gratuitas e encontros de skate e rap.', cap: 400, rent: 2500 },
+    { id: 'p_teatrao', nome: 'Teatro Operário', zone: 'centro', type: 'casa_show', tier: 3, cap: 900, rent: 14000, desc: 'Casa histórica que virou palco da cena.' },
+    { id: 'p_biblio', nome: 'Biblioteca Lima Barreto', zone: 'centro', type: 'biblioteca', desc: 'Silêncio, internet grátis e acervo de teoria musical.' },
+    { id: 'p_cat', nome: 'Central do Trampo', zone: 'centro', type: 'empregos', desc: 'Vagas CLT e bicos do dia.' },
+    { id: 'p_casarao', nome: 'Casarão Cultural Aurora', zone: 'centro', type: 'cultural', desc: 'Oficinas baratas, sarau e muita gente da cena.' },
+    { id: 'p_boate', nome: 'Clube Neon 22', zone: 'centro', type: 'casa_show', tier: 2, cap: 450, rent: 6000, desc: 'Noite eletrônica e rap às sextas.' },
     // ---- Zona Sul ----
-    { id: 's_praca', nome: 'Praça da Caixa d\'Água', zone: 'sul', type: 'praca', x: 430, y: 610, desc: 'Berço de várias lendas da rima. Batalha às terças.' },
-    { id: 's_estudio', nome: 'Estúdio Laje Sonora', zone: 'sul', type: 'estudio', x: 520, y: 640, studio: { q: 52, price: 180 }, desc: 'Estúdio de quebrada, preço justo, fila de espera.' },
-    { id: 's_bar', nome: 'Bar do Seu Tião', zone: 'sul', type: 'bar', x: 470, y: 575, desc: 'Open mic de domingo. Cerveja barata.' },
-    { id: 's_galpao', nome: 'Galpão Fundão', zone: 'sul', type: 'galpao', x: 395, y: 660, cap: 350, rent: 1800, desc: 'Festas independentes até o sol nascer.' },
-    { id: 's_parque', nome: 'Parque da Represa', zone: 'sul', type: 'parque', x: 360, y: 705, desc: 'Verde, água e silêncio. Descanso grátis.' },
-    { id: 's_cultural', nome: 'Sarau do Beco', zone: 'sul', type: 'cultural', x: 555, y: 595, desc: 'Poesia, rap e literatura marginal.' },
-    { id: 's_contato', nome: 'Esquina do Vulgo', zone: 'sul', type: 'quebrada', x: 590, y: 680, desc: 'Lugar onde "oportunidades" aparecem. Alto risco.' },
+    { id: 's_praca', nome: 'Praça da Caixa d\'Água', zone: 'sul', type: 'praca', desc: 'Berço de várias lendas da rima. Batalha às terças.' },
+    { id: 's_estudio', nome: 'Estúdio Laje Sonora', zone: 'sul', type: 'estudio', studio: { q: 52, price: 180 }, desc: 'Estúdio de quebrada, preço justo, fila de espera.' },
+    { id: 's_bar', nome: 'Bar do Seu Tião', zone: 'sul', type: 'bar', desc: 'Open mic de domingo. Cerveja barata.' },
+    { id: 's_galpao', nome: 'Galpão Fundão', zone: 'sul', type: 'galpao', cap: 350, rent: 1800, desc: 'Festas independentes até o sol nascer.' },
+    { id: 's_parque', nome: 'Parque da Represa', zone: 'sul', type: 'parque', desc: 'Verde, água e silêncio. Descanso grátis.' },
+    { id: 's_cultural', nome: 'Sarau do Beco', zone: 'sul', type: 'cultural', desc: 'Poesia, rap e literatura marginal.' },
+    { id: 's_contato', nome: 'Esquina do Vulgo', zone: 'sul', type: 'quebrada', desc: 'Lugar onde "oportunidades" aparecem. Alto risco.' },
     // ---- Zona Leste ----
-    { id: 'l_praca', nome: 'Praça do Metrô Fim de Linha', zone: 'leste', type: 'praca', x: 860, y: 300, desc: 'A batalha mais lotada da cidade, aos sábados.' },
-    { id: 'l_praca2', nome: 'Quadra da Vila Esperança', zone: 'leste', type: 'praca', x: 780, y: 420, desc: 'Batalha de domingo e campeonato de basquete.' },
-    { id: 'l_festival', nome: 'Arena Periferia Viva', zone: 'leste', type: 'casa_show', x: 900, y: 400, tier: 4, cap: 6000, rent: 60000, desc: 'Palco de festivais periféricos.' },
-    { id: 'l_estudio', nome: 'Estúdio Tijolo Baiano', zone: 'leste', type: 'estudio', x: 820, y: 360, studio: { q: 48, price: 140 }, desc: 'Barato, equipamento antigo mas honesto.' },
-    { id: 'l_galpao', nome: 'Galpão Coletivo Leste', zone: 'leste', type: 'galpao', x: 720, y: 330, cap: 500, rent: 2200, desc: 'Sede de coletivos e festas de MOB.' },
-    { id: 'l_academia', nome: 'Academia Ferro Velho', zone: 'leste', type: 'academia', x: 745, y: 260, desc: 'Treino barato. Saúde mental agradece.' },
-    { id: 'l_parque', nome: 'Parque do Carmo Novo', zone: 'leste', type: 'parque', x: 940, y: 470, desc: 'Gramado enorme para respirar.' },
+    { id: 'l_praca', nome: 'Praça do Metrô Fim de Linha', zone: 'leste', type: 'praca', desc: 'A batalha mais lotada da cidade, aos sábados.' },
+    { id: 'l_praca2', nome: 'Quadra da Vila Esperança', zone: 'leste', type: 'praca', desc: 'Batalha de domingo e campeonato de basquete.' },
+    { id: 'l_festival', nome: 'Arena Periferia Viva', zone: 'leste', type: 'casa_show', tier: 4, cap: 6000, rent: 60000, desc: 'Palco de festivais periféricos.' },
+    { id: 'l_estudio', nome: 'Estúdio Tijolo Baiano', zone: 'leste', type: 'estudio', studio: { q: 48, price: 140 }, desc: 'Barato, equipamento antigo mas honesto.' },
+    { id: 'l_galpao', nome: 'Galpão Coletivo Leste', zone: 'leste', type: 'galpao', cap: 500, rent: 2200, desc: 'Sede de coletivos e festas de MOB.' },
+    { id: 'l_academia', nome: 'Academia Ferro Velho', zone: 'leste', type: 'academia', desc: 'Treino barato. Saúde mental agradece.' },
+    { id: 'l_parque', nome: 'Parque do Carmo Novo', zone: 'leste', type: 'parque', desc: 'Gramado enorme para respirar.' },
     // ---- Zona Norte ----
-    { id: 'n_praca', nome: 'Praça da Ladeira', zone: 'norte', type: 'praca', x: 560, y: 160, desc: 'Batalha de quarta, público fiel do bairro.' },
-    { id: 'n_bar', nome: 'Bar Esquina 13', zone: 'norte', type: 'bar', x: 440, y: 135, desc: 'Open mic na sexta e muito funk rap.' },
-    { id: 'n_cultural', nome: 'Fábrica de Cultura Norte', zone: 'norte', type: 'cultural', x: 610, y: 215, desc: 'Cursos gratuitos e eventos do bairro.' },
-    { id: 'n_casa', nome: 'Casa Serra Azul', zone: 'norte', type: 'casa_show', x: 500, y: 200, tier: 2, cap: 380, rent: 5000, desc: 'Casa pequena com som muito bom.' },
-    { id: 'n_parque', nome: 'Horto da Serra', zone: 'norte', type: 'parque', x: 410, y: 70, desc: 'Trilhas e ar puro no pé da serra.' },
-    { id: 'n_estudio', nome: 'Estúdio Garagem 9', zone: 'norte', type: 'estudio', x: 665, y: 140, studio: { q: 56, price: 220 }, desc: 'Garagem convertida com um engenheiro detalhista.' },
+    { id: 'n_praca', nome: 'Praça da Ladeira', zone: 'norte', type: 'praca', desc: 'Batalha de quarta, público fiel do bairro.' },
+    { id: 'n_bar', nome: 'Bar Esquina 13', zone: 'norte', type: 'bar', desc: 'Open mic na sexta e muito funk rap.' },
+    { id: 'n_cultural', nome: 'Fábrica de Cultura Norte', zone: 'norte', type: 'cultural', desc: 'Cursos gratuitos e eventos do bairro.' },
+    { id: 'n_casa', nome: 'Casa Serra Azul', zone: 'norte', type: 'casa_show', tier: 2, cap: 380, rent: 5000, desc: 'Casa pequena com som muito bom.' },
+    { id: 'n_parque', nome: 'Horto da Serra', zone: 'norte', type: 'parque', desc: 'Trilhas e ar puro no pé da serra.' },
+    { id: 'n_estudio', nome: 'Estúdio Garagem 9', zone: 'norte', type: 'estudio', studio: { q: 56, price: 220 }, desc: 'Garagem convertida com um engenheiro detalhista.' },
     // ---- Zona Oeste ----
-    { id: 'o_estudio', nome: 'Estúdio Vidraça', zone: 'oeste', type: 'estudio', x: 200, y: 330, studio: { q: 78, price: 900 }, desc: 'Estúdio profissional, sala acústica, café bom.' },
-    { id: 'o_estudio2', nome: 'Cápsula Records Studio', zone: 'oeste', type: 'estudio', x: 150, y: 420, studio: { q: 90, price: 2400 }, desc: 'Onde gravam os grandes. Caro e disputado.' },
-    { id: 'o_casa', nome: 'Casa Ritmo Oeste', zone: 'oeste', type: 'casa_show', x: 250, y: 280, tier: 3, cap: 1100, rent: 16000, desc: 'Casa média mais desejada da cena.' },
-    { id: 'o_escola', nome: 'Escola Livre de Música Pinheiral', zone: 'oeste', type: 'escola', x: 300, y: 380, desc: 'Cursos de produção, canto e teoria.' },
-    { id: 'o_escrit', nome: 'Edifício das Gravadoras', zone: 'oeste', type: 'gravadora', x: 180, y: 250, desc: 'Escritórios de selos e produtoras.' },
-    { id: 'o_shopping', nome: 'Rua das Marcas', zone: 'oeste', type: 'loja', x: 330, y: 300, desc: 'Lojas conceito e showrooms de streetwear.' },
-    { id: 'o_club', nome: 'Club Fábrica 40', zone: 'oeste', type: 'casa_show', x: 120, y: 340, tier: 2, cap: 500, rent: 7000, desc: 'Pista lotada de quinta a sábado.' },
-    { id: 'o_parque', nome: 'Parque das Corujas', zone: 'oeste', type: 'parque', x: 250, y: 450, desc: 'Praça arborizada cheia de artistas.' },
-    { id: 'o_estadio', nome: 'Pavilhão Oeste Arena', zone: 'oeste', type: 'casa_show', x: 80, y: 260, tier: 5, cap: 20000, rent: 220000, desc: 'Palco dos grandes festivais.' },
+    { id: 'o_estudio', nome: 'Estúdio Vidraça', zone: 'oeste', type: 'estudio', studio: { q: 78, price: 900 }, desc: 'Estúdio profissional, sala acústica, café bom.' },
+    { id: 'o_estudio2', nome: 'Cápsula Records Studio', zone: 'oeste', type: 'estudio', studio: { q: 90, price: 2400 }, desc: 'Onde gravam os grandes. Caro e disputado.' },
+    { id: 'o_casa', nome: 'Casa Ritmo Oeste', zone: 'oeste', type: 'casa_show', tier: 3, cap: 1100, rent: 16000, desc: 'Casa média mais desejada da cena.' },
+    { id: 'o_escola', nome: 'Escola Livre de Música Pinheiral', zone: 'oeste', type: 'escola', desc: 'Cursos de produção, canto e teoria.' },
+    { id: 'o_escrit', nome: 'Edifício das Gravadoras', zone: 'oeste', type: 'gravadora', desc: 'Escritórios de selos e produtoras.' },
+    { id: 'o_shopping', nome: 'Rua das Marcas', zone: 'oeste', type: 'loja', desc: 'Lojas conceito e showrooms de streetwear.' },
+    { id: 'o_club', nome: 'Club Fábrica 40', zone: 'oeste', type: 'casa_show', tier: 2, cap: 500, rent: 7000, desc: 'Pista lotada de quinta a sábado.' },
+    { id: 'o_parque', nome: 'Parque das Corujas', zone: 'oeste', type: 'parque', desc: 'Praça arborizada cheia de artistas.' },
+    { id: 'o_estadio', nome: 'Pavilhão Oeste Arena', zone: 'oeste', type: 'casa_show', tier: 5, cap: 20000, rent: 220000, desc: 'Palco dos grandes festivais.' },
   ];
+
+  UZ.DATA.pois.forEach((p) => { [p.x, p.y] = UZ.DATA.mapa.lugares[p.id]; });
 
   // dias fixos das batalhas semanais (0=domingo)
   UZ.DATA.weeklyBattles = [

@@ -74,3 +74,7 @@ node tools/sim.js 3 1 musico
 Argumentos: anos, número de campanhas, estratégia (`musico`, `clt`, `batalha`, `comercial`,
 `parado`, `exploit`, ou omitido para todas). O relatório mostra evolução a cada 90 dias, renda por
 categoria, eventos mais frequentes, erros de execução e se o save sobrevive a um ciclo JSON.
+
+## Mapa
+
+O formato da cidade e a divisão das zonas vêm dos dados abertos do [GeoSampa](https://geosampa.prefeitura.sp.gov.br), da Prefeitura de São Paulo. O Centro aparece ampliado para caberem os lugares do jogo, que são fictícios. Para gerar de novo: `tools/mapa.js`.

@@ -15,20 +15,18 @@
   const lista = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
   const faixa = (r) => `${U.money(r[0])} a ${U.money(r[1])}`;
 
-  // ---------- desenho do mapa (coordenadas 1000 x 760) ----------
-  // o = contorno, t = nome [x, y, corpo], q = quarteirões [ângulo, escala], casa = onde você mora
+  // ---------- desenho do mapa: formato real da cidade (js/data/mapa.js) ----------
+  const GEO = UZ.DATA.mapa, L = GEO.L, A = GEO.A;
+  // t = nome [x, y, corpo], q = quarteirões [ângulo, escala]
   const ZONAS = {
-    norte: { n: 'Norte', cor: '#221c2a', t: [618, 96, 76], q: [-9, 1], casa: [318, 140], o: '190,60 250,30 340,38 395,12 470,22 540,-2 640,20 720,14 790,50 860,62 905,110 930,165 905,172 800,196 700,217 620,252 520,252 420,236 300,218 205,198 175,150' },
-    oeste: { n: 'Oeste', cor: '#1b1621', t: [198, 520, 62], q: [17, 1.1], casa: [90, 460], o: '30,232 110,222 200,217 300,237 384,252 388,300 378,370 362,438 335,498 300,540 240,548 180,575 120,548 70,560 30,500 42,440 12,380 25,310' },
-    centro: { n: 'Centro', cor: '#2d2636', t: [526, 462, 40], q: [38, .62], casa: [430, 288], o: '404,254 520,271 620,271 652,300 646,360 655,420 628,462 560,470 500,486 430,474 376,458 398,372 408,300' },
-    leste: { n: 'Leste', cor: '#1f1927', t: [812, 536, 60], q: [6, .95], casa: [842, 456], o: '632,266 706,235 800,214 905,190 950,180 985,240 972,300 998,360 985,430 1000,500 972,560 900,548 850,575 780,548 720,500 668,455 664,420 657,360 664,294' },
-    sul: { n: 'Sul', cor: '#272030', t: [668, 638, 64], q: [-24, 1.05], casa: [490, 712], o: '345,508 374,470 430,485 500,497 562,481 630,472 665,468 712,508 772,556 758,620 770,680 720,735 650,728 600,765 520,748 450,775 380,752 310,770 262,720 275,650 240,600 250,560 305,551' },
+    norte: { n: 'Norte', cor: '#2a2235', t: [330, 190, 66], q: [-9, 1] },
+    oeste: { n: 'Oeste', cor: '#1a1521', t: [168, 622, 38], q: [17, 1.1] },
+    centro: { n: 'Centro', cor: '#3d334b', t: [415, 574, 36], q: [38, .62] },
+    leste: { n: 'Leste', cor: '#201929', t: [775, 655, 62], q: [6, .95] },
+    sul: { n: 'Sul', cor: '#2c2438', t: [325, 1260, 74], q: [-24, 1.05] },
   };
-  const RIOS = [
-    [[-420, 262], [-120, 236], [30, 220], [110, 214], [205, 206], [300, 228], [420, 245], [520, 262], [620, 262], [702, 226], [800, 205], [905, 181], [1010, 150], [1200, 138], [1460, 96]],
-    [[394, 246], [398, 300], [388, 370], [371, 442], [342, 502], [300, 545], [246, 556], [236, 610], [264, 655], [250, 724], [286, 800], [262, 940], [300, 1200]],
-  ];
-  const VIAS = ['M505 345 L560 120 L596 -60', 'M505 345 L300 330 L120 380 L-160 372', 'M505 345 L700 372 L860 340 L1200 352', 'M505 345 L486 520 L500 640 L452 860', 'M505 345 L620 520 L700 660 L760 860', 'M505 345 L330 200 L270 60 L210 -80', 'M640 460 L800 470 L960 520 L1200 560'];
+  for (const k in ZONAS) Object.assign(ZONAS[k], { o: GEO.zonas[k], casa: GEO.casa[k] });
+  const RIOS = GEO.rios;
 
   /** pincelada: vira polígono de largura irregular, com fios secos ao lado (sorteio próprio, não mexe no RNG do jogo) */
   function pincel(pts, larg, seed) {
@@ -290,7 +288,7 @@
       const bt = (nome, ic, fn) => h('button', { 'aria-label': nome, title: nome, onclick: fn }, typeof ic === 'string' ? icon(ic) : ic);
       const menos = UI.svgEl('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12h14"/></svg>');
       const el = Mapa.el = h('div.cid-palco', { role: 'group', 'aria-label': 'Mapa de São Paulo. Arraste para mover, use os botões para ampliar.' }, h('div.cid-fundo'), cam,
-        h('div.cid-ctl', bt('Ampliar', 'plus', () => Mapa.amplia(1.7)), bt('Afastar', menos, () => Mapa.amplia(1 / 1.7)), bt('Ver sua zona', 'home', () => { const c = Mapa.casa(); Mapa.voa({ z: Math.max(Mapa.v.z, Mapa.zPara(1)), cx: c[0], cy: c[1] }); }), bt('Ver a cidade inteira', 'map', () => Mapa.voa({ z: 1, cx: 500, cy: 380 }))));
+        h('div.cid-ctl', bt('Ampliar', 'plus', () => Mapa.amplia(1.7)), bt('Afastar', menos, () => Mapa.amplia(1 / 1.7)), bt('Ver sua zona', 'home', () => { const c = Mapa.casa(); Mapa.voa({ z: Math.max(Mapa.v.z, Mapa.zPara(1)), cx: c[0], cy: c[1] }); }), bt('Ver a cidade inteira', 'map', () => Mapa.voa({ z: 1, cx: L / 2, cy: A / 2 }))));
       Object.assign(Mapa, { cam });
       UZ.DATA.pois.forEach((p) => {
         const b = h('button.cid-ponto', { 'data-poi': p.id, onclick: (e) => { WorldUI.go(p.id); if (e.detail === 0) b.focus({ preventScroll: true }); }, onfocus: () => { if (b.matches(':focus-visible')) Mapa.mostra(p); } },
@@ -308,9 +306,9 @@
       const pat = Q.map(([k, z]) => `<pattern id="cidq-${k}" width="132" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(${z.q[0]}) scale(${z.q[1] * .62})"><g fill="#fff"><path opacity=".05" d="M4 4h36v24H4zM46 4h40v24H46zM4 34h20v26H4zM30 34h56v26H30zM92 50h36v42H92z"/><path opacity=".09" d="M92 4h36v40H92zM4 66h44v26H4z"/><path opacity=".025" d="M54 66h32v26H54z"/></g></pattern>`).join('');
       const corpo = Q.sort((a, b) => (a[0] === minha) - (b[0] === minha)).map(([k, z]) => `<g class="cid-z${k === minha ? ' minha' : ''}"><polygon class="b" points="${z.o}" style="fill:${k === minha ? '#3a0a2e' : z.cor}"/><polygon points="${z.o}" fill="url(#cidq-${k})"/></g>`).join('');
       const nomes = Q.map(([k, z]) => `<text class="cid-zn${k === minha ? ' minha' : ''}" x="${z.t[0]}" y="${z.t[1]}" font-size="${z.t[2]}">${z.n.toUpperCase()}</text>`).join('');
-      return `<svg aria-hidden="true"><defs>${pat}<pattern id="cidq-fora" width="132" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(-14) scale(.8)"><path fill="#fff" opacity=".022" d="M4 4h36v24H4zM46 4h40v24H46zM4 34h20v26H4zM30 34h56v26H30zM92 50h36v42H92zM92 4h36v40H92z"/></pattern></defs>
+      return `<svg aria-hidden="true"><defs>${pat}<pattern id="cidq-fora" width="132" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(-14) scale(.8)"><path fill="#fff" opacity=".022" d="M4 4h36v24H4zM46 4h40v24H46zM4 34h20v26H4zM30 34h56v26H30zM92 50h36v42H92zM92 4h36v40H92z"/></pattern><clipPath id="cid-corte">${Q.map(([, z]) => `<polygon points="${z.o}"/>`).join('')}</clipPath></defs>
         <g class="cid-cam"><rect x="-2500" y="-2500" width="6000" height="6000" fill="url(#cidq-fora)"/>${corpo}
-        <path class="cid-via" d="${VIAS.join(' ')}"/><path class="cid-rio-v" d="${pincel(RIOS[0], 22, 11)} ${pincel(RIOS[1], 20, 7)}"/><path class="cid-rio" d="${pincel(RIOS[0], 7.5, 41)} ${pincel(RIOS[1], 6, 97)}"/>${nomes}</g></svg>`;
+        <path class="cid-via" d="${GEO.vias}" clip-path="url(#cid-corte)"/>${GEO.represas.map((r) => `<polygon class="cid-agua" points="${r}"/>`).join('')}<path class="cid-rio-v" d="${pincel(RIOS[0], 22, 11)} ${pincel(RIOS[1], 20, 7)}"/><path class="cid-rio" d="${pincel(RIOS[0], 7.5, 41)} ${pincel(RIOS[1], 6, 97)}"/>${nomes}</g></svg>`;
     },
     /** estado do jogo -> marcadores (sem mexer no enquadramento) */
     atualiza() {
@@ -334,30 +332,30 @@
       Mapa.luz = id; if (id) Mapa.pts[id].b.classList.add('luz');
       if (Mapa.v && Mapa.W) Mapa.nomes();
     },
-    zPara(k) { return k / Math.min(Mapa.W / 1000, Mapa.H / 760); },
+    zPara(k) { return k / Math.min(Mapa.W / L, Mapa.H / A); },
     prende(v) {
       v.z = U.clamp(v.z, 1, Math.max(1.5, Mapa.zPara(2.6)));
-      const k = Math.min(Mapa.W / 1000, Mapa.H / 760) * v.z, x = (t, tam) => { const s = tam / 2 / k, f = 40 / k; return t * k <= tam + 1 ? null : [s - f, t - s + f]; };
-      const lx = x(1000, Mapa.W), ly = x(760, Mapa.H);
-      v.cx = lx ? U.clamp(v.cx, lx[0], lx[1]) : 500; v.cy = ly ? U.clamp(v.cy, ly[0], ly[1]) : 380;
+      const k = Math.min(Mapa.W / L, Mapa.H / A) * v.z, x = (t, tam) => { const s = tam / 2 / k, f = 40 / k; return t * k <= tam + 1 ? null : [s - f, t - s + f]; };
+      const lx = x(L, Mapa.W), ly = x(A, Mapa.H);
+      v.cx = lx ? U.clamp(v.cx, lx[0], lx[1]) : estreito() ? (Mapa.W / 2 - 8) / k : L / 2; v.cy = ly ? U.clamp(v.cy, ly[0], ly[1]) : A / 2;
       return v;
     },
     aplica(mede) {
       if (mede) {
         const w = Mapa.el.clientWidth, a = Mapa.el.clientHeight; if (!w || !a) return;
-        const antes = Mapa.k; const tinha = Mapa.W; Mapa.W = w; Mapa.H = a;
-        const cobre = estreito() ? Math.max(w / 1000, a / 760) / Math.min(w / 1000, a / 760) : 1;
-        if (!Mapa.v) { const c = Mapa.casa(); Mapa.v = { z: cobre, cx: estreito() ? c[0] : 500, cy: 380 }; }
+        const antes = Mapa.k; const tinha = Mapa.W; Mapa.W = w; Mapa.H = estreito() ? a - 34 : a; // no celular a legenda cobre o pé do mapa
+        const cobre = estreito() ? Math.max(w / L, Mapa.H / A) / Math.min(w / L, Mapa.H / A) : 1;
+        if (!Mapa.v) { const c = Mapa.casa(); Mapa.v = { z: cobre, cx: c[0], cy: c[1] }; }
         else if (tinha && (tinha !== w)) Mapa.v.z = Mapa.v.z > 1.02 ? Mapa.zPara(antes) : cobre;
       }
-      const v = Mapa.prende(Mapa.v), k = Mapa.k = Math.min(Mapa.W / 1000, Mapa.H / 760) * v.z;
+      const v = Mapa.prende(Mapa.v), k = Mapa.k = Math.min(Mapa.W / L, Mapa.H / A) * v.z;
       const X = Mapa.X = (x) => (x - v.cx) * k + Mapa.W / 2, Y = Mapa.Y = (y) => (y - v.cy) * k + Mapa.H / 2;
       Mapa.g.setAttribute('transform', `translate(${X(0).toFixed(2)} ${Y(0).toFixed(2)}) scale(${k.toFixed(4)})`);
-      const n = U.clamp(27 * k, 15, 36); Mapa.n = n; Mapa.f = U.clamp(38 * k, 32, 46);
+      const mini = U.clamp(k / .36, .55, 1), n = U.clamp(27 * k, 15, 36) * mini; Mapa.n = n; Mapa.f = U.clamp(38 * k, 32, 46) * mini; // cidade inteira no celular: marcas menores
       Mapa.el.style.setProperty('--n', n.toFixed(1) + 'px'); Mapa.el.style.setProperty('--f', Mapa.f.toFixed(1) + 'px');
       Mapa.el.classList.toggle('longe', n < 19); Mapa.el.classList.toggle('perto', k > 1.5);
       for (const id in Mapa.pts) { const o = Mapa.pts[id]; o.x = X(o.p.x); o.y = Y(o.p.y); o.b.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px)`; }
-      const c = Mapa.casa(); Mapa.lar.style.transform = `translate(${X(c[0]).toFixed(1)}px, ${Y(c[1]).toFixed(1)}px)`;
+      const c = Mapa.casa(); Mapa.lar.style.transform = `translate(${X(c[0]).toFixed(1)}px, ${Y(c[1]).toFixed(1)}px) scale(${mini.toFixed(2)})`;
       const ct = Mapa.el.querySelectorAll('.cid-ctl button'); ct[1].disabled = v.z <= 1.01; ct[0].disabled = v.z >= Mapa.zPara(2.58);
       Mapa.nomes();
     },
@@ -365,7 +363,8 @@
     nomes() {
       const todos = Object.values(Mapa.pts), ocup = todos.filter((o) => o.forte || o.sel).map((o) => { const r = (o.sel ? Mapa.f * 1.25 : Mapa.f) / 2; return [o.x - r, o.y - r, o.x + r, o.y + r, o]; });
       const lx = Mapa.X(Mapa.casa()[0]), ly = Mapa.Y(Mapa.casa()[1]); ocup.push([lx - 18, ly - 18, lx + 90, ly + 18, null]);
-      ocup.push([Mapa.W - 64, Mapa.H - 214, Mapa.W, Mapa.H, null]);
+      ocup.push(estreito() ? [Mapa.W - 196, 0, Mapa.W, 60, null] : [Mapa.W - 64, Mapa.H - 214, Mapa.W, Mapa.H, null]); // botões
+      for (const k in ZONAS) { const [x, y, c] = ZONAS[k].t, m = ZONAS[k].n.length * c * .4; ocup.push([Mapa.X(x - m), Mapa.Y(y - c * .75), Mapa.X(x + m), Mapa.Y(y), null]); } // nome da zona fica livre
       const pede = (o) => o.sel || o.p.id === Mapa.luz || o.forte || Mapa.k > 1.5;
       todos.sort((a, b) => (b.p.id === Mapa.luz) - (a.p.id === Mapa.luz) || b.ordem - a.ordem).forEach((o) => {
         let lado = '';
@@ -391,7 +390,7 @@
       };
       Mapa.raf = requestAnimationFrame(passo);
     },
-    amplia(f) { Mapa.voa({ z: Mapa.v.z * f }); },
+    amplia(f) { const c = Mapa.casa(), inteira = f > 1 && Mapa.v.z <= 1.01; Mapa.voa(Object.assign({ z: Mapa.v.z * f }, inteira ? { cx: c[0], cy: c[1] } : null)); },
     mostra(p) { const m = 50, x = Mapa.X(p.x), y = Mapa.Y(p.y); if (x < m || y < m || x > Mapa.W - m || y > Mapa.H - m) Mapa.voa({ cx: p.x, cy: p.y }); },
     /** centraliza um lugar no mapa */
     foca(id, perto) {
