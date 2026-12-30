@@ -87,6 +87,13 @@
       const c = UZ.Chars.get(id), r = Rel.get(id);
       return !!(c && r && c.romanceable && c.age >= 18 && c.role !== 'familia' && Rel.level(id) >= R().datingMin && Rel.clima(id) >= R().climaMin && !r.dating && !Rel.partner());
     },
+    /** o que falta para poder flertar (null = pode; false = nem se aplica: família e menores) */
+    travaFlerte(id) {
+      const c = UZ.Chars.get(id);
+      if (!c || c.role === 'familia' || c.age < 18) return false;
+      if (Rel.isRomantic(id)) return Rel.level(id) >= 1 ? null : 'Precisa de 1 coração';
+      return c.romanceable ? 'Fora do interesse que você escolheu na criação' : 'Só quer amizade';
+    },
     isRomantic(id) { const c = UZ.Chars.get(id); const r = UZ.S().rel[id]; return !!(c && c.romanceable && c.age >= 18 && c.role !== 'familia' && (UZ.Chars.likes(c) || (r && (r.dating || r.ex)))); },
 
     // ---------- interações ----------
@@ -344,7 +351,7 @@
       r.dating = false; r.ex = true;
       Rel.change(id, -1.8, why || 'Término', { hostile: r.aff < 2.5 });
       UZ.Attr.change('well', -7, 'Término');
-      UZ.Media.note('zap', `Fim do namoro com ${UZ.Chars.name(id)}.`, { char: id, tone: 'bad' });
+      UZ.Media.note('zap', `Fim do namoro com ${UZ.Chars.name(id)}.`, { char: id, tone: 'bad', imp: true });
     },
     apologize(id) {
       const S = UZ.S(), c = UZ.Chars.get(id), r = Rel.get(id);
@@ -491,7 +498,7 @@
       UZ.Attr.change('fans', Math.round(Math.min(Mob.fansOf(m) * 0.003, p.fans * 0.15 + 150)), 'Divulgação da MOB');
       Mob.members(m).forEach((c) => Rel.ensure(c.id, 0.8, { silent: true }));
       UZ.Media.news('mob', `${p.artName} é o novo nome da ${m.nome}`, `O coletivo ${m.nome} anunciou ${p.artName} como integrante.`);
-      UZ.Media.note('carreira', `Você agora é da ${m.nome}.`, { tone: 'good' });
+      UZ.Media.note('carreira', `Você agora é da ${m.nome}.`, { tone: 'good', imp: true });
       S.stats.mobs = (S.stats.mobs || 0) + 1;
     },
     leave() {

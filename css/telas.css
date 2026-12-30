@@ -210,3 +210,5 @@
   .modal-bg:has(.aj) { padding: 0; } .modal.aj { width: 100%; height: 100dvh; max-height: none; border: 0; clip-path: none; grid-template-columns: 210px minmax(0, 1fr); }
   .aj-guias { padding: 10px 0; } .aj-guias > b { padding-bottom: 8px; font-size: 17px; } .aj-guia { flex-basis: 44px; padding: 0 14px; font-size: 15px; } .aj-pagina { padding: 14px 24px 8px; } .aj-topo svg { width: 32px; height: 32px; } .aj-pe { padding: 6px 24px 8px; }
 }
+/* aviso de navegador embutido */
+.av-nav .av-passos { display: grid; gap: 10px; margin: 16px 0; padding-left: 22px; line-height: 1.35; list-style: decimal; } .av-nav input { width: 100%; font: 500 15px var(--f-dado); } .av-nav .tl-botoes { display: flex; flex-wrap: wrap; }

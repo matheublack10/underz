@@ -164,3 +164,5 @@
 }
 @media (max-width: 899px) { .aco-area .aco-produz { gap: 8px; } .aco-area .aco-form { gap: 6px 14px; } .aco-line button { min-height: 44px; } .aco-line .aco-rosto { width: 32px; height: 32px; } }
 @media (max-width: 899px) { .aco-cartaz .aco-estoque { gap: 4px 10px; } .aco-cartaz .aco-estoque > b { font-size: 26px; } .aco-cartaz .aco-estoque > :nth-child(3) { display: none; } .aco-area .aco-extrato > div { padding: 3px 0; } .aco-area .aco-form :is(input, select) { min-height: 42px; height: 42px; } }
+/* celular: as duas listas da produtora empilham e a aba rola, sem passar por cima do rodapé */
+@media (max-width: 899px) { .aco-lados { flex: none; display: flex; flex-direction: column; gap: 18px; } .aco-lados > div { flex: none; } .aco-lados > div:has(.aco-gente) { height: 250px; } .aco-lados > div:has(.aco-dica):has(.aco-gente) { height: 340px; } .sub-corpo:has(> .aco-lados) { overflow: hidden auto; } }

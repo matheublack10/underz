@@ -213,3 +213,10 @@
 /* o último a falar: aparelho aberto vence os arranjos */
 .hud[data-modo='celular'] > .hud-fone { right: 0; bottom: 0; }
 .dia-data { position: relative; } .dia-data::after { content: ''; position: absolute; inset: -5px -10px -5px 0; }
+/* saldo grande encolhe para não passar por cima da energia (--letras: tamanho do texto; --vagas: barras de energia) */
+@media (orientation: portrait) { .dia-grana { font-size: min(calc(26 * var(--m)), calc((238 - 17 * (var(--vagas, 6) - 6)) * var(--m) / (.7 * var(--letras, 9)))); } }
+@media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 899px) { .dia-grana { font-size: min(19px, calc(240px / (.7 * var(--letras, 9)))); } }
+/* sem energia: mostra o caminho */
+.dia-sem { max-width: 330px; margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--tinta); text-shadow: 0 0 6px #000, 0 0 2px #000; }
+.hbt-av.chama { animation: hud-chama 1.6s ease-in-out infinite; } @keyframes hud-chama { 50% { transform: scale(1.05); filter: brightness(1.3); } }
+@media (prefers-reduced-motion: reduce) { .hbt-av.chama { animation: none; } } [data-calmo] .hbt-av.chama { animation: none; }

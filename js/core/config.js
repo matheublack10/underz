@@ -9,7 +9,7 @@
 
   UZ.CFG = {
     VERSION: '1.0.0',
-    SAVE_VERSION: 1,
+    SAVE_VERSION: 2,
 
     START: {
       date: '2027-01-04', // segunda-feira
@@ -35,6 +35,27 @@
       freeLimits: { posts: 3, mensagens: 8, mensagemPorContato: 1, praticarComBeneficio: 2 },
     },
 
+    // ---------- Descanso e treino em casa ----------
+    CASA: {
+      descansar: [4, 2, 1], // bem-estar do 1º, 2º e 3º descanso do dia; depois disso não rende mais
+      folga: 3.4, // bem-estar por energia; também zera o cansaço
+      folgaRepetida: 0.4, // fração que rende uma segunda folga no mesmo dia
+      treino: [0.5, 0.7], // ganho bruto de um treino em casa (antes da curva de skillExp)
+    },
+
+    // ---------- Só em tela de toque ----------
+    TOQUE: {
+      batalha: { tempo: 1.6, tiraTeima: 0.85, desliza: 12 }, // tempo por verso (x), fração no tira-teima, px que ainda contam como toque
+      setas: { janela: 1.5, viagem: 1.35, densidade: -0.12, atraso: 0.03, duplas: false }, // tolerância (x), tempo da nota na tela (x), menos notas, compensação do toque (s)
+    },
+
+    // ---------- Notificações (dias) ----------
+    NOTAS: {
+      expira: { zap: 4, musicton: 7, noticias: 7, carreira: 10, padrao: 6 }, // depois disso, a não lida sai da contagem
+      importante: 30, // propostas, faltas, sistema, fim de namoro
+      guarda: 20, // lidas somem da lista
+    },
+
     // ---------- Atributos (GDD p.4-5) ----------
     ATTR: {
       influenceWeights: { pop: 0.35, resp: 0.30, skill: 0.15, life: 0.15, well: 0.05 },
@@ -46,14 +67,16 @@
       buzzMax: 20,
       // ganhos decrescentes
       skillCap: 100, // ganho efetivo = ganho * (1 - skill/skillCap)^skillExp / (1 + learn/learnSat)
-      skillExp: 1.9,
-      learnSat: 4, // carga de aprendizado recente que reduz o ganho pela metade
+      skillExp: 1.7,
+      learnSat: 6.5, // carga de aprendizado recente que reduz o ganho pela metade
       learnDecay: 0.1, // a carga de aprendizado cai 10% ao dia
       respGainDamp: 125, // ganho efetivo = ganho * (1 - resp/respGainDamp)
       respLossScale: (resp) => 0.55 + resp / 160, // quem tem mais respeito tem mais a perder
       // churn diário de seguidores
-      fanSatScale: 60000, // ganhos de seguidores *= (1 + fãs/escala)^-exp * (1 - fãs/marketCap)
-      fanSatExp: 0.6,
+      fanSatScale: 250000, // ganhos do jogador *= (1 + fãs/escala)^-exp * (1 - fãs/marketCap)
+      fanSatExp: 0.5,
+      npcFanSatScale: 60000, // artistas da cena seguem na curva antiga
+      npcFanSatExp: 0.6,
       marketCap: 12e6, // público máximo alcançável pelo rap nacional na simulação
       churnSizeScale: 3e6,
       npcChurnSizeScale: 8e6,
@@ -90,7 +113,9 @@
       clothesResale: 0.25,
       vehicleDepreciationYear: 0.13,
       vehicleUpkeepMonthly: 0.0065, // manutenção + IPVA sobre valor
+      vehicleLuxury: [500000, 0.014], // a parte acima deste valor paga esta taxa (seguro, blindagem, peça importada)
       propertyUpkeepMonthly: 0.0028, // IPTU + condomínio + manutenção sobre valor
+      propertyLuxury: [2000000, 0.007], // idem para imóveis: equipe, segurança, piscina
       propertyResale: 0.9,
       salaryDay: 5,
       billsDay: 1,
@@ -116,11 +141,19 @@
       mixDays: { self: 1, pro: 4 },
       internetBeatPrice: 80,
       internetBeatQ: [33, 44],
-      selfBeatQ: (skill, studio) => Math.min(30 + studio * 0.55, 8 + skill * 0.55),
+      // em casa: a habilidade manda, e cada nível de estúdio soma sempre
+      selfBeatQ: (skill, studio) => Math.min(30 + studio * 0.55, 8 + skill * 0.55 + studio * 0.18),
+      selfVocalQ: (skill, studio) => Math.min(studio + 18, skill * 0.8 + 14 + studio * 0.12),
+      selfMixQ: (skill, studio) => studio * 0.6 + skill * 0.35,
+      capaCelular: { base: 15, life: 0.2, varia: [-5, 8], teto: 45 },
+      postAlcance: 0.05, // fração dos seguidores que dá play quando você divulga uma música
       weights: { beat: 0.3, lyrics: 0.3, vocal: 0.25, mix: 0.15 },
       // alcance
       fanReach: 0.33, // fração de seguidores que escuta no pico
       promoPerReal: 5.5, // ouvintes extras por R$ de divulgação (primeira semana)
+      promoCheia: 30000, // até aqui cada R$ rende igual; acima, rende cada vez menos
+      promoEfeito: (v) => { const c = UZ.CFG.MUSIC.promoCheia; return v <= c ? v : c * (1 + Math.log(v / c)); },
+      promoTeto: (inf) => Math.min(3e6, 30000 * Math.pow(10, Math.max(0, inf - 45) / 20)), // máximo por lançamento, pela influência
       decay: 0.885,
       tailBase: 0.028,
       discoveryBase: 45,
@@ -145,6 +178,8 @@
         { id: 5, nome: 'Grande festival / arena', mult: 2.8, crowd: [8000, 30000], req: { pop: 72, resp: 55, skill: 60 }, maxFee: 110000 },
       ],
       crewCost: [0, 0.1, 0.22, 0.3, 0.35, 0.4], // fração do cachê que paga a equipe, por nível
+      fansConv: { explodiu: 0.12, curtiu: 0.06, morno: 0.02, vaiou: 0.003 }, // fração do público que passa a seguir
+      fansEvento: (nota) => 0.08 + nota / 550, // idem no seu próprio evento
       inviteWeekly: 0.55,
       missRespect: -5,
     },
@@ -195,7 +230,7 @@
     // ---------- Negócios ----------
     BIZ: {
       brand: { req: { life: 45, pop: 28, resp: 20 }, cost: 18000, opMonthly: 1400 },
-      produtora: { req: { inf: 42, skill: 45, resp: 40 }, cost: 60000, opMonthly: 3800, studioQ: 72, artistSupport: 1500, share: 0.3 },
+      produtora: { req: { inf: 42, skill: 45, resp: 40 }, cost: 60000, opMonthly: 3800, studioQ: 72, artistSupport: 1500, share: 0.3, popMin: 20, popMax: (inf) => Math.min(65, 40 + Math.max(0, inf - 42) * 0.65) }, // popMax: maior artista que aceita assinar
       mob: { req: { pop: 18, resp: 22 }, cost: 1500 },
       event: { minLead: 10 },
     },

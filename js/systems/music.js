@@ -177,7 +177,7 @@
       const studio = UZ.Econ.studioLevel();
       tids.forEach((tid) => {
         const t = Music.findTrack(pid, tid);
-        t.vocal = Math.round(U.clamp(Math.min(studio + 18, p.attrs.skill * 0.8 + 14) + U.rf(-5, 5), 5, 95));
+        t.vocal = Math.round(U.clamp(M().selfVocalQ(p.attrs.skill, studio) + U.rf(-5, 5), 5, 95));
         t.recAt = 'home';
       });
       UZ.Attr.change('skill', 0.15, 'Gravação');
@@ -227,7 +227,7 @@
       const p = UZ.S().player, t = Music.findTrack(pid, tid);
       if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.mixProprio, 'Mixar')) return { ok: false, msg: 'Sem energia.' };
       const studio = UZ.Econ.studioLevel();
-      const q = Math.round(U.clamp(studio * 0.6 + p.attrs.skill * 0.35 + U.rf(-4, 5), 5, 92));
+      const q = Math.round(U.clamp(M().selfMixQ(p.attrs.skill, studio) + U.rf(-4, 5), 5, 92));
       t.mix = { src: 'self', q, status: 'pronto' };
       return { ok: true, msg: `Mix caseira pronta (qualidade ${q}).` };
     },
@@ -318,7 +318,7 @@
     // ---------- CAPA / CLIPE / DIVULGAÇÃO ----------
     coverSelf(pid) {
       const p = UZ.S().player, pj = UZ.S().projects[pid];
-      pj.cover = { src: 'self', q: Math.round(U.clamp(15 + p.attrs.life * 0.5 + U.rf(-5, 10), 5, 70)) };
+      pj.cover = { src: 'self', q: Math.round(U.clamp(M().capaCelular.base + p.attrs.life * M().capaCelular.life + U.rf(...M().capaCelular.varia), 5, M().capaCelular.teto)) };
       return { ok: true, msg: `Capa feita no celular (qualidade ${pj.cover.q}).` };
     },
     coverOrder(pid, proId) {
@@ -449,7 +449,7 @@
       const featFans = U.sum((o.f || []).map((fid) => Music.artistObj(fid)).filter(Boolean), (x) => x.fans) * 0.12;
       let mob = 0;
       if (o.a === 'player' && S.player.mobId) mob = UZ.Mob.fansOf(S.orgs[S.player.mobId]) * 0.01;
-      const promo = (o.promo || 0) * M().promoPerReal / 5;
+      const promo = M().promoEfeito(o.promo || 0) * M().promoPerReal / 5;
       const clipF = 1 + (o.clip || 0) / 100 * M().clipBoost * 1.6;
       const base = fansReach + featFans + mob + promo;
       const pk = base * (o.mkt || 1) * clipF * (1 + (o.coverF || 0));
@@ -531,7 +531,7 @@
         const tot = Math.max(0, Math.round((launch + disc + rad + vir + cat) * U.rf(0.86, 1.14)));
         const newL = launch * s.ext + disc + rad + vir;
         // conversão de ouvintes novos em seguidores
-        const conv = newL * Mc.fanConv * Math.pow(s.q / 60, 0.8) * (0.6 + A.resp / 150) * UZ.Attr.fanSat(A.fans);
+        const conv = newL * Mc.fanConv * Math.pow(s.q / 60, 0.8) * (0.6 + A.resp / 150) * UZ.Attr.fanSat(A.fans, s.a !== 'player');
         if (s.a === 'player') {
           const fg = conv * (p.persona.engajado > 30 ? 1.2 : 1);
           p.fans += fg;
@@ -547,7 +547,7 @@
         // feats também ganham alguns ouvintes
         (s.f || []).forEach((fid) => {
           const F = Music.artistObj(fid);
-          if (F && conv > 0) { if (fid === 'player') { const fg = conv * 0.35 * UZ.Attr.fanSat(p.fans) / Math.max(0.05, UZ.Attr.fanSat(A.fans)); p.fans += fg; S.stats.fansFeats = (S.stats.fansFeats || 0) + fg; } else F.fans += conv * 0.35; }
+          if (F && conv > 0) { if (fid === 'player') { const fg = conv * 0.35 * UZ.Attr.fanSat(p.fans) / Math.max(0.05, UZ.Attr.fanSat(A.fans, s.a !== 'player')); p.fans += fg; S.stats.fansFeats = (S.stats.fansFeats || 0) + fg; } else F.fans += conv * 0.35; }
           if (fid === 'player') { playerStreams += tot * 0.0; }
         });
         s.w += tot - s.d7[idx]; s.d7[idx] = tot; s.y = tot; s.tot += tot;

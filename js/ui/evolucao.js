@@ -69,7 +69,7 @@
   const setaVar = (v) => {
     if (!v) return h('span.evo-var', 'começando agora');
     const n = Math.abs(v.d) < 0.5 ? 0 : v.d, t = Math.abs(n) >= 10 ? Math.round(n) : n;
-    return h('span.evo-var' + (n > 0 ? '.good' : n < 0 ? '.bad' : ''), h('b', n ? (n > 0 ? '+' : '−') + String(Math.abs(t)).replace('.', ',') : 'estável'), ` em ${v.sem} ${v.sem === 1 ? 'semana' : 'semanas'}`);
+    return h('span.evo-var' + (n > 0 ? '.good' : n < 0 ? '.bad' : ''), h('b', n ? (n > 0 ? '+' : '−') + String(Math.abs(t)).replace('.', ',') : 'estável'), h('span.evo-periodo', ` em ${v.sem} ${v.sem === 1 ? 'semana' : 'semanas'}`));
   };
 
   const Evo = {

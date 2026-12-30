@@ -20,7 +20,7 @@
   // avisa uma vez, não a cada salvamento; volta a valer se o save funcionar e cair de novo
   let avisou = false;
   UZ.bus.on('saved', () => { avisou = false; });
-  UZ.bus.on('saveError', () => { if (avisou) return; avisou = true; UI.toast('Este navegador não está guardando sua campanha. Se for aba privada, abra numa aba normal. Para não perder, exporte o código na engrenagem.', 'bad'); });
+  UZ.bus.on('saveError', () => { if (avisou) return; avisou = true; UI.toast('Este navegador não está guardando sua campanha. Abra o jogo no Safari ou no Chrome, numa aba normal. Para não perder, exporte o código na engrenagem.', 'bad'); });
 
   // destrava o áudio no primeiro toque (política dos navegadores)
   const unlock = () => { UZ.Audio.init(); document.removeEventListener('pointerdown', unlock); document.removeEventListener('keydown', unlock); };
@@ -38,6 +38,7 @@
       try { if (await UZ.Game.load(hot.campaign)) return UZ.Hub.mount(); } catch (e) { /* cai na tela inicial */ }
     }
     UZ.Screens.title();
+    UZ.Screens.avisoNavegador();
   }
 
   const hotApi = G.claude && G.claude.hot;

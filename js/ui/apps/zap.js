@@ -157,14 +157,15 @@
         Phone.redraw();
       };
       const tl = TONS.slice();
-      if (R.isRomantic(id) && lv >= 1) tl.push(['flerte', r.dating ? 'Mimar' : 'Flertar', 'heart']);
+      const tf = R.travaFlerte(id);
+      if (tf !== false) tl.push(['flerte', r.dating ? 'Mimar' : 'Flertar', tf ? 'cadeado' : 'heart']);
       const off = sent || cheio;
-      const aviso = sent ? h('div.zap-trava', icon('check'), h('span', h('b', 'Conversa de hoje feita'), `Vocês já conversaram hoje. Amanhã tem mais assunto.`))
+      const aviso = sent ? h('div.zap-trava', icon('check'), h('span', h('b', 'Conversa de hoje feita'), tf === null ? 'Flertar também conta como a conversa do dia. Amanhã tem mais.' : 'Vocês já conversaram hoje. Amanhã tem mais assunto.'))
         : cheio ? h('div.zap-trava', icon('cadeado'), h('span', h('b', 'Chega de celular por hoje'), `Você já conversou com ${lim} pessoas. Amanhã você responde o resto.`))
           : null;
       return [aviso,
         pend && !off ? h('button.btn.red.block.zap-resp', { onclick: () => say('responder') }, icon('send'), 'Responder') : null,
-        off ? null : h('div.zap-tons.n' + tl.length, tl.map(([t, l, ic]) => h('button.zap-tom' + (t === 'flerte' ? '.amor' : ''), { onclick: () => say(t) }, icon(ic), h('span', l)))),
+        off ? null : h('div.zap-tons.n' + tl.length, tl.map(([t, l, ic]) => t === 'flerte' && tf ? h('button.zap-tom.off', { 'aria-disabled': 'true', onclick: () => UI.toast(`${c.nome}: ${tf.charAt(0).toLowerCase() + tf.slice(1)}.`) }, icon(ic), h('span', l, h('small', tf))) : h('button.zap-tom' + (t === 'flerte' ? '.amor' : ''), { onclick: () => say(t) }, icon(ic), h('span', l)))),
         off ? null : h('span.sr', `${usadas} de ${lim} conversas hoje`)];
     },
     /** linha de ação da bandeja. trava = motivo do bloqueio (o clique explica) */
@@ -200,7 +201,7 @@
         h('ul.zap-caminho',
           passo(lv >= RC.datingMin, 'Corações', Math.max(0, lv), RC.datingMin, 'Conversas, rolês e encontros'),
           passo(cl >= RC.climaMin, 'Clima entre vocês', cl, RC.climaMin, 'Flerte correspondido ou encontro com beijo'),
-          passo(!par, par ? `Você está namorando ${outro ? par.c.nome : ''}` : 'Livre pra namorar', 0, 0, par ? 'Não dá pra namorar duas pessoas' : 'Você não está namorando ninguém')),
+          passo(!par, par ? `Você está namorando ${outro ? par.c.nome : ''}` : 'Livre pra namorar', 0, 0, par ? `Dá pra flertar e sair mesmo assim, mas ${par.c.nome} pode descobrir` : 'Você não está namorando ninguém')),
         h('button.btn.block' + (pode ? '.red' : '.off'), { 'aria-disabled': pode ? null : 'true', onclick: () => { act(R.askOut(id)); Phone.redraw(); } }, icon('heart'), h('span', 'Pedir em namoro', h('small', pode ? 'Pode ser recusado' : 'Ainda falta caminho')))];
     },
     b_mais(id, c, r) {

@@ -148,3 +148,7 @@
 @media (max-width: 899px) { .cas-ac > b { font-size: 21px; } .evo-inf-t h3 { font-size: 18px !important; } .evo-inf-n { font-size: 64px; } .evo-at > b { font-size: 14px !important; letter-spacing: -.02em; } .evo-at .evo-var { font-size: 13px; } .evo-at .evo-var b { font-size: 15px; } }
 
 .cas-ac.d { background: var(--mag-fundo); color: #fff; } @media (min-width: 900px) { .cas-ac { padding: 24px 22px; } .cas-ac .cas-ef b { font-size: clamp(56px, 6.4vw, 104px); } }
+/* títulos em uma linha só: o que encolhe é a letra, nunca a palavra */
+.ph h2 { overflow-wrap: normal; } .trampos-ov .ph .meta { flex: none; } .trampos-ov .ph .meta > span:first-child { white-space: nowrap; }
+.evo-at > b, .evo-inf-t h3 { overflow-wrap: normal; white-space: nowrap; }
+@media (max-width: 899px) { .trampos-ov .ph .meta > span:first-child { font-size: min(21px, calc(34vw / (.6 * var(--letras, 9)))); } .trampos-ov .ph h2 { font-size: clamp(17px, 5.2vw, 27px); } .evo-lista .evo-periodo { display: none; } .evo-inf-t h3 { font-size: clamp(14px, 4.3vw, 18px) !important; } }

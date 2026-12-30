@@ -71,7 +71,7 @@
     },
 
     // saturação de mercado: quanto maior a base, mais difícil crescer na mesma proporção
-    fanSat(fans) { const A = C().ATTR; return Math.pow(1 + fans / A.fanSatScale, -A.fanSatExp) * Math.max(0.02, 1 - fans / A.marketCap); },
+    fanSat(fans, npc) { const A = C().ATTR; return Math.pow(1 + fans / (npc ? A.npcFanSatScale : A.fanSatScale), -(npc ? A.npcFanSatExp : A.fanSatExp)) * Math.max(0.02, 1 - fans / A.marketCap); },
 
     // ---------- recálculo central ----------
     recalc() {

@@ -48,7 +48,7 @@
     { id: 'nave', nome: 'Luxo e pista', cats: ['Luxo', 'Esportivo', 'Supercarro'] },
   ];
   const patioDe = (v) => (PATIOS.find((x) => x.cats.includes(v.cat)) || PATIOS[1]).id;
-  const manut = (valor) => Math.round(valor * UZ.CFG.ECON.vehicleUpkeepMonthly);
+  const manut = (valor) => Math.round(UZ.Econ.manutencao(valor));
   const mes = (d, valor) => d.fuel + manut(valor);
   const dado = (l, v, extra) => h('div', h('dt', l), h('dd', v, extra ? h('small', extra) : null));
 

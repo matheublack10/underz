@@ -151,23 +151,32 @@
       if (!UZ.Time.spend(EC().praticar, 'Praticar')) return { ok: false, msg: 'Sem energia.' };
       S.daily.practice = (S.daily.practice || 0) + 1;
       if (S.daily.practice > UZ.CFG.ENERGY.freeLimits.praticarComBeneficio) return { ok: true, msg: 'Você treinou, mas já estava saturado(a). Sem ganho hoje.' };
-      const g = UZ.Attr.change('skill', U.rf(0.18, 0.28), 'Prática');
+      const g = UZ.Attr.change('skill', U.rf(...UZ.CFG.CASA.treino), 'Prática');
       return { ok: true, msg: `Freestyle em cima de beats no quarto. Habilidade +${U.round(g, 2)}.` };
     },
+    /** quanto o próximo descanso e a folga valem agora */
+    ganhoDescanso() { return UZ.CFG.CASA.descansar[UZ.S().daily.rest || 0] || 0; },
+    ganhoFolga() { const S = UZ.S(), C = UZ.CFG.CASA; return C.folga * S.player.energy * (S.daily.folga ? C.folgaRepetida : 1); },
+    /** ganho médio do próximo treino em casa, já com a curva */
+    ganhoTreino() { const p = UZ.S().player, A = UZ.CFG.ATTR, t = UZ.CFG.CASA.treino; return ((t[0] + t[1]) / 2) * Math.pow(Math.max(0.03, 1 - p.attrs.skill / A.skillCap), A.skillExp) / (1 + (p.learn || 0) / A.learnSat); },
     rest(full) {
       const S = UZ.S(), p = S.player;
       if (full) {
         const n = p.energy;
         if (n < 1) return { ok: false, msg: 'Sem energia para gastar com folga.' };
+        const g = World.ganhoFolga();
         UZ.Time.spend(n, 'Folga');
-        UZ.Attr.change('well', 2.8 * n, 'Dia de folga');
-        p.fatigue = 0;
-        return { ok: true, msg: `Dia de folga: série, comida boa e sono. Bem-estar +${U.round(2.8 * n, 1)}.` };
+        const v = UZ.Attr.change('well', g, 'Dia de folga');
+        p.fatigue = 0; S.daily.folga = (S.daily.folga || 0) + 1;
+        return { ok: true, msg: `Dia de folga: série, comida boa e sono. Bem-estar +${U.round(v, 1)} e cansaço zerado.` };
       }
+      const g = World.ganhoDescanso();
+      if (!g) return { ok: false, msg: 'Você já descansou o que dava hoje.' };
       if (!UZ.Time.spend(EC().descansar, 'Descansar')) return { ok: false, msg: 'Sem energia.' };
-      UZ.Attr.change('well', 4.2, 'Descanso');
+      const v = UZ.Attr.change('well', g, 'Descanso');
+      S.daily.rest = (S.daily.rest || 0) + 1;
       p.fatigue = Math.max(0, (p.fatigue || 0) - 2);
-      return { ok: true, msg: 'Você descansou. Bem-estar +4.' };
+      return { ok: true, msg: `Você descansou. Bem-estar +${U.round(v, 1)}.` };
     },
     park(poiId) {
       if (!UZ.Time.spend(EC().parque, 'Parque')) return { ok: false, msg: 'Sem energia.' };

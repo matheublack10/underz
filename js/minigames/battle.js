@@ -85,8 +85,9 @@
     const F = UZ.S().flags, A = (F.batAula = F.batAula || { n: 0, visto: {}, fim: false }), n0 = A.n;
     const novo = (id) => !A.fim && !A.visto[id];
     /** ritmo: multiplica o tempo de cada jeito. MC mais forte aperta, habilidade alivia; os três primeiros confrontos têm folga */
-    const ritmo = (o, k) => U.clamp(1.04 + skill * 0.005 - ((o && o.lvl) || 30) * 0.0085, 0.5, 1.25) * (!A.fim && n0 + k < 3 ? 1.35 : 1);
+    const ritmo = (o, k) => U.clamp(1.04 + skill * 0.005 - ((o && o.lvl) || 30) * 0.0085, 0.5, 1.25) * (!A.fim && n0 + k < 3 ? 1.35 : 1) * (TQ ? TQ.tempo : 1);
     let passo = 1;
+    const TQ = UZ.toque && UZ.toque() ? UZ.CFG.TOQUE.batalha : null; // no dedo, ler e tocar leva mais tempo
     const used = new Set(), palavrasUsadas = new Set();
     // o que saiu nas últimas batalhas fica de fora por um tempo, para não repetir
     const rec = (F.batRec = F.batRec || { w: [], v: [] });
@@ -467,7 +468,7 @@
       used.add(q.alvo.id);
       return new Promise((resolve) => {
         opts.className = 'bat-opcoes j-' + jeito; opts.innerHTML = '';
-        const ms = J.t * passo * 1000 * (q.rapido ? 0.62 : 1);
+        const ms = J.t * passo * 1000 * (q.rapido ? (TQ ? TQ.tiraTeima : 0.62) : 1);
         const oQue = q.rapido ? `Rima ${q.rapido} de 3` : !fecha ? (q.atk ? 'Responda o ataque' : ['Fale de ', h('strong.disp', q.word.w.toLowerCase())]) : ['Rime com ', h('strong.disp', UZ.Rima.ultima(q.ant.t))];
         prompt.replaceChildren(h('span.mono.bat-num', q.rapido ? 'Tira-teima' : `Verso ${q.li + 1}/4`), h('span.bat-jeito', J.nome), h('p', oQue), ...(fecha ? [h('small', rimado(q.ant.t))] : []));
         let fim = false, t0 = performance.now(), travado = false, livre = false, erros = 0, ultimo = null, limpa = null, comeca = null;
@@ -490,8 +491,9 @@
         };
         /** botão que responde no toque; 160ms barram o toque duplo do verso anterior */
         const botao = (cls, fn, ...kids) => {
-          const nasceu = performance.now();
-          const b = h('button.' + cls, { onpointerdown: (e) => { if (e.button || performance.now() - nasceu < 160) return; e.preventDefault(); if (b.disabled) return; UZ.Audio.sfx('click'); ultimo = b; fn(b); }, onclick: (e) => { if (!e.detail) { ultimo = b; fn(b); } } }, kids);
+          const nasceu = performance.now(); let dedo = null, feito = -999;
+          const b = h('button.' + cls, { onpointerdown: (e) => { if (e.button || performance.now() - nasceu < 160) return; if (e.pointerType === 'touch') { dedo = [e.clientX, e.clientY]; return; } e.preventDefault(); vai(); }, onpointerup: (e) => { const d = dedo; dedo = null; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) <= UZ.CFG.TOQUE.batalha.desliza) { feito = performance.now(); vai(); } }, onpointercancel: () => { dedo = null; }, onclick: (e) => { if (!e.detail && performance.now() - feito > 500) { ultimo = b; fn(b); } } }, kids);
+          const vai = () => { if (b.disabled) return; UZ.Audio.sfx('click'); ultimo = b; fn(b); };
           teclas.push(() => { if (!b.disabled) { ultimo = b; fn(b); } }); return b;
         };
         const kbd = (k) => h('kbd', k + 1), diz = (l) => finda({ txt: l.t, linha: l });
@@ -515,7 +517,7 @@
         }
 
         if (jeito === 'memoria') { // lê, apaga, escolhe de cabeça
-          const ver = U.clamp(5200 * passo, 3200, 6000); travado = true;
+          const ver = U.clamp(5200 * passo, 3200, TQ ? 9000 : 6000); travado = true;
           prompt.append(h('small', 'Decore: os versos vão sumir.'));
           opcoes(q).forEach((l, k) => { const b = botao('bat-verso', () => { if (!travado) diz(l); }, kbd(k), h('span.bat-txt', rimado(l.t))); b.some = () => { b.classList.add('apagada'); b.lastChild.textContent = 'Verso ' + (k + 1); }; opts.append(marca(b, l === certa)); });
           comeca = () => setTimeout(() => { if (fim || !alive) return; travado = false; t0 = performance.now(); [...opts.children].forEach((b) => b.some()); UZ.Audio.sfx('whoosh'); }, ver);

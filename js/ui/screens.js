@@ -62,6 +62,21 @@
       root.append(h('footer.tl-pe', h('p', UZ.Save.persistent ? 'O jogo salva sozinho neste navegador.' : 'Este navegador não permite salvar. Use o código de backup para não perder a campanha.'),
         h('p', 'Artistas, marcas e histórias são fictícios. Alguns lugares existem de verdade, mas o que acontece neles no jogo é inventado, sem ligação com os estabelecimentos.')));
     },
+    /** logo ao abrir: navegador de outro app, ou que não guarda nada, avisa antes de a pessoa jogar */
+    avisoNavegador() {
+      const app = UZ.Save.interno(), salva = UZ.Save.persistent;
+      if (!app && salva) return;
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), nav = ios ? 'Safari' : 'Chrome', onde = app && app !== 'outro aplicativo' ? `dentro do ${app}` : 'dentro de outro aplicativo';
+      UI.modal((box, close) => {
+        const link = location.href.split('#')[0], campo = h('input', { type: 'text', readonly: true, value: link, 'aria-label': 'Endereço do jogo', onclick: (e) => e.target.select() });
+        box.append(h('h2', `Abra no ${nav}`),
+          h('p.lead', app ? `Você abriu o jogo ${onde}. ${salva ? 'Aqui a campanha pode sumir e não aparece no seu navegador.' : 'Aqui a campanha não fica salva.'}` : 'Este navegador não está guardando nada. Se for aba privada, abra numa aba normal.'),
+          h('ol.av-passos', app ? [h('li', ios ? 'Toque nos três pontinhos, no compartilhar ou no ícone de bússola.' : 'Toque nos três pontinhos, no canto da tela.'), h('li', `Escolha "Abrir no ${nav}" ou "Abrir no navegador".`)] : [h('li', `Copie o endereço e abra numa aba normal do ${nav}.`)], h('li', 'Se já jogou aqui, exporte o código na engrenagem e importe lá.')),
+          campo,
+          h('div.tl-botoes', h('button.btn.red', { onclick: async (e) => { const bt = e.currentTarget; try { await navigator.clipboard.writeText(link); bt.replaceChildren(icon('check'), 'Copiado'); } catch (x) { campo.focus(); campo.select(); UI.toast('Segure o endereço para copiar.'); } } }, icon('save'), 'Copiar endereço'),
+            h('button.btn.ghost', { onclick: close }, salva ? 'Jogar aqui mesmo' : 'Jogar sem salvar')));
+      }, { cls: 'av-nav', locked: true });
+    },
     botaoExcluir(m) {
       return h('button.tl-excluir', { 'aria-label': 'Excluir campanha de ' + m.nome, title: 'Excluir campanha', onclick: () => UI.ask('Excluir campanha?', `"${m.nome}" será apagada deste navegador para sempre. Exporte um código antes se quiser guardar.`, async () => { await UZ.Save.remove(m.id); Screens.title(); }, { danger: true, yes: 'Excluir' }) }, icon('close'), h('span', 'Excluir'));
     },
@@ -257,7 +272,8 @@
   const PAGINAS = [
     ['Comece aqui', 'mic', 'Você é artista começando no underground de São Paulo. Não existe caminho certo.', [
       ['trofeu', 'Cresça do seu jeito', 'Nas batalhas, no estúdio, nas redes, com gravadora, independente, com MOB ou com marca própria.'],
-      ['risco', 'Tudo tem preço', 'Cada escolha custa tempo, energia, dinheiro ou imagem.'],
+      ['bolt', 'Energia', 'Quase tudo gasta barras de energia. Acabou? Avance o dia e elas voltam de manhã.'],
+      ['skip', 'Avançar dia', 'O botão fica na tela inicial. O tempo do jogo não segue o relógio do celular.'],
       ['gear', 'Para rever', 'Este guia fica nas Configurações, na engrenagem.']]],
     ['A tela', 'home', 'Cinco botões levam a tudo.', [
       ['mic', 'Sua carreira', 'Músicas, discografia, propostas, gravadoras, MOB, negócios e equipe.'],
@@ -271,10 +287,11 @@
       ['sino', 'Notificações', 'Saem do celular. Toque em uma para abrir o assunto.'],
       ['lupa', 'Toque no ambiente', 'O lugar onde você está amplia e pode ser arrastado. Os botões somem até você fechar.']]],
     ['Energia e bem-estar', 'bolt', 'O bem-estar define quantas barras de energia você tem por dia.', [
-      ['coracao', 'O que sobe', 'Descanso, parque, família e amigos.'],
+      ['skip', 'Como recuperar', 'Toque em Avançar dia. As barras voltam cheias na manhã seguinte.'],
+      ['coracao', 'O que sobe o bem-estar', 'Descanso, folga, parque, família e amigos.'],
       ['risco', 'O que derruba', 'Dívida, solidão, excesso de trabalho e tretas.'],
       ['chat', 'De graça', 'Mensagens e posts não gastam energia, mas têm limite diário de efeito.']], 'energia'],
-    ['O tempo', 'clock', 'O dia só passa quando você manda.', [
+    ['O tempo', 'clock', 'O dia só passa quando você toca em Avançar dia. A hora do celular não conta.', [
       ['skip', 'Avançar', 'Um dia por vez ou direto até o próximo compromisso.'],
       ['loop', 'Rotina', 'No botão + ao lado de Avançar dia: monte a semana e viva vários dias de uma vez.'],
       ['cal', 'Compromissos', 'Só acontecem na data marcada. Toque na data para abrir o calendário.'],

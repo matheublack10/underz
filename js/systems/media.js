@@ -30,9 +30,25 @@
     note(app, text, opt = {}) {
       const S = UZ.S();
       if (!S) return;
-      S.notes.unshift({ id: U.uid('n'), d: S.time.day, app, text, tone: opt.tone || 'info', read: false, offer: opt.offer || null, char: opt.char || null });
+      // a mesma pessoa (ou o mesmo assunto) ocupa uma linha só enquanto não for lida
+      const chave = opt.chave || (opt.char && !opt.imp ? app + ':' + opt.char : null), i = chave ? S.notes.findIndex((n) => !n.read && !n.imp && (n.chave || (n.char ? n.app + ':' + n.char : null)) === chave) : -1;
+      const q = i >= 0 ? (S.notes.splice(i, 1)[0].q || 1) + 1 : 1;
+      S.notes.unshift({ id: U.uid('n'), d: S.time.day, app, text, tone: opt.tone || 'info', read: false, offer: opt.offer || null, char: opt.char || null, chave, q: opt.chave ? 1 : q, imp: opt.imp ? 1 : 0, go: opt.go || null });
       if (S.notes.length > 160) S.notes.length = 160;
       UZ.bus.emit('note', S.notes[0]);
+    },
+    /** proposta aberta, falta em compromisso, avisos do sistema e o que veio marcado: não somem rápido */
+    importante(n) { return !!(n.imp || n.offer || n.app === 'agenda' || n.app === 'sistema'); },
+    /** todo dia: junta repetidas, dá baixa no que venceu e joga fora o que já foi lido há tempo */
+    varre() {
+      const S = UZ.S(), C = UZ.CFG.NOTAS, dia = S.time.day, vistos = {};
+      S.notes = S.notes.filter((n) => {
+        const idade = dia - n.d, k = !n.read && !Media.importante(n) && n.char ? n.app + ':' + n.char : null;
+        if (n.offer) { const o = (S.offers || []).find((x) => x.id === n.offer); if (!o || o.status !== 'aberta') n.read = true; }
+        if (!n.read && idade > (Media.importante(n) ? C.importante : C.expira[n.app] || C.expira.padrao)) n.read = true;
+        if (k && !n.read) { if (vistos[k]) { vistos[k].q = (vistos[k].q || 1) + (n.q || 1); return false; } vistos[k] = n; }
+        return !(n.read && idade > C.guarda);
+      });
     },
     unread() { return UZ.S().notes.filter((n) => !n.read).length; },
 
@@ -276,7 +292,7 @@
       UZ.Attr.change('fans', Math.round((Math.pow(p.fans, 0.55) * 0.04 * T.fans * (1 + Math.max(0, p.buzz) / 40) + U.ri(1, 5)) * dim), 'Post');
       UZ.Attr.change('buzz', T.buzz * dim, 'Post');
       if (T.persona) UZ.Attr.persona(T.persona, 1.6);
-      if (kind === 'divulgacao' && latest && !S.daily['promo_' + latest.id]) { S.daily['promo_' + latest.id] = 1; latest.pk = Math.round(latest.pk * 1.03 + 15); }
+      if (kind === 'divulgacao' && latest && !S.daily['promo_' + latest.id]) { S.daily['promo_' + latest.id] = 1; latest.pk = Math.round(latest.pk * 1.03 + 15); UZ.Social.empurra(latest, dim); }
       if (kind === 'opiniao') UZ.Attr.change('resp', U.chance(0.6 + a.skill / 300) ? 0.5 : -0.6, 'Opinião');
       if (kind === 'polemica') {
         const good = U.chance(0.35 + a.resp / 250);

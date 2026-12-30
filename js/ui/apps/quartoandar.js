@@ -44,7 +44,7 @@
   const fachada = (hm) => L.svg('0 0 320 139', (FACHADAS[hm.id] || FACHADAS[hm.scene] || FACHADAS.apto) + RUA, 'qan-fachada');
 
   // ---------------- PEDAÇOS ----------------
-  const iptu = (preco) => Math.round(preco * UZ.CFG.ECON.propertyUpkeepMonthly);
+  const iptu = (preco) => Math.round(UZ.Econ.iptu(preco));
   const zona = (hm) => (hm.zone ? UZ.DATA.zones[hm.zone].nome : 'Na quebrada de sempre');
   const conforto = (v) => h('span.qan-conf', { role: 'img', 'aria-label': `Conforto ${v} de 10` }, Array.from({ length: 10 }, (_, i) => h('i' + (i < v ? '.on' : ''))));
   const dado = (l, ...v) => h('div', h('dt', l), h('dd', ...v));
@@ -101,7 +101,7 @@
   function meus(b, cur) {
     const E = UZ.Econ, pl = S().player;
     const lista = pl.ownedHomes.map((o) => {
-      const hm = UZ.DATA.homes.find((x) => x.id === o.homeId), aqui = pl.homeId === hm.id, vale = Math.round(hm.price * UZ.CFG.ECON.propertyResale);
+      const hm = UZ.DATA.homes.find((x) => x.id === o.homeId), aqui = pl.homeId === hm.id, vale = Math.round(Math.min(hm.price, o.price || hm.price) * UZ.CFG.ECON.propertyResale);
       const vender = () => L.confirma({
         titulo: 'Vender imóvel?', nome: hm.nome, arte: fachada(hm), aprox: true, botao: 'Vender',
         sim: L.simula((p) => { p.ownedHomes = p.ownedHomes.filter((x) => x.homeId !== hm.id); p.money += vale; if (aqui) mudar(p, 'h_familia'); }),

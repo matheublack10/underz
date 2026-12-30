@@ -66,6 +66,7 @@
       UZ.Ambiente.mount(reg.amb);
       UZ.Phone.mount(reg.fone);
       UI.drawHub = Hub.draw;
+      UZ.Media.varre();
       Hub.draw();
       Hub.checkPending();
     },
@@ -99,15 +100,16 @@
       const reserved = S.daily.jobReserved || 0;
       const hoje = UZ.Time.today().filter((e) => !e.auto);
       const px = UZ.Time.nextCommitmentDay(), prox = px == null ? null : S.cal.find((e) => e.day === px && e.status === 'pendente' && !e.auto);
-      Hub.regiao('dia', [day, p.homeId, hoje.length, prox && [prox.id, prox.day], !!S.time.routine], () => Hub.dia(S, p, hoje, prox));
+      Hub.regiao('dia', [day, p.homeId, hoje.length, prox && [prox.id, prox.day], !!S.time.routine, p.energy < 1], () => Hub.dia(S, p, hoje, prox));
       Hub.grana(Math.round(p.money));
       const vagas = Math.max(6, p.energy + reserved, p.energyMax);
+      root.style.setProperty('--vagas', vagas);
       Hub.regiao('dir', [vagas], () => Hub.direita(vagas));
       Hub.energia(p, reserved);
       const of = UZ.Career.offers().length, ev = UZ.World.eventsOn(day).length;
       Hub.regiao('nav', [of, ev, UZ.Itens.novos()], () => Hub.nav(of, ev));
       const list = S.notes.slice(0, 40), n = UZ.Media.unread();
-      Hub.regiao('notas', [day, n, S.pending.length, hoje.map((e) => e.id), list.map((x) => [x.id, x.text, x.read])], () => Hub.notas(S, list, hoje, n));
+      Hub.regiao('notas', [day, n, S.pending.length, hoje.map((e) => e.id), list.map((x) => [x.id, x.text, x.read, x.q])], () => Hub.notas(S, list, hoje, n));
       UZ.Ambiente.draw(S);
       UZ.Phone.draw();
       camada();
@@ -123,11 +125,12 @@
           h('button.dia-data.mono', { 'aria-label': `${U.fmtDateLong(S.time.day)}. Abrir calendário`, title: 'Calendário', onclick: ir(() => UZ.AgendaUI.open()) }, h('b', U.dname(S.time.day)), ` ${dd(d.getUTCDate())}.${dd(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`),
           h('div.dia-grana.disp', h('span.dia-valor'))),
         h('div.dia-tempo',
-          h('button.hbt.hbt-av', { onclick: () => Hub.advance('day') }, tinta(), glifo('avancar'), h('span', 'Avançar dia')),
+          h('button.hbt.hbt-av' + (p.energy < 1 ? '.chama' : ''), { onclick: () => Hub.advance('day') }, tinta(), glifo('avancar'), h('span', 'Avançar dia')),
           h('button.hbt.hbt-mais', { 'aria-label': 'Mais formas de passar o tempo', 'aria-expanded': 'false', 'aria-haspopup': 'true', onclick: Hub.menuTempo }, tinta(), icon('mais')),
           h('div.tempo-menu', { inert: true },
             prox ? h('button.tempo-op', { onclick: () => { Hub.fecharTempo(); Hub.advance('next'); } }, icon('skip'), h('span', h('b', 'Até o compromisso'), h('small', `${U.fmtDate(prox.day, { short: true })} (${U.rel(S.time.day, prox.day)}). ${prox.title}`))) : null,
             h('button.tempo-op', { onclick: ir(() => { Hub.fecharTempo(); UZ.AgendaUI.routine(); }) }, icon('loop'), h('span', h('b', 'Rotina semanal'), h('small', S.time.routine ? 'Ligada' : 'Viva 7 dias de uma vez'))))),
+        p.energy < 1 ? h('p.dia-sem', 'Sem energia. Toque em Avançar dia: ela volta de manhã.') : null,
       ];
     },
     menuTempo() {
@@ -141,7 +144,7 @@
     /** dinheiro conta até o valor novo e solta a diferença ao lado */
     grana(v) {
       const el = reg.dia.querySelector('.dia-grana'), txt = el.firstChild;
-      const pinta = (x) => { txt.textContent = U.money(x); el.classList.toggle('neg', x < 0); };
+      const pinta = (x) => { txt.textContent = U.money(x); el.classList.toggle('neg', x < 0); el.style.setProperty('--letras', txt.textContent.length); };
       const de = grana; grana = v;
       if (de == null || de === v) { if (!txt.textContent) pinta(v); return; }
       cancelAnimationFrame(granaAnim);
@@ -198,7 +201,7 @@
       const nota = (id, cls, ic, fn, ...kids) => h('button.nota' + cls, { 'data-id': id, onclick: fn }, h('span.nota-ic', icon(ic)), kids);
       if (S.pending.length) box.append(nota('pend', '.urgente', 'risco', () => Hub.checkPending(), h('span.grow', S.pending.length === 1 ? 'Uma decisão espera por você' : S.pending.length + ' decisões esperam por você'), h('span.vai', 'Resolver')));
       hoje.forEach((e) => box.append(nota('hj' + e.id, '.hoje', 'cal', () => { const c = UZ.Game.canDo(e.id); return c.ok ? Hub.runCommitment(e.id) : UI.toast(c.msg, 'bad'); }, h('span.grow', h('small', 'Hoje' + (e.energy ? `, ${e.energy} de energia` : '')), e.title), h('span.vai', 'Ir agora'))));
-      list.forEach((x) => box.append(nota(x.id, (x.tone ? '.' + x.tone : '') + (x.read ? '' : '.nova'), ICONE[x.app] || 'sino', () => { x.read = true; Hub.openNote(x); UI.refresh(); }, h('span.grow', x.read ? null : h('span.sr', 'Não lida: '), x.text), h('span.quando.mono', U.since(x.d)))));
+      list.forEach((x) => box.append(nota(x.id, (x.tone ? '.' + x.tone : '') + (x.read ? '' : '.nova'), ICONE[x.app] || 'sino', () => { x.read = true; Hub.openNote(x); UI.refresh(); }, h('span.grow', x.read ? null : h('span.sr', 'Não lida: '), x.text, x.q > 1 ? h('small', `e mais ${x.q - 1} ${x.q === 2 ? 'novidade' : 'novidades'}`) : null), h('span.quando.mono', U.since(x.d)))));
       if (!box.children.length) box.append(h('div.notas-vazio', h('b.disp', 'Tudo quieto'), h('p', 'Quando a rua falar de você, aparece aqui.')));
       const ids = [...box.children].map((x) => x.dataset.id).filter(Boolean), novas = vistas ? ids.filter((id) => !vistas.has(id)) : [];
       vistas = new Set([...(vistas || []), ...ids]);

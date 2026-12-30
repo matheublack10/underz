@@ -47,7 +47,7 @@ h1, h2, h3, h4, p { margin: 0; }
 p { max-width: 68ch; }
 
 /* ---------- texto ---------- */
-.disp, h1, h2, h3 { font-family: var(--f-titulo); font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em; line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
+.disp, h1, h2, h3 { font-family: var(--f-titulo); font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em; line-height: 1; text-wrap: balance; overflow-wrap: break-word; }
 h2 { font-size: clamp(22px, 2.4vw, 34px); } h3 { font-size: clamp(17px, 1.5vw, 21px); } h4 { font-size: 15px; font-weight: 700; }
 .mono { font-family: var(--f-dado); font-variant-numeric: tabular-nums; }
 .tag-spray { font-family: var(--f-tag); text-transform: none; font-weight: 400; }

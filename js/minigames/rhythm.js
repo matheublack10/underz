@@ -207,8 +207,9 @@
     bpm = Math.round(bpm * cond.bpm);
     const tier = setup.tier || 0;
     const skill = p.attrs.skill;
-    const win = { perfect: (0.05 + skill * 0.00035) * cond.win, good: (0.095 + skill * 0.0006) * cond.win, ok: (0.14 + skill * 0.0006) * cond.win };
-    const travel = U.clamp(1.6 - tier * 0.08, 1.1, 1.6) * cond.speed * UZ.Itens.setas();
+    const TQ = UZ.toque && UZ.toque() ? UZ.CFG.TOQUE.setas : null, fol = cond.win * (TQ ? TQ.janela : 1); // só no dedo
+    const win = { perfect: (0.05 + skill * 0.00035) * fol, good: (0.095 + skill * 0.0006) * fol, ok: (0.14 + skill * 0.0006) * fol };
+    const travel = U.clamp(1.6 - tier * 0.08, 1.1, 1.6) * cond.speed * UZ.Itens.setas() * (TQ ? TQ.viagem : 1);
     const reduced = (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) || 'calmo' in document.documentElement.dataset;
 
     const root = h('div.mg.show.pre', { role: 'application', 'aria-label': 'Show: jogo de ritmo em 4 direções', 'data-cond': condKey });
@@ -245,7 +246,7 @@
     function chart() {
       const spb = 60 / bpm;
       const bars = U.clamp(Math.round(34 / (4 * spb)), 8, 18) - (setup.openmic ? 3 : 0);
-      const dens = U.clamp(0.36 + tier * 0.07 + cond.dens, 0.3, 0.9);
+      const dens = U.clamp(0.36 + tier * 0.07 + cond.dens + (TQ ? TQ.densidade : 0), TQ ? 0.22 : 0.3, 0.9);
       const out = [];
       let dir = Math.floor(rnd() * 4);
       for (let b = 1; b <= bars; b++) {
@@ -261,7 +262,7 @@
             dir = r < 0.45 ? (dir + (rnd() < 0.5 ? 1 : 3)) % 4 : r < 0.7 ? (dir + 2) % 4 : r < 0.85 ? dir : Math.floor(rnd() * 4);
             out.push({ t, dir, hit: false, miss: false });
             // notas duplas nos shows mais difíceis
-            if ((tier >= 3 || condKey === 'exigente') && onBeat && s === 0 && rnd() < 0.25) out.push({ t, dir: (dir + 2) % 4, hit: false, miss: false });
+            if ((!TQ || TQ.duplas) && (tier >= 3 || condKey === 'exigente') && onBeat && s === 0 && rnd() < 0.25) out.push({ t, dir: (dir + 2) % 4, hit: false, miss: false });
           }
         }
       }
@@ -317,7 +318,7 @@
 
     function press(d) {
       if (!running) return;
-      const t = now() - t0;
+      const t = now() - t0 - (TQ ? TQ.atraso : 0);
       flash[d] = 1;
       pads[d].classList.add('hit');
       setTimeout(() => pads[d] && pads[d].classList.remove('hit'), 90);

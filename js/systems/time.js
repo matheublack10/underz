@@ -38,6 +38,12 @@
 
     // ---------- energia ----------
     energyMax() { return UZ.CFG.ENERGY.max(UZ.S().player.attrs.well); },
+    /** por que o máximo de barras mudou, em uma frase */
+    motivoTeto(antes) {
+      const p = UZ.S().player, w = Math.floor(p.attrs.well), caiu = p.energyMax < antes;
+      const pior = UZ.Attr.wellBaseline().parts.filter((x) => x.v < 0).sort((a, b) => a.v - b.v)[0];
+      return `Sua energia por dia ${caiu ? 'caiu' : 'subiu'} de ${antes} para ${p.energyMax}: bem-estar em ${w}.` + (caiu ? (pior ? ` O que mais pesa: ${pior.l.toLowerCase()}.` : '') + ` Com ${(p.energyMax - 1) * 20} ela volta a ${p.energyMax + 1}.` : '');
+    },
     spend(n, label) {
       const S = UZ.S(), p = S.player;
       if (p.energy < n) return false;
@@ -141,6 +147,7 @@
       UZ.Career.tick(day);
       UZ.Itens.tick(day);
       UZ.Larica.tick(day);
+      UZ.Media.varre();
       Time.runTimers(day);
       // lançamentos agendados para hoje saem automaticamente
       S.cal.filter((e) => e.day === day && e.status === 'pendente' && e.auto).forEach((e) => {
@@ -158,7 +165,9 @@
     },
     morning() {
       const S = UZ.S(), p = S.player;
+      const antes = p.energyMax;
       p.energyMax = Time.energyMax();
+      if (antes && antes !== p.energyMax) UZ.Media.note('sistema', Time.motivoTeto(antes), { tone: p.energyMax < antes ? 'bad' : 'good', chave: 'teto', go: 'bem' });
       p.energy = p.energyMax;
       S.daily.jobReserved = 0;
       const j = UZ.Econ.job();

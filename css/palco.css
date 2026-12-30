@@ -67,3 +67,9 @@
   .evt-conta { padding: 8px 12px 10px; } .evt-conta dl { gap: 0 14px; margin-bottom: 4px; } .evt-conta dl > div { padding: 2px 0; gap: 6px; } .evt-conta dd { font-size: 14px; } .evt-conta .tot dd { font-size: 18px; } .evt-conta .btn.big { min-height: 48px; padding-block: 8px; }
   .evt-form { gap: 8px 12px; } .evt-sem { gap: 12px; } .evt-dias i { height: 24px; } .evt-serv small { display: none; } .evt-serv button { padding: 11px 13px; } .trampos-ov h2 { white-space: nowrap; font-size: clamp(19px, 5.6vw, 27px); }
 }
+/* criar evento: cada campo mantém o tamanho; se a tela for baixa, o formulário rola em vez de passar por trás do resumo */
+.evt-form > *, .aco-passo { flex: none; min-height: max-content; } .aco-passo button { min-width: 50px; touch-action: manipulation; }
+@media (max-width: 899px) { .evt > .sub > .sub-corpo { overflow: hidden auto; overscroll-behavior: contain; } .evt > .sub > .sub-corpo > .evt-form { flex: none; min-height: max-content; } .evt-conta { flex: none; position: relative; } }
+@media (max-width: 899px) and (max-height: 719px) { .evt-conta dl > div { font-size: 13px; } .evt-conta .btn.big { min-height: 44px; } .evt { gap: 6px; } }
+/* celular deitado: resumo ao lado, formulário rolando */
+@media (max-width: 899px) and (orientation: landscape) { .evt { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 250px; gap: 14px; } .evt-conta { align-self: stretch; overflow: hidden auto; } .evt-conta dl { grid-template-columns: 1fr; } }

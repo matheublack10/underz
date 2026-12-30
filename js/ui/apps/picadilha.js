@@ -227,7 +227,7 @@
       });
       linhas.push(cat === 'tudo' ? h('h3.pic-arara.pag-cola', UZ.DATA.clothingCats[k]) : null,
         ...[...grupos.values()].map(({ it, itens, pos }) => {
-          const velha = itens[itens.length - 1], vale = Math.round(it.price * UZ.CFG.ECON.clothesResale);
+          const velha = itens[itens.length - 1], vale = UZ.Econ.clothesValue(velha.w);
           const sim = simula((x) => { x.wardrobe = x.wardrobe.filter((w) => w.uid !== velha.w.uid); }), perde = sim.depois.life - sim.antes.life;
           return h('div.pic-peca-linha' + (pos === 0 ? '.pic-usa' : ''),
             h('div.pic-placa.' + fundo(it), peca(it)),

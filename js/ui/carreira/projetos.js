@@ -321,7 +321,7 @@
       const M = UZ.Music, p = S().player, studio = UZ.Econ.studioLevel(), em = custoE('mixProprio');
       UI.modal((box, close) => {
         const go = (r) => { close(); act(r); };
-        const ops = [{ q: studio * 0.6 + p.attrs.skill * 0.35, nome: 'Mixar em casa', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: custo(em), trava: semEnergia(em), go: () => go(M.mixSelf(pj.id, t.id)) }];
+        const ops = [{ q: UZ.CFG.MUSIC.selfMixQ(p.attrs.skill, studio), nome: 'Mixar em casa', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: custo(em), trava: semEnergia(em), go: () => go(M.mixSelf(pj.id, t.id)) }];
         UZ.Chars.pros('engenheiro').sort((a, b) => a.pro.skill - b.pro.skill).forEach((c) => {
           const av = M.proAvailable(c), price = M.proPrice(c);
           ops.push({ q: c.pro.skill, nome: c.nome, sub: c.pro.trait, prazo: `2 a ${UZ.CFG.MUSIC.mixDays.pro + 1} dias`, preco: U.money(price), trava: av.ok ? semGrana(price) : av.msg || 'Indisponível agora.', go: () => go(M.mixOrder(pj.id, t.id, c.id)) });
@@ -361,7 +361,7 @@
         const go = (r) => { close(); act(r); }, corpo = h('div');
         const draw = () => {
           const rola = box.scrollTop, casa = sid === 'home', s = estudios.find((x) => x.id === sid);
-          const ops = [{ on: casa, q: Math.min(studio + 18, p.attrs.skill * 0.8 + 14), nome: 'Em casa, agora', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: 'grátis', trava: semEnergia(eg), go: () => { sid = 'home'; draw(); } }]
+          const ops = [{ on: casa, q: UZ.CFG.MUSIC.selfVocalQ(p.attrs.skill, studio), nome: 'Em casa, agora', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: 'grátis', trava: semEnergia(eg), go: () => { sid = 'home'; draw(); } }]
             .concat(estudios.map((x) => ({ on: x.id === sid, q: p.attrs.skill * 0.72 + x.q * 0.32, nome: x.nome, sub: `Qualidade ${x.q}`, prazo: 'com hora marcada', preco: x.price ? U.money(x.price) : 'grátis', trava: semGrana(x.price), go: () => { sid = x.id; draw(); } })));
           const cab = cabeca('Voz'); cab.children[1].textContent = 'Onde'; cab.children[2].textContent = 'Quando'; cab.children[3].textContent = 'Diária';
           corpo.replaceChildren(h('div', cab, UI.paginas('prj-est', ops.map(opcao), { cls: 'prj-ops', mostra: Math.max(0, ops.findIndex((x) => x.on)), alt: () => Math.max(150, innerHeight * .9 - (casa ? 290 : innerWidth < 641 ? 500 : 480)) })),
@@ -387,12 +387,13 @@
         return UI.nums([['Qualidade esperada', q == null ? '?' : `~${q}`],
           ['Alcance da capa', `${cf < 0 ? '-' : '+'}${Math.abs(cf).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`],
           ['Alcance do clipe', clipOk ? `+${Math.round(clipe.q * C.clipBoost * 1.6)}%` : '0%'],
-          ['Ouvintes de fora', pj.promo ? `+${U.num(pj.promo * C.promoPerReal * mkt)}` : '0']], 'prj-prev');
+          ['Ouvintes de fora', pj.promo ? `+${U.num(C.promoEfeito(pj.promo) * C.promoPerReal * mkt)}` : '0']], 'prj-prev');
       };
       let prev = previsao();
       const repinta = () => { const x = previsao(); prev.replaceWith(x); prev = x; };
       // divulgação
-      const maxPromo = Math.max(100, Math.floor(Math.max(0, Math.min(30000, Math.floor(Math.max(0, p.money)))) / 50) * 50);
+      const teto = Math.min(C.promoTeto(p.attrs.inf), Math.max(0, p.money)), pulo = teto > 200000 ? 5000 : teto > 30000 ? 500 : 50;
+      const maxPromo = Math.max(100, Math.floor(teto / pulo) * pulo);
       const pv = h('output.mono', U.money(pj.promo));
       const lista = h('ul.prj-checks',
         linha(!!pj.cover, 'Capa', pj.cover ? `Qualidade ${pj.cover.q}.` : 'Nenhuma', h('button.btn.sm', { onclick: () => CareerUI.coverModal(pj, act) }, pj.cover ? 'Refazer capa' : 'Fazer capa')),
@@ -402,8 +403,8 @@
         lista.append(linha(!!pj.target, 'Alvo da diss', pj.target ? UZ.Chars.name(pj.target) : 'Sem alvo, a letra sai mais fraca',
           h('select.prj-larga', { 'aria-label': 'Alvo da diss', onchange: (e) => { M.setTarget(pj.id, e.target.value || null); UI.refresh(); } }, h('option', { value: '' }, 'Sem alvo (indireta genérica)'), rivals.map((x) => h('option', { value: x.id, selected: pj.target === x.id }, `${x.c.nome} (${UZ.Rel.label(x.lv)})`)))));
       }
-      const promoLi = linha(pj.promo > 0, 'Divulgação paga', 'Paga no dia do lançamento', pv,
-        h('input.prj-larga', { type: 'range', min: 0, max: maxPromo, step: 50, value: pj.promo, 'aria-label': 'Divulgação paga', style: `--v:${(pj.promo / maxPromo) * 100}%`, oninput: (e) => {
+      const promoLi = linha(pj.promo > 0, 'Divulgação paga', maxPromo > C.promoCheia ? `Paga no lançamento. Acima de ${U.money(C.promoCheia)}, rende menos por real` : 'Paga no dia do lançamento', pv,
+        h('input.prj-larga', { type: 'range', min: 0, max: maxPromo, step: pulo, value: pj.promo, 'aria-label': 'Divulgação paga', style: `--v:${(pj.promo / maxPromo) * 100}%`, oninput: (e) => {
           const v = +e.target.value; M.setPromo(pj.id, v); pv.textContent = U.money(v); e.target.style.setProperty('--v', (v / maxPromo) * 100 + '%');
           promoLi.classList.toggle('ok', v > 0); const cx = promoLi.querySelector('.prj-caixa'); cx.replaceChildren(...(v > 0 ? [icon('check')] : [])); repinta();
         } }));
@@ -424,10 +425,10 @@
     coverModal(pj, act) {
       const M = UZ.Music, p = S().player;
       UI.modal((box, close) => {
-        const go = (r) => { close(); act(r); }, b = 15 + p.attrs.life * 0.5, lim = (x) => Math.round(U.clamp(x, 5, 70));
-        const ops = [{ q: b + 2, qt: `${lim(b - 5)} a ${lim(b + 10)}`, nome: 'Fazer no celular', prazo: 'na hora', preco: 'grátis', go: () => go(M.coverSelf(pj.id)) }]
+        const go = (r) => { close(); act(r); }, K = UZ.CFG.MUSIC.capaCelular, b = K.base + p.attrs.life * K.life, lim = (x) => Math.round(U.clamp(x, 5, K.teto));
+        const ops = [{ q: lim(b + 2), qt: `${lim(b + K.varia[0])} a ${lim(b + K.varia[1])}`, nome: 'Fazer no celular', prazo: 'na hora', preco: 'grátis', go: () => go(M.coverSelf(pj.id)) }]
           .concat(UZ.Chars.pros('designer').slice(0, 2).map((c) => ({ q: c.pro.skill, nome: c.nome, sub: c.pro.trait, prazo: 'na hora', preco: U.money(M.proPrice(c)), trava: semGrana(M.proPrice(c)), go: () => go(M.coverOrder(pj.id, c.id)) })));
-        box.append(topo(pj.cover ? 'Refazer capa' : 'Fazer capa', saldo(), close), pj.cover ? h('p.prj-dica', `A nova substitui a atual, de qualidade ${pj.cover.q}.`) : null, tabela(ops));
+        box.append(...[topo(pj.cover ? 'Refazer capa' : 'Fazer capa', saldo(), close), pj.cover ? h('p.prj-dica', `A nova substitui a atual, de qualidade ${pj.cover.q}.`) : null, tabela(ops)].filter(Boolean));
       }, { cls: 'prj-modal.prj-largo' });
     },
     clipModal(pj, act) {

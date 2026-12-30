@@ -19,7 +19,7 @@
   }
 
   const Tr = {
-    open() { UI.open({ title: 'Trampos', cls: 'trampos-ov', meta: () => [h('span', U.money(S().player.money)), h('br'), h('span.trp-en', `${S().player.energy} de ${S().player.energyMax} de energia`)], render: (el, panel) => Tr.render(el, panel) }); },
+    open() { UI.open({ title: 'Trampos', cls: 'trampos-ov', meta: () => [h('span', { style: `--letras:${U.money(S().player.money).length}` }, U.money(S().player.money)), h('br'), h('span.trp-en', `${S().player.energy} de ${S().player.energyMax} de energia`)], render: (el, panel) => Tr.render(el, panel) }); },
     render(el) {
       const j = UZ.Econ.job(), evs = S().ownEvents || [], vend = evs.filter((e) => e.status === 'vendendo').length, C = UZ.CareerUI;
       el.append(UI.abas('trampos', [{ id: 'bicos', t: 'Bicos de hoje', render: Tr.bicos }, j ? { id: 'emprego', t: 'Emprego', render: () => Tr.emprego(j) } : { id: 'vagas', t: 'Vagas', render: Tr.vagas },

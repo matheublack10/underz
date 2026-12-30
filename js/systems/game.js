@@ -105,7 +105,7 @@
       const bev = bf && UZ.World.upcomingEvents(7).find((e) => e.kind === 'batalha' && (e.tier || 0) === 0 && e.day > 0);
       if (bf && bev) UZ.Media.zap(bf.id, `${U.fala(bev.day)[0].toUpperCase() + U.fala(bev.day).slice(1)} tem ${bev.nome} ${U.noNa(UZ.World.poi(bev.poi).nome)}. Bora se inscrever junto? Eu te encontro lá.`, false, true, { k: 'convite', inv: { ev: bev.id, st: 'pendente' } });
       UZ.Media.post({ author: 'player', text: `Nova fase. ${S.player.artName} na pista. Quem tá comigo? 🎤`, kind: 'dia' });
-      UZ.Media.note('sistema', 'Bem-vindo(a) ao UNDERZ. Abra SUA CARREIRA para começar seu primeiro som, ou a CIDADE para batalhas, trabalho e rolês.', { tone: 'good' });
+      UZ.Media.note('sistema', 'Bem-vindo(a) ao UNDERZ. Abra SUA CARREIRA para começar seu primeiro som, ou a CIDADE para batalhas e rolês. Quando a energia acabar, toque em Avançar dia.', { tone: 'good' });
       S.flags.goals = {};
       return S;
     },
@@ -303,7 +303,7 @@
       const songs = pj.songIds.map((id) => S.songs[id]).filter(Boolean);
       const streams = Math.round(U.sum(songs, (s) => s.tot));
       const lead = songs[0];
-      const expected = Math.max(150, p.fans * 0.9 * (pj.type === 'single' ? 1 : 1.6) + (pj.promo || 0) * 2);
+      const expected = Math.max(150, p.fans * 0.9 * (pj.type === 'single' ? 1 : 1.6) + UZ.CFG.MUSIC.promoEfeito(pj.promo || 0) * 2);
       pj.week1 = streams;
       UZ.Media.note('musicton', `"${pj.title}": ${U.num(streams)} streams na primeira semana.`, { tone: streams >= expected ? 'good' : 'info' });
       if (streams >= expected * 1.7) {
@@ -354,14 +354,14 @@
       b.running.forEach((e) => Game.complete(e.id, null));
       if (b.today.length && !opt.force) return { ok: false, blocked: 'compromisso', msg: 'Você tem compromisso hoje.', list: b.today };
       let res;
-      const before = { money: S.player.money, fans: S.player.fans, day: S.time.day };
+      const before = { money: S.player.money, fans: S.player.fans, day: S.time.day, teto: S.player.energyMax };
       if (mode === 'next') res = T.advanceUntilNext(opt.max || 60);
       else if (mode === 'routine') res = T.runRoutine(opt.days || 7);
       else { if (S.time.routine && opt.useRoutine) UZ.World.runRoutineToday(); res = { days: 1, res: T.advanceDay() }; }
       UZ.Attr.recalc();
       Game.checkGoals();
       Game.save();
-      return { ok: true, days: res.days, reasons: res.res.reasons, delta: { money: S.player.money - before.money, fans: Math.round(S.player.fans - before.fans) } };
+      return { ok: true, days: res.days, reasons: res.res.reasons, delta: { money: S.player.money - before.money, fans: Math.round(S.player.fans - before.fans), teto: S.player.energyMax < before.teto ? T.motivoTeto(before.teto) : null } };
     },
 
     // ======================= SALVAR =======================

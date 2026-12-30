@@ -78,6 +78,20 @@
     async remove(id) { delete this.mem[id]; },
   };
 
+  /** o banco abre mas pode recusar gravar: escreve e apaga um registro do tamanho de um save, na mesma operação */
+  const SONDA = 600000; // letras
+  const sonda = () => IDBAdapter.faz('readwrite', (o) => { o.put({ id: '_sonda', meta: { id: '_sonda', savedAt: 0 }, data: 'x'.repeat(SONDA) }); return o.delete('_sonda'); });
+
+  /** navegador embutido em outro aplicativo (WhatsApp, Instagram...): guarda os dados separado do Safari/Chrome e pode apagar tudo */
+  function interno() {
+    const ua = navigator.userAgent || '', app = [[/WhatsApp/i, 'WhatsApp'], [/Instagram/i, 'Instagram'], [/FBAN|FBAV|FB_IAB|Messenger/i, 'Facebook'], [/TikTok|musical_ly|BytedanceWebview/i, 'TikTok'], [/Telegram/i, 'Telegram'], [/Twitter/i, 'X'], [/Snapchat/i, 'Snapchat'], [/Line\//i, 'Line']].find((x) => x[0].test(ua));
+    if (app) return app[1];
+    if (G.claude) return null; // página do artefato
+    if (/; wv\)/.test(ua)) return 'outro aplicativo';
+    const ios = /iPhone|iPad|iPod/.test(ua);
+    return ios && /AppleWebKit/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone ? 'outro aplicativo' : null;
+  }
+
   const LUGARES = [IDBAdapter, LSAdapter, MemAdapter];
   let adapter = null;
   /** todas as cópias que dá para ler, da mais nova para a mais velha */
@@ -102,11 +116,12 @@
   UZ.Save = {
     get adapterName() { return adapter ? adapter.name : '—'; },
     get persistent() { return adapter && adapter.name !== 'memoria'; },
+    interno,
     registerAdapter(a) { LUGARES.unshift(a); adapter = a; },
     async init() {
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* opcional */ }
       for (const a of LUGARES) {
-        try { await a.init(); adapter = a; return a.name; } catch (e) { /* tenta o próximo */ }
+        try { await a.init(); if (a === IDBAdapter) await sonda(); adapter = a; return a.name; } catch (e) { /* tenta o próximo */ }
       }
     },
     metaOf(S) {
@@ -150,7 +165,14 @@
     migrate(data) {
       if (!data.meta) throw new Error('save inválido');
       data.meta.version = data.meta.version || 1;
-      // exemplo de migração: if (data.meta.version < 2) { ...; data.meta.version = 2; }
+      if (data.meta.version < 2) {
+        // v2: plays da semana que nunca saíam da conta, preço pago na roupa (os de luxo subiram) e designers reajustados
+        Object.values(data.songs || {}).forEach((s) => { if (Array.isArray(s.d7)) s.w = s.d7.reduce((a, b) => a + (b || 0), 0); });
+        const era = { c24: 6900, c31: 9800, c32: 28000, c35: 18500, c36: 64000, c46: 16000 };
+        ((data.player && data.player.wardrobe) || []).forEach((w) => { if (w.price == null && era[w.itemId]) w.price = era[w.itemId]; });
+        Object.values(data.chars || {}).forEach((c) => { const n = c.pro && c.pro.role === 'designer' && UZ.DATA.pros.find((x) => x.role === 'designer' && x.nome === c.nome); if (n) { c.pro.skill = n.skill; c.pro.price = n.price; } });
+        data.meta.version = 2;
+      }
       const blank = UZ.blankState();
       for (const k of Object.keys(blank)) if (data[k] === undefined) data[k] = blank[k];
       return data;

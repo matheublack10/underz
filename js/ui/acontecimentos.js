@@ -199,6 +199,7 @@
         solta();
         // com decisão na tela, o resumo espera ela acabar
         if (S.pending.length) resumoGuardado = resumo; else UI.toast(resumo, 'good');
+        if (r.delta.teto) UI.toast(r.delta.teto, 'bad');
         Hub.checkPending();
       });
     },
@@ -273,6 +274,7 @@
     },
 
     openNote(n) {
+      if (n.go === 'bem') { UI.vaiAba('evolucao', 'bem'); return UZ.EvolucaoUI.open(); }
       if (n.offer) return UZ.CareerUI.open('propostas');
       if (n.char) return UZ.Phone.open('zap', { chat: n.char });
       const map = { musicton: 'musicton', noticias: 'noticias', zap: 'zap', socialgram: 'socialgram' };

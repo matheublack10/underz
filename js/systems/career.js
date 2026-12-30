@@ -106,7 +106,7 @@
       }
       const eq = d.prep ? UZ.Palco.custo(d.prep.eq, d.tier) : 0;
       if (eq) UZ.Econ.tx(-eq, 'show', 'Equipe contratada para o show', 'eq_' + entry.id);
-      const conv = { explodiu: 0.08, curtiu: 0.04, morno: 0.015, vaiou: 0.003 }[reac];
+      const conv = UZ.CFG.SHOWS.fansConv[reac];
       UZ.Attr.change('fans', Math.round((d.crowd || 50) * conv * (d.tier >= 4 ? 0.5 : 1) * U.rf(0.8, 1.2)), 'Público do show');
       UZ.Attr.change('buzz', { explodiu: 4, curtiu: 2, morno: 0.5, vaiou: -1 }[reac] * (1 + d.tier * 0.3), 'Show');
       const sg = U.clamp((final - 58) / 9, -3, 3) * (0.6 + d.tier * 0.2);
@@ -485,7 +485,7 @@
       const pr = { set: e.set || UZ.Palco.padrao(2), eq: e.eq }, av = UZ.Palco.avalia({ id: entry.id, day: entry.day, data: { tier: 2 } }, pr);
       const final = U.clamp((perf != null ? perf * 0.6 + p.attrs.skill * 0.4 : p.attrs.skill * 0.85) + Math.min(10, tec * 0.4) + conf * 0.5, 0, 100);
       const extra = UZ.Palco.efeitos(av, final >= 82 ? 'explodiu' : final >= 62 ? 'curtiu' : 'morno', att, 2);
-      UZ.Attr.change('fans', Math.round(att * (0.05 + final / 1000)), 'Seu evento');
+      UZ.Attr.change('fans', Math.round(att * UZ.CFG.SHOWS.fansEvento(final)), 'Seu evento');
       UZ.Attr.change('resp', (fill - 0.5) * 4 + (final - 60) / 20, 'Seu evento');
       UZ.Attr.change('buzz', fill * 5, 'Seu evento');
       UZ.Attr.change('well', profit >= 0 ? 4 : -6, 'Resultado do evento');

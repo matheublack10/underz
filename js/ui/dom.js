@@ -48,6 +48,7 @@
   let toastBox = null;
   function toast(msg, tone) {
     if (!msg) return;
+    if (/^Sem energia/.test(msg) && !/Avançar dia/.test(msg)) msg = msg.replace(/\.?$/, '. ') + 'Toque em Avançar dia para recuperar.';
     if (!toastBox || !toastBox.isConnected) { toastBox = h('div.toasts', { role: 'status', 'aria-live': 'polite' }); document.body.appendChild(toastBox); }
     [...toastBox.children].forEach((x) => { if (x.textContent === msg) x.remove(); });
     const t = h('div.toast' + (tone ? '.' + tone : ''), msg);
@@ -280,6 +281,8 @@
     pinta();
     return h('div.sub' + (o.cls ? '.' + o.cls : ''), defs.length > 1 ? cab : null, corpo);
   };
+  /** celular ou tablet: o dedo é o apontador principal */
+  UZ.toque = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
   UI.vaiAba = (chave, id) => memo.aba.set(chave, id);
   /** lista à esquerda, ficha à direita; no celular a ficha toma o lugar da lista. o: { itens: [{ id, linha: [nós], cls }], ficha(id), abre, cls } */
   UI.mestre = (chave, o) => {

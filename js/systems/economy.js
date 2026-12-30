@@ -74,7 +74,7 @@
       const S = UZ.S(), p = S.player, i = p.ownedHomes.findIndex((h) => h.homeId === id);
       if (i < 0) return { ok: false };
       const h = UZ.DATA.homes.find((x) => x.id === id);
-      const val = Math.round(h.price * E().propertyResale * U.rf(0.95, 1.08));
+      const val = Math.round(Math.min(h.price, p.ownedHomes[i].price || h.price) * E().propertyResale * U.rf(0.95, 1.08));
       p.ownedHomes.splice(i, 1);
       Econ.tx(val, 'venda', 'Venda: ' + h.nome, U.uid('sellh'));
       if (p.homeId === id) { p.homeId = 'h_familia'; Econ._moved(h, UZ.DATA.homes[0]); }
@@ -117,17 +117,19 @@
       if (!Econ.canAfford(price)) return { ok: false, msg: 'Saldo insuficiente.' };
       const before = p.attrs.life;
       Econ.tx(-price, 'roupas', it.nome, U.uid('buy'));
-      p.wardrobe.push({ uid: U.uid('w'), itemId, day: S.time.day });
-      if (it.tag === 'luxo') UZ.Attr.persona('extravagante', Math.min(6, it.price / 1500));
+      p.wardrobe.push({ uid: U.uid('w'), itemId, day: S.time.day, price });
+      if (it.tag === 'luxo') UZ.Attr.persona('extravagante', Math.min(6, price / 1500));
       UZ.Attr.recalc();
       S.stats.compras = (S.stats.compras || 0) + 1;
       return { ok: true, msg: `Comprado: ${it.nome}. Life Style ${U.signed(p.attrs.life - before, 1)}.` };
     },
+    /** no brechó vale uma fração do que foi pago, nunca do preço novo da loja */
+    clothesValue(w) { const it = UZ.DATA.clothes.find((c) => c.id === w.itemId) || { price: 0 }; return Math.round(Math.min(it.price, w.price == null ? it.price : w.price) * E().clothesResale); },
     sellClothes(uid) {
       const p = UZ.S().player, i = p.wardrobe.findIndex((w) => w.uid === uid);
       if (i < 0) return { ok: false };
       const it = UZ.DATA.clothes.find((c) => c.id === p.wardrobe[i].itemId);
-      const val = Math.round(it.price * E().clothesResale);
+      const val = Econ.clothesValue(p.wardrobe[i]);
       p.wardrobe.splice(i, 1);
       Econ.tx(val, 'venda', 'Brechó: ' + it.nome, 'sellw_' + uid);
       UZ.Attr.recalc();
@@ -176,11 +178,13 @@
       p.gear.push(id);
       return { ok: true, msg: `${g.nome} instalado. Home studio nível ${Econ.studioLevel()}.` };
     },
+    /** o curso de produção também conta para o nível */
+    studioCurso() { return Math.min(9, UZ.S().player.studioXp || 0); },
     studioLevel() {
       const p = UZ.S().player;
       const gear = U.sum(p.gear.map((id) => UZ.DATA.studioGear.find((g) => g.id === id)), (g) => g.lvl);
       const h = Econ.home();
-      return Math.min(80, Math.max(gear + 6, h.studio || 0));
+      return Math.min(80, Math.max(gear + 6 + Econ.studioCurso(), h.studio || 0));
     },
 
     // ---------- emprego CLT ----------
@@ -223,6 +227,9 @@
     },
 
     // ---------- custos mensais ----------
+    faixa(v, taxa, luxo) { return Math.min(v, luxo[0]) * taxa + Math.max(0, v - luxo[0]) * luxo[1]; },
+    iptu(v) { return Econ.faixa(v, E().propertyUpkeepMonthly, E().propertyLuxury); },
+    manutencao(v) { return Econ.faixa(v, E().vehicleUpkeepMonthly, E().vehicleLuxury); },
     monthlyCosts() {
       const S = UZ.S(), p = S.player, h = Econ.home();
       const parts = [];
@@ -232,9 +239,9 @@
       parts.push({ l: 'Custo de vida (padrão)', v: Math.round(living - (j && j.costCut ? j.costCut : 0)) });
       if (h.id === 'h_familia' && p.money > 0) parts.push({ l: 'Ajuda em casa', v: UZ.CFG.START.familyContribution });
       if (h.kind === 'aluguel') parts.push({ l: 'Aluguel', v: h.rent });
-      const propUp = U.sum(p.ownedHomes, (o) => o.price * E().propertyUpkeepMonthly);
+      const propUp = U.sum(p.ownedHomes, (o) => Econ.iptu(o.price));
       if (propUp) parts.push({ l: 'IPTU / condomínio / manutenção', v: Math.round(propUp) });
-      const vehUp = U.sum(p.vehicles, (v) => Econ.vehicleValue(v) * E().vehicleUpkeepMonthly + UZ.DATA.vehicles.find((x) => x.id === v.id).fuel);
+      const vehUp = U.sum(p.vehicles, (v) => Econ.manutencao(Econ.vehicleValue(v)) + UZ.DATA.vehicles.find((x) => x.id === v.id).fuel);
       if (vehUp) parts.push({ l: 'Veículos (manutenção, IPVA, combustível)', v: Math.round(vehUp) });
       if (p.brand && !p.brand.closed) parts.push({ l: 'Operação da marca', v: UZ.CFG.BIZ.brand.opMonthly + Math.round((p.brand.rep || 0) * 15) });
       const prod = Econ.myProdutora();
@@ -244,7 +251,7 @@
     },
     netWorth() {
       const p = UZ.S().player;
-      return p.money + U.sum(p.ownedHomes, (o) => o.price * E().propertyResale) + U.sum(p.vehicles, (v) => Econ.vehicleValue(v)) + U.sum(p.wardrobe, (w) => (UZ.DATA.clothes.find((c) => c.id === w.itemId) || { price: 0 }).price * E().clothesResale);
+      return p.money + U.sum(p.ownedHomes, (o) => o.price * E().propertyResale) + U.sum(p.vehicles, (v) => Econ.vehicleValue(v)) + U.sum(p.wardrobe, (w) => Econ.clothesValue(w));
     },
 
     // ---------- tick diário ----------
@@ -386,7 +393,7 @@
       const S = UZ.S(), pr = Econ.myProdutora(), c = S.chars[charId];
       if (!pr || !c || !c.art) return { ok: false };
       if (c.art.labelId) return { ok: false, msg: `${c.nome} já tem contrato.` };
-      if (UZ.Chars.artistPop(c) > 40) return { ok: false, msg: 'Artista grande demais para a produtora agora.' };
+      if (UZ.Chars.artistPop(c) > UZ.CFG.BIZ.produtora.popMax(S.player.attrs.inf)) return { ok: false, msg: 'Artista grande demais para a produtora agora.' };
       if (UZ.Rel.level(charId) < 1) return { ok: false, msg: 'Construa uma relação primeiro (1 coração).' };
       const chance = 0.4 + UZ.Rel.level(charId) * 0.1 + (S.player.attrs.inf - 40) / 100;
       if (!U.chance(U.clamp(chance, 0.1, 0.9))) {

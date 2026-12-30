@@ -28,10 +28,10 @@ clipe 2, descansar 1, procurar emprego 1. Ações gratuitas com limite diário: 
 - **Influência**: pesos 0,35 / 0,30 / 0,15 / 0,15 / 0,05.
 - **Popularidade**: 21 pontos por década de seguidores a partir de 200 (500 → ~8, 10 mil → ~36,
   100 mil → ~57, 1 milhão → ~78) + até 10 pontos de buzz (decai 6%/dia).
-- **Habilidade**: ganho × (1 − skill/100)^1,9 ÷ (1 + carga recente/4). A carga cai 10% ao dia,
+- **Habilidade**: ganho × (1 − skill/100)^1,7 ÷ (1 + carga recente/6,5). A carga cai 10% ao dia,
   então estudar 8 horas por dia rende pouco mais que estudar 2.
 - **Respeito**: ganho × (1 − resp/125); perdas escalam com o respeito atual (0,55 + resp/160).
-- **Seguidores**: ganho × (1 + fãs/60 mil)^−0,6 × (1 − fãs/12 mi). Perda diária 0,04% base,
+- **Seguidores**: ganho × (1 + fãs/250 mil)^−0,5 × (1 − fãs/12 mi) (artistas da cena seguem em 60 mil e −0,6). Perda diária 0,04% base,
   0,22% em inatividade (sem lançar 60 dias, sem show 30, sem post 10), maior para perfis enormes.
 - **Bem-estar**: deriva 10%/dia para a linha de base. Base 48 + vínculos (−8…+15) + namoro (+6/−4)
   + inimizades (−2 cada, até −8) + dívida (−8 −1,2 por mil, até −18) + reserva (+4) / aperto (−3)
@@ -51,7 +51,7 @@ clipe 2, descansar 1, procurar emprego 1. Ações gratuitas com limite diário: 
 | Despejo | dívida de −R$ 4.000 em imóvel alugado |
 | Royalties | R$ 0,008 por stream (pagos dia 15) |
 | Revenda | roupas 25%, imóveis 90%, veículos depreciam 13%/ano |
-| Manutenção | veículo 0,65% do valor/mês, imóvel 0,28%/mês |
+| Manutenção | veículo 0,65% do valor/mês (1,4% na parte acima de R$ 500 mil), imóvel 0,28%/mês (0,7% na parte acima de R$ 2 mi) |
 
 ## Música (`MUSIC`)
 
@@ -134,3 +134,13 @@ navegador recusar por falta de espaço, o jogo avisa e o backup em texto continu
 
 ## v32
 `EVENTS.dailyChance` 0,5 e `EVENTS.tagChance` 0,55. Respeito ganho em evento diminui conforme o respeito atual. Robô de 1 ano (músico, uma campanha): popularidade 50, respeito 45, habilidade 58.
+
+## v47
+Tudo em `js/core/config.js`.
+- **`CASA`**: descanso 4 / 2 / 1 por dia (depois não rende), folga 3,4 por energia e zera o cansaço, treino 0,5 a 0,7 bruto.
+- **`TOQUE`** (só tela de toque): batalha com tempo × 1,6; setas com janela × 1,5, viagem × 1,35, menos notas, sem duplas.
+- **`NOTAS`**: dias até uma notificação comum vencer; propostas, faltas e avisos do sistema duram 30.
+- **`MUSIC`**: `promoTeto(inf)` vai de R$ 30 mil a R$ 3 mi pela influência; acima de `promoCheia` o real rende cada vez menos; `postAlcance` 5% dos seguidores dão play num post de divulgação; `capaCelular` para em 45; `selfBeatQ` e `selfVocalQ` somam o estúdio.
+- **`SHOWS`**: `fansConv` e `fansEvento` definem quantos do público passam a seguir. O dinheiro não mudou.
+- **`BIZ.produtora.popMax`**: maior artista que aceita assinar, de 40 a 65 pela influência.
+- Preços do topo (roupa, carro, imóvel) em `js/data/catalog.js`. Quem já tinha paga custo e revende pelo preço que pagou.

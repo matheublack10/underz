@@ -99,6 +99,11 @@
     },
     publicou(post) { const s = S(); s.player.last.post = s.time.day; s.stats.posts = (s.stats.posts || 0) + 1; return post; },
 
+    /** quem te segue vê a divulgação e dá play: conta no dia, na semana e no total */
+    empurra(x, dim) {
+      const s = S(), i = ((s.time.day % 7) + 7) % 7, n = Math.round(s.player.fans * UZ.CFG.MUSIC.postAlcance * dim * (0.5 + x.q / 120) * U.rf(0.8, 1.2) + U.ri(3, 15));
+      x.tot += n; x.w += n; x.d7[i] += n; return n;
+    },
     postar(id, o = {}) {
       const s = S(), p = s.player, a = p.attrs, T = TIPOS[id];
       if (!T) return { ok: false, msg: 'Escolha um tipo de post.' };
@@ -118,7 +123,9 @@
       ch('fans', Math.round((Math.pow(p.fans, 0.55) * 0.04 * T.fans * (1 + Math.max(0, p.buzz) / 40) + U.ri(1, 5)) * dim));
       if (T.buzz) ch('buzz', T.buzz * dim);
       if (T.persona) UZ.Attr.persona(T.persona, 1.6);
-      if (T.empurra) (al ? al.songIds.map((x) => s.songs[x]) : [som]).filter(Boolean).forEach((x) => { if (s.daily['promo_' + x.id]) return; s.daily['promo_' + x.id] = 1; x.pk = Math.round(x.pk * T.empurra + 12); const n = Math.round(Math.sqrt(p.fans) * U.rf(1, 3)); x.tot += n; x.w += n; });
+      let plays = 0;
+      if (T.empurra) (al ? al.songIds.map((x) => s.songs[x]) : [som]).filter(Boolean).forEach((x) => { if (s.daily['promo_' + x.id]) return; s.daily['promo_' + x.id] = 1; x.pk = Math.round(x.pk * T.empurra + 12); plays += Social.empurra(x, dim); });
+      if (plays) diz.push(`Seus seguidores deram ${U.num(plays)} plays.`);
 
       if (id === 'amigo') {
         UZ.Rel.change(o.alvo, 0.22, 'Você postou uma foto junto'); post.comments.unshift({ who: alvo.nome, t: U.pick(['Tamo junto sempre ❤', 'Essa foto ficou braba', 'Me paga o direito de imagem kkkk']), k: 'bom', friend: o.alvo });
