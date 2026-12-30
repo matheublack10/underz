@@ -315,10 +315,11 @@
       UZ.Media.news('negocios', `${p.artName} lança a marca ${nome}`, 'Primeira coleção prometida para breve.');
       return { ok: true, msg: `Marca ${nome} criada. Lance o primeiro drop.` };
     },
+    dropSorte: [0.55, 1.2], // a coleção pode agradar ou encalhar
     dropTiers: {
-      basica: { nome: 'Camisetas e bonés', unit: 38, price: 99, q: 45, sai: 1 },
-      premium: { nome: 'Moletons e jaquetas', unit: 120, price: 349, q: 65, sai: 0.3 },
-      luxo: { nome: 'Peças limitadas', unit: 420, price: 1290, q: 85, sai: 0.06 },
+      basica: { nome: 'Camisetas e bonés', unit: 46, price: 99, q: 45, sai: 1 },
+      premium: { nome: 'Moletons e jaquetas', unit: 160, price: 349, q: 65, sai: 0.3 },
+      luxo: { nome: 'Peças limitadas', unit: 560, price: 1290, q: 85, sai: 0.06 },
     },
     /** dias até poder lançar outra coleção (0 = já pode) */
     dropEspera() {
@@ -344,7 +345,7 @@
       if (p.money < cost) return { ok: false, msg: 'Produção custa ' + U.money(cost) };
       Econ.tx(-cost, 'marca', `Produção do drop (${units} peças)`, U.uid('drop'));
       const id = U.uid('dr');
-      b.drops.push({ id, tier, units, price, sold: 0, start: S.time.day, end: S.time.day + 30, active: true, revenue: 0, cost });
+      b.drops.push({ id, tier, units, price, sold: 0, start: S.time.day, end: S.time.day + 30, active: true, revenue: 0, cost, sorte: U.rf(...Econ.dropSorte) });
       UZ.Media.post({ author: 'player', text: `Drop novo da ${b.nome} no ar. ${t.nome}. Corre que é limitado.`, kind: 'divulgacao' });
       return { ok: true, msg: `Drop lançado: ${units} peças a ${U.money(price)}.` };
     },
@@ -355,7 +356,7 @@
       const t = Econ.dropTiers[d.tier];
       const age = day - d.start;
       const q = UZ.CFG.BIZ.brand.esfria;
-      const demand = Econ.dropProcura(d.tier, d.price) * (1 - q) * Math.pow(q, age - 1) * U.rf(0.6, 1.4);
+      const demand = Econ.dropProcura(d.tier, d.price) * (d.sorte || 1) * (1 - q) * Math.pow(q, age - 1) * U.rf(0.6, 1.4);
       const sold = Math.min(d.units - d.sold, Math.floor(demand + (U.r() < demand % 1 ? 1 : 0)));
       if (sold > 0) {
         d.sold += sold; d.revenue += sold * d.price; b.revenue += sold * d.price;

@@ -84,7 +84,7 @@
       churnInactive: 0.0022, // sem lançar há 60d, sem show há 30d e sem postar há 10d
       // bem-estar: deriva diária em direção à linha de base calculada pelas condições de vida
       wellDrift: 0.1,
-      wellGainRange: 30, // acima da linha de base, ganhos de bem-estar diminuem até zerar 30 pontos acima
+      wellGainRange: 22, // acima da linha de base, ganhos de bem-estar diminuem até zerar 22 pontos acima
       wellGainFloor: 0.15,
       fatigueStart: 3, // dias seguidos gastando toda a energia
       personaDecayWeekly: 0.97,
@@ -109,7 +109,7 @@
       familyLivingShare: 0.45, // fração do custo de vida paga por quem mora com a família
       creditLimit: -2500, // abaixo disso compras ficam bloqueadas
       evictionDebt: -4000, // dívida que força mudança de imóvel alugado
-      royaltyPerStream: 0.008,
+      royaltyPerStream: 0.018,
       clothesResale: 0.25,
       vehicleDepreciationYear: 0.13,
       vehicleUpkeepMonthly: 0.0065, // manutenção + IPVA sobre valor
@@ -126,13 +126,14 @@
     // ---------- Bem-estar: componentes da linha de base ----------
     WELL: {
       base: 48,
-      socialTop: 6, socialOffset: 10, socialMul: 0.75, socialMin: -8, socialMax: 15,
+      socialTop: 6, socialOffset: 10, socialMul: 0.75, socialMin: -8, socialMax: 12,
       partnerGood: 6, partnerBad: -4,
       enemyEach: -2, enemyCap: -8,
       debtBase: -8, debtPer1000: -1.2, debtCap: -18,
       tightMoney: -3, comfortMoney: 4,
+      ritmoDe: 5, ritmoPor: -1.7, ritmoTeto: -14, ritmoCai: 0.93, // agenda cheia: compromissos recentes acima de ritmoDe pesam
       fatiguePer: -2.2, fatigueCap: -12,
-      famaDe: 40, famaPor: -0.3, famaTeto: -14, // pressão da fama: por ponto de popularidade acima de famaDe
+      famaDe: 40, famaPor: -0.4, famaTeto: -20, // pressão da fama: por ponto de popularidade acima de famaDe
     },
 
     // ---------- Música ----------
@@ -228,6 +229,7 @@
       tagChance: 0.55, // chance de algo acontecer em show, batalha, festa ou rolê
       minGapDays: 1,
       defaultCooldown: 60,
+      cansa: 0.18, // cada vez que um acontecimento já apareceu, ele perde espaço no sorteio
     },
 
     // ---------- Negócios ----------
@@ -237,18 +239,20 @@
         procura: 700, procuraFas: 1e6, procuraExp: 0.55, // peças básicas que 1 milhão de seguidores compram por coleção
         esfria: 0.9, // a procura cai 10% por dia de coleção
       },
-      produtora: { req: { inf: 32, resp: 30 }, cost: 30000, giro: 10000 }, // giro: parte da abertura que já nasce no caixa da empresa
+      produtora: { req: { inf: 32, resp: 30 }, cost: 30000, giro: 15000 }, // giro: parte da abertura que já nasce no caixa da empresa
       mob: { req: { pop: 18, resp: 22 }, cost: 1500 },
       event: { minLead: 10 },
     },
 
     // ---------- Produtora (js/systems/produtora.js) ----------
     PROD: {
-      xp: [0, 180, 480, 1000, 1850, 3100, 4900, 7400, 10800, 15500], // XP somado para chegar a cada nível
+      xp: [0, 140, 400, 900, 1750, 3100, 4900, 7400, 10800, 15500], // XP somado para chegar a cada nível
       artistas: (nv) => nv * 2, // teto absoluto: 20
       funcionarios: (nv) => nv + 1,
       equipamentos: 10, // quantos cabem sem almoxarifado
       aluguel: (nv) => 900 + nv * 260,
+      carencia: 90, // dias sem aluguel depois de abrir
+      reserva: 15000, // quanto a tela sugere guardar antes de abrir
       manutencao: 0.004, // dos equipamentos, por mês
       venda: 0.5, // valor de revenda do equipamento
       xpProjeto: { single: 26, ep: 58, album: 105, set: 46 },

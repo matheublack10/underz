@@ -210,32 +210,35 @@
   E({
     id: 'jurado_batalha', cat: 'carreira', title: 'Convite para jurado(a)', weight: 1.2, cooldown: 90,
     cond: () => X.a().resp >= 38,
+    valor: () => X.fama(300, 0.7),
     text: () => 'Uma batalha tradicional quer você como jurado(a) da final.',
     choices: [
-      { t: 'Aceitar (R$ 300)', fx: () => X.fx({ money: [300, 'batalha', 'Jurado(a) de batalha'], resp: 1.2, fans: U.ri(30, 120) }) },
+      { t: (S, c) => `Aceitar (${U.money(c.v || 300)})`, fx: (S, c) => X.fx({ money: [c.v || 300, 'batalha', 'Jurado(a) de batalha'], resp: 1.2, fans: U.ri(30, 120) }) },
       { t: 'Recusar', passive: true, fx: () => '' },
     ],
   });
   E({
     id: 'workshop_convite', cat: 'carreira', title: 'Dar uma oficina', weight: 1.2, cooldown: 90,
     cond: () => X.a().resp >= 32 && X.a().skill >= 38,
-    text: () => 'Um centro cultural oferece R$ 800 para você dar uma oficina de escrita para jovens.',
+    valor: () => X.fama(800, 0.6),
+    text: (S, c) => `Um centro cultural oferece ${U.money(c.v)} para você dar uma oficina de escrita para jovens.`,
     choices: [
-      { t: 'Aceitar (1 de energia)', req: () => X.p().energy >= 1 || 'Sem energia hoje', fx: () => { X.p().energy -= 1; return X.fx({ money: [800, 'show', 'Oficina de escrita'], resp: 1.5, well: 3, persona: { engajado: 2 } }); } },
+      { t: 'Aceitar (1 de energia)', req: () => X.p().energy >= 1 || 'Sem energia hoje', fx: (S, c) => { X.p().energy -= 1; return X.fx({ money: [c.v || 800, 'show', 'Oficina de escrita'], resp: 1.5, well: 3, persona: { engajado: 2 } }); } },
       { t: 'Recusar', passive: true, fx: () => '' },
     ],
   });
   E({
     id: 'sample_problema', cat: 'musica', title: 'Problema com sample', weight: 1, cooldown: 150,
     cond: (S) => Object.values(S.projects).some((p) => p.status === 'producao' && p.style === 'boombap'),
-    text: () => 'O sample que você usou num beat tem dono. A editora quer R$ 1.500 pela liberação.',
+    valor: () => X.fama(1500, 0.5),
+    text: (S, c) => `O sample que você usou num beat tem dono. A editora quer ${U.money(c.v)} pela liberação.`,
     choices: [
-      { t: 'Pagar a liberação', req: () => UZ.Econ.canAfford(1500) || 'Sem grana', fx: () => X.fx({ money: [-1500, 'producao', 'Liberação de sample'] }) },
-      { t: 'Arriscar lançar assim mesmo', fx: () => { X.later(U.ri(30, 60), 'sample_processo', {}); return 'Você arriscou.'; } },
+      { t: 'Pagar a liberação', req: (S, c) => UZ.Econ.canAfford(c.v || 1500) || 'Sem grana', fx: (S, c) => X.fx({ money: [-(c.v || 1500), 'producao', 'Liberação de sample'] }) },
+      { t: 'Arriscar lançar assim mesmo', fx: (S, c) => { X.later(U.ri(30, 60), 'sample_processo', { m: (c.v || 1500) * 2 }); return 'Você arriscou.'; } },
       { t: 'Refazer o beat sem o sample', fx: () => X.fx({ well: -2, skill: 0.3 }) },
     ],
   });
-  E({ id: 'sample_processo', cat: 'musica', title: 'Notificação judicial', trigger: true, notice: true, cooldown: 0, tone: 'bad', text: () => 'A editora do sample entrou com ação. Acordo obrigatório.', fx: () => X.fx({ money: [-3000, 'multa', 'Acordo do sample'], resp: -1 }) });
+  E({ id: 'sample_processo', cat: 'musica', title: 'Notificação judicial', trigger: true, notice: true, cooldown: 0, tone: 'bad', text: () => 'A editora do sample entrou com ação. Acordo obrigatório.', fx: (S, c) => X.fx({ money: [-(c.m || 3000), 'multa', 'Acordo do sample'], resp: -1 }) });
   E({ id: 'dj_toca', cat: 'carreira', title: 'Tocando nas festas', weight: 1.2, cooldown: 80, notice: true, tone: 'good', cond: () => { const s = lastSong(); return s && s.h > 60; }, text: () => 'DJs da cidade começaram a tocar seu último som nas festas.', fx: () => { const s = lastSong(); s.pk = Math.round(s.pk * 1.1); return X.fx({ fans: U.ri(60, 250), buzz: 2 }); } });
   E({ id: 'fa_tatuagem', cat: 'carreira', title: 'Eternizado(a)', weight: 0.8, cooldown: 300, notice: true, tone: 'good', cond: () => X.a().pop > 35, text: () => 'Um fã tatuou um verso seu no braço e te marcou.', fx: () => X.fx({ well: 6, buzz: 2 }) });
   E({
@@ -270,17 +273,18 @@
     id: 'ghostwriter', cat: 'carreira', title: 'Proposta discreta', weight: 0.9, cooldown: 200,
     cond: () => X.a().skill > 45,
     bind: () => { const a = U.pick(UZ.Chars.activeArtists().filter((c) => c.art.tier <= 2 && c.art.skill < 60)); return a ? { npc: a.id } : null; },
-    text: (S, c) => `A equipe de ${X.n(c.npc)} oferece R$ 6.000 para você escrever um single para ele(a). Sem crédito.`,
+    valor: () => X.fama(6000, 0.4),
+    text: (S, c) => `A equipe de ${X.n(c.npc)} oferece ${U.money(c.v)} para você escrever um single para ele(a). Sem crédito.`,
     choices: [
-      { t: 'Aceitar (dinheiro, silêncio)', fx: (S, c) => { if (X.roll(0.2)) X.later(U.ri(30, 90), 'ghost_exposto', { npc: c.npc }); return X.fx({ money: [6000, 'outros', 'Composição sob encomenda'], skill: 0.3 }); } },
-      { t: 'Só com crédito na ficha técnica', fx: (S, c) => X.roll(0.4) ? X.fx({ money: [3500, 'outros', 'Composição'], resp: 1.5, rel: [[c.npc, 0.6]] }) : 'Eles recusaram.' },
+      { t: 'Aceitar (dinheiro, silêncio)', fx: (S, c) => { if (X.roll(0.2)) X.later(U.ri(30, 90), 'ghost_exposto', { npc: c.npc }); return X.fx({ money: [c.v || 6000, 'outros', 'Composição sob encomenda'], skill: 0.3 }); } },
+      { t: 'Só com crédito na ficha técnica', fx: (S, c) => X.roll(0.4) ? X.fx({ money: [Math.round((c.v || 6000) * 0.6), 'outros', 'Composição'], resp: 1.5, rel: [[c.npc, 0.6]] }) : 'Eles recusaram.' },
       { t: 'Recusar', passive: true, fx: () => X.fx({ resp: 0.2 }) },
     ],
   });
   E({ id: 'ghost_exposto', cat: 'midia', title: 'Segredo revelado', trigger: true, notice: true, cooldown: 0, tone: 'bad', text: (S, c) => `Vazou que você escreveu o hit de ${X.n(c.npc)}. Metade da cena te admira, a outra metade acha feio.`, fx: (S, c) => X.fx({ resp: U.chance(0.5) ? 2 : -2, buzz: 4, rel: [[c.npc, -1.5, true]] }) });
   E({
     id: 'edital', cat: 'carreira', title: 'Edital cultural', weight: 1, cooldown: 240,
-    cond: () => X.a().resp >= 30,
+    cond: () => X.a().resp >= 30 && X.p().fans < 120000, // verba pública é para quem ainda está crescendo
     text: () => 'Saiu um edital público de R$ 15.000 para gravação de discos independentes. A inscrição dá trabalho.',
     choices: [
       { t: 'Se inscrever (1 de energia)', req: () => X.p().energy >= 1 || 'Sem energia hoje', fx: () => { X.p().energy -= 1; X.later(30, X.roll(0.25 + X.a().resp / 200 + X.a().skill / 300) ? 'edital_aprovado' : 'edital_negado', {}); return 'Inscrição enviada. Resultado em 30 dias.'; } },
@@ -547,7 +551,7 @@
     cond: () => X.p().brand && !X.p().brand.closed && X.p().brand.rep > 35,
     text: () => 'A Lótus Street quer uma collab com a sua marca: produção por conta deles, lucro dividido.',
     choices: [
-      { t: 'Fechar a collab', fx: () => { X.p().brand.rep = Math.min(100, X.p().brand.rep + 10); return X.fx({ money: [U.ri(8000, 20000), 'marca', 'Collab Lótus Street'], persona: { comercial: 2 } }); } },
+      { t: 'Fechar a collab', fx: () => { X.p().brand.rep = Math.min(100, X.p().brand.rep + 10); return X.fx({ money: [U.arred(U.ri(8000, 20000) * U.clamp(0.4 + Math.sqrt(X.p().fans / 2e5), 0.5, 4)), 'marca', 'Collab Lótus Street'], persona: { comercial: 2 } }); } },
       { t: 'Recusar: a marca é independente', passive: true, fx: () => X.fx({ resp: 0.8 }) },
     ],
   });
@@ -563,11 +567,12 @@
     ],
   });
   E({
-    id: 'publi_aposta', cat: 'negocio', title: 'Proposta milionária?', weight: 0.9, cooldown: 200,
+    id: 'publi_aposta', cat: 'negocio', title: 'Proposta tentadora', weight: 0.9, cooldown: 200,
     cond: () => X.a().pop > 38,
-    text: () => 'Um site de apostas (fictício: "ApostaJá") oferece R$ 40.000 por um mês de divulgação.',
+    valor: () => U.arred(1500 + 6 * Math.pow(X.p().fans, 0.7)), // paga pelo tamanho do público
+    text: (S, c) => `Um site de apostas (fictício: "ApostaJá") oferece ${U.money(c.v)} por um mês de divulgação.`,
     choices: [
-      { t: 'Aceitar', fx: () => X.fx({ money: [40000, 'publicidade', 'Campanha ApostaJá'], resp: -6, persona: { comercial: 5 } }) + ' · Muitos fãs ficaram decepcionados.' },
+      { t: 'Aceitar', hint: 'Parte dos fãs vai embora, e mais a cada vez', fx: (S, c) => { const n = S.stats.apostas || 0; S.stats.apostas = n + 1; return X.fx({ money: [c.v || 40000, 'publicidade', 'Campanha ApostaJá'], resp: -6 - Math.min(6, n * 2), well: -2, fans: -Math.round(X.p().fans * Math.min(0.1, 0.03 + n * 0.02)), persona: { comercial: 5 } }) + (n ? '. De novo aposta: teve gente rasgando camiseta.' : '. Muitos fãs ficaram decepcionados.'); } },
       { t: 'Recusar publicamente', fx: () => X.fx({ resp: 2.5, persona: { engajado: 2 } }) },
       { t: 'Recusar em silêncio', passive: true, fx: () => '' },
     ],

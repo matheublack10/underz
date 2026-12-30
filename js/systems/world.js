@@ -167,7 +167,7 @@
         const g = World.ganhoFolga();
         UZ.Time.spend(n, 'Folga');
         const v = UZ.Attr.change('well', g, 'Dia de folga');
-        p.fatigue = 0; S.daily.folga = (S.daily.folga || 0) + 1;
+        p.fatigue = 0; p.ritmo = (p.ritmo || 0) * 0.6; S.daily.folga = (S.daily.folga || 0) + 1;
         return { ok: true, msg: `Dia de folga: série, comida boa e sono. Bem-estar +${U.round(v, 1)} e cansaço zerado.` };
       }
       const g = World.ganhoDescanso();

@@ -10,7 +10,7 @@
   // movimento por dia da semana (0 = domingo): sexta e sábado são os melhores
   const DIA = [0.7, 0.4, 0.44, 0.56, 0.78, 1, 1];
   // por porte: preço que o público acha justo e operação por lugar (segurança, limpeza, brigada, licença)
-  const PORTE = { 0: { justo: 26, op: 5 }, 2: { justo: 42, op: 8 }, 3: { justo: 49, op: 11 }, 4: { justo: 58, op: 16 }, 5: { justo: 68, op: 22 } };
+  const PORTE = { 0: { justo: 26, op: 4.5 }, 2: { justo: 42, op: 7 }, 3: { justo: 50, op: 9 }, 4: { justo: 58, op: 14.5 }, 5: { justo: 68, op: 21.5 } };
   const TAXA = 0.12, PESSOA = 3, CANSA = 42;
   const IMPREVISTOS = ['O gerador falhou e veio outro às pressas', 'A fiscalização pediu mais segurança', 'O som precisou de reparo na hora', 'O bar comprou gelo e copo em dobro'];
 
@@ -31,7 +31,7 @@
     justo(o) {
       const S = UZ.S(), p = S.player, v = poi(o.poi), gente = (o.lineup || []).map((id) => S.chars[id]).filter(Boolean);
       const nome = Math.max(0, ...gente.filter((c) => c.art).map((c) => UZ.Chars.artistPop(c))), dj = Math.max(0, ...gente.filter((c) => !c.art && c.pro).map((c) => c.pro.skill));
-      return porte(v).justo * (0.8 + UZ.Palco.qualidade(o.eq) / 19 * 0.2 + p.attrs.pop / 100 * 0.22 + nome / 100 * 0.12 + dj / 100 * 0.04);
+      return porte(v).justo * (0.8 + UZ.Palco.qualidade(o.eq) / 19 * 0.2 + p.attrs.pop / 100 * 0.3 + nome / 100 * 0.12 + dj / 100 * 0.04);
     },
     previsao(o) {
       const S = UZ.S(), p = S.player, v = poi(o.poi);
@@ -39,7 +39,7 @@
       const promo = Math.min(1.6, 1 + 0.6 * (1 - Math.exp(-(o.promo || 0) / (v.cap * 4))));
       const outros = Math.min(4, S.cityEvents.filter((e) => e.day === o.day && e.kind !== 'batalha' && !e.own).length);
       const conforto = 1 + U.sum(o.serv || [], (k) => UZ.Palco.SERVICOS[k].conf) * 0.012;
-      const alcance = (25 + 1.35 * Math.pow(Math.max(0, fas), 0.59)) * promo * conforto * Math.pow(0.94, outros) * (0.75 + p.attrs.resp / 250);
+      const alcance = (25 + 1.35 * Math.pow(Math.max(0, fas), 0.6)) * promo * conforto * Math.pow(0.94, outros) * (0.75 + p.attrs.resp / 250);
       const justo = Producao.justo(o), aceita = 1 / (1 + Math.pow(Math.max(0, o.price) / (justo * 1.15), 5));
       const dia = DIA[U.wd(o.day)], folego = Producao.folego(o.day, o.id);
       const exp = Math.round(v.cap * (1 - Math.exp(-1.1 * alcance / v.cap)) * aceita * dia * folego);

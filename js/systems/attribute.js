@@ -233,6 +233,7 @@
       if (gest) parts.push({ l: 'Correria da produtora', v: Math.max(-14, -gest * 1.4) });
       // cansaço
       if (p.fatigue > C().ATTR.fatigueStart) parts.push({ l: 'Sobrecarga', v: Math.max(W.fatigueCap, (p.fatigue - C().ATTR.fatigueStart) * W.fatiguePer) });
+      if ((p.ritmo || 0) > W.ritmoDe) parts.push({ l: 'Agenda cheia', v: Math.max(W.ritmoTeto, (p.ritmo - W.ritmoDe) * W.ritmoPor) });
       // fama cobra: exposição, agenda e cobrança
       if (p.attrs.pop > W.famaDe) parts.push({ l: 'Pressão da fama', v: Math.max(W.famaTeto, (p.attrs.pop - W.famaDe) * W.famaPor) });
       // estados temporários (lesão, pós-polêmica, férias...)
@@ -250,6 +251,7 @@
     dailyTick() {
       const S = UZ.S(), p = S.player, A = C().ATTR, day = S.time.day;
       p.learn = (p.learn || 0) * (1 - A.learnDecay);
+      p.ritmo = (p.ritmo || 0) * C().WELL.ritmoCai;
       // bem-estar desliza para a linha de base
       const base = Attr.wellBaseline().total;
       S.daily.wellBase = base;

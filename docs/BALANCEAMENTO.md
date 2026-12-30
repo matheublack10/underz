@@ -50,7 +50,7 @@ clipe 2, descansar 1, procurar emprego 1. Ações gratuitas com limite diário: 
 | Cheque especial | 6% a.m., incidindo no máximo sobre R$ 8 mil |
 | Limite de crédito | −R$ 2.500 (compras bloqueadas abaixo) |
 | Despejo | dívida de −R$ 4.000 em imóvel alugado |
-| Royalties | R$ 0,008 por stream (pagos dia 15) |
+| Royalties | R$ 0,018 por stream (pagos dia 15) |
 | Revenda | roupas 25%, imóveis 90%, veículos depreciam 13%/ano |
 | Manutenção | veículo 0,65% do valor/mês (1,4% na parte acima de R$ 500 mil), imóvel 0,28%/mês (0,7% na parte acima de R$ 2 mi) |
 
@@ -163,3 +163,13 @@ jaquetas saem 30% disso e peças limitadas 6%. A tela mostra a estimativa antes 
 
 Medir: `node tools/produtora.js [anos] [partidas] [equilibrado|audiovisual|elenco|passivo|sozinho]`. Conferir regras: `node tools/produtora_teste.js`.
 Referência em 3 anos: equilibrado no nível 9 e 4º lugar; vídeo no nível 6 e 11º, com 2 ou 3 artistas; quem não faz nada fecha.
+
+## v50: reequilíbrio depois das campanhas de 2 e 3 anos
+- **Royalties**: `ECON.royaltyPerStream` de 0,008 para 0,018.
+- **Eventos próprios** (`Producao.PORTE`): operação mais barata por pessoa, alcance `fãs^0,6` e preço justo crescendo mais com a popularidade. Travas em `node tools/eventos.js`.
+- **Marca**: custo por peça maior (46 / 160 / 560) e cada coleção sorteia aceitação entre 0,55 e 1,2 (`dropSorte`); a tela mostra a faixa.
+- **Bem-estar** (`WELL`): fama pesa mais; `ritmo*` cobra agenda cheia (compromissos recentes, open mic e batalha valem metade, caem 7% ao dia; folga corta 40%).
+- **Aposta**: paga 1.500 + 6 × fãs^0,7; tira de 3% a 10% dos fãs, mais a cada repetição.
+- **Valores dos acontecimentos**: `valor()` no evento fixa `ctx.v`. `EX.fama(v, força)` acompanha a influência, `EX.bolso(v)` acompanha o dinheiro.
+- **Repetição**: `EVENTS.cansa` reduz o peso de quem já apareceu; eventos de rua descansam 65 dias.
+- **Produtora**: começa com R$ 15 mil em caixa, `PROD.carencia` 90 dias sem aluguel, `PROD.reserva` é a quantia sugerida na tela.

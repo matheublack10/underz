@@ -252,7 +252,8 @@
       const D = rasc(), B = UZ.CFG.BIZ.produtora, p = S().player, K = UZ.CFG.PROD;
       el.append(h('div.aco', h('section.aco-abre',
         h('div', h('h3', 'Abrir sua produtora'), h('p.lead', 'Um estúdio independente, com caixa próprio, para descobrir e lançar outros artistas.'), medidor(Object.assign({}, B.req, { money: B.cost }))),
-        h('div.aco-form', nomeia('prod', 'Nome da produtora', 'Ex.: Fundo de Quintal Beats', D.prod, (v) => { D.prod = v; }), dados(dado('Abertura', U.money(B.cost)), dado('Já fica no caixa', U.money(B.giro)), dado('Aluguel do estúdio', U.money(K.aluguel(1)) + '/mês'), dado('Artistas no começo', 'Até ' + K.artistas(1))),
+        h('div.aco-form', nomeia('prod', 'Nome da produtora', 'Ex.: Fundo de Quintal Beats', D.prod, (v) => { D.prod = v; }), dados(dado('Abertura', U.money(B.cost)), dado('Já fica no caixa', U.money(B.giro)), dado('Aluguel do estúdio', U.money(K.aluguel(1)) + '/mês, a partir do 4º mês'), dado('Artistas no começo', 'Até ' + K.artistas(1))),
+          h('p.aco-dica' + (p.money >= B.cost && p.money - B.cost < K.reserva ? '.bad' : ''), `Costuma dar prejuízo nos primeiros meses. Tenha uns ${U.money(K.reserva)} guardados${p.money >= B.cost ? `: você ficaria com ${U.money(p.money - B.cost)}.` : '.'}`),
           h('button.btn.red.block' + (UZ.Attr.meets(B.req).ok && p.money >= B.cost ? '' : '.off'), { onclick: () => { if (act(UZ.Prod.funda(D.prod)).ok) { D.prod = ''; UZ.ProdUI.open(); } } }, 'Abrir produtora')))));
     },
     meusEventos(evs) {
@@ -282,7 +283,7 @@
       const upd = () => {
         const t = E.dropTiers[f.tier], n = Math.max(30, Math.round(f.units)), pr = Math.max(20, Math.round(f.price)), custo = n * t.unit, money = S().player.money, emp = Math.ceil(custo / pr);
         const proc = Math.round(E.dropProcura(f.tier, pr));
-        res.replaceChildren(dados(dado('Seu público compra', `~${plural(proc, 'peça', 'peças')}`, n > proc * 1.15 ? 'ruim' : 'ok'), dado('Custo de produção', U.money(custo), money < custo ? 'ruim' : 'forte'), dado('Se vender tudo', U.money(n * pr - custo), n * pr >= custo ? 'ok' : 'ruim'), dado('Para se pagar', emp > n ? 'Não se paga' : plural(emp, 'peça', 'peças'), emp > n ? 'ruim' : '')),
+        res.replaceChildren(dados(dado('Seu público compra', `${U.full(Math.round(proc * E.dropSorte[0]))} a ${U.full(Math.round(proc * E.dropSorte[1]))} peças`, n > proc ? 'ruim' : 'ok'), dado('Custo de produção', U.money(custo), money < custo ? 'ruim' : 'forte'), dado('Se vender tudo', U.money(n * pr - custo), n * pr >= custo ? 'ok' : 'ruim'), dado('Para se pagar', emp > n ? 'Não se paga' : plural(emp, 'peça', 'peças'), emp > n ? 'ruim' : '')),
           h('p.aco-dica', money < custo ? `Faltam ${U.money(custo - money)} para produzir.` : ''));
         ir.classList.toggle('off', money < custo);
       };

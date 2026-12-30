@@ -52,8 +52,10 @@
       Prod.tx(-v, 'socio', 'Retirada sua'); UZ.Econ.tx(v, 'produtora', 'Retirada da produtora', U.uid('re'));
       return { ok: true, msg: `${U.money(v)} retirados para a sua conta.` };
     },
+    /** os primeiros meses da casa não pagam aluguel */
+    aluguel(day) { const pd = Prod.pd(); return (day == null ? hoje() : day) < (pd.carencia || 0) ? 0 : K().aluguel(pd.nivel); },
     custos() {
-      const pd = Prod.pd(), l = [['Aluguel e contas', K().aluguel(pd.nivel)]];
+      const pd = Prod.pd(), l = Prod.aluguel() ? [['Aluguel e contas', Prod.aluguel()]] : [];
       const man = Math.round(U.sum(pd.equip, (id) => Prod.eq(id).preco * K().manutencao) + U.sum(Prod.prontas(), (e) => Prod.es(e.id).man));
       if (man) l.push(['Manutenção', man]);
       const sal = U.sum(pd.func, (f) => f.sal); if (sal) l.push(['Salários', sal]);
@@ -89,7 +91,7 @@
       if (Object.values(s.orgs).some((o) => o.type === 'label' && !o.closed && o.nome.toLowerCase() === nomeP.toLowerCase())) return { ok: false, msg: 'Já existe uma produtora com esse nome.' };
       UZ.Econ.tx(-B.cost, 'negocios', 'Abertura da produtora ' + nomeP, 'prod_' + s.time.day);
       const id = U.uid('pd'), pd = Prod.vazio();
-      pd.equip = ['cap1', 'mon1', 'pro1', 'com1']; pd.equip.forEach((e) => { pd.xpEq[e] = 1; }); pd.ultEv = s.time.day;
+      pd.equip = ['cap1', 'mon1', 'pro1', 'com1']; pd.equip.forEach((e) => { pd.xpEq[e] = 1; }); pd.ultEv = s.time.day; pd.carencia = s.time.day + K().carencia;
       s.orgs[id] = { id, type: 'label', kind: 'produtora', owner: 'player', nome: nomeP, roster: [], req: { pop: 0, resp: 0, skill: 0 }, share: 0.65, marketing: 1.05, founded: s.time.day, desc: 'Sua produtora.', pd };
       Prod.tx(B.giro, 'socio', 'Capital de abertura');
       UZ.ProdIA.garante();
@@ -704,7 +706,7 @@
         else if (!k.avisou && k.fim - day <= 25) { k.avisou = 1; if (!(pd.auto.renova && Prod.renovaAuto(id))) Prod.evento('pd_renova', { npc: id }, true); }
       });
       if (wd === 1) Prod.semanal(day);
-      if (dom === 1) { Prod.tx(-K().aluguel(pd.nivel), 'aluguel', 'Aluguel e contas', 'alu_' + day); const m = Prod.custos().l.find((x) => x[0] === 'Manutenção'); if (m) Prod.tx(-m[1], 'manutencao', 'Manutenção', 'man_' + day); Prod.mensal(day); }
+      if (dom === 1) { if (Prod.aluguel(day)) Prod.tx(-Prod.aluguel(day), 'aluguel', 'Aluguel e contas', 'alu_' + day); const m = Prod.custos().l.find((x) => x[0] === 'Manutenção'); if (m) Prod.tx(-m[1], 'manutencao', 'Manutenção', 'man_' + day); Prod.mensal(day); }
       if (dom === 5) pd.func.slice().forEach((f) => Prod.tx(-f.sal, 'salarios', `Salário de ${f.nome}`, 'sal_' + f.id + '_' + day));
       if (dom === 15 && pd.areceber >= 1) { const v = Math.floor(pd.areceber); pd.areceber -= v; Prod.tx(v, 'streaming', 'Parte da produtora nos streams', 'str_' + day); }
       // aperto no caixa

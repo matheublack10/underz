@@ -158,7 +158,7 @@
     complete(id, result) {
       const S = UZ.S(), e = Game.entry(id);
       if (!e || e.status !== 'andamento') return { ok: false, msg: 'Nada a concluir.' };
-      e.status = 'feito';
+      e.status = 'feito'; if (!['role', 'premiacao'].includes(e.kind)) S.player.ritmo = (S.player.ritmo || 0) + (['openmic', 'batalha'].includes(e.kind) ? 0.5 : 1); // agenda cheia pesa no bem-estar
       let out;
       switch (e.kind) {
         case 'show': {

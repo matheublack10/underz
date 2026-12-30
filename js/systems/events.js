@@ -20,6 +20,10 @@
   // ---------- helpers de efeitos usados pelos eventos ----------
   const X = {
     /** aplica efeitos e devolve resumo legível */
+    /** valor de um acontecimento acompanhando a sua fama (forca 1 = cresce como o cachê) */
+    fama(v, forca = 1) { const k = UZ.CFG.SHOWS.feeBase, x = Math.pow(k(UZ.S().player.attrs.inf) / k(35), forca); return U.arred(v * U.clamp(x, 1, 12)); },
+    /** pedido de gente próxima acompanhando o quanto você tem */
+    bolso(v) { return U.arred(v * U.clamp(Math.pow(Math.max(0, UZ.S().player.money) / 12000, 0.55), 1, 8)); },
     fx(o, src) {
       const S = UZ.S(), out = [];
       src = src || 'Evento';
@@ -84,6 +88,7 @@
         if (!b) return false;
         ctx = Object.assign({}, ctx, b);
       }
+      if (t.valor) ctx = Object.assign({}, ctx, { v: t.valor(S, ctx) }); // fixado aqui: texto, botão e efeito mostram o mesmo número
       S.eventLog[t.id] = { d: S.time.day, n: ((S.eventLog[t.id] || {}).n || 0) + 1 };
       const inst = { iid: U.uid('ev'), id: t.id, ctx, day: S.time.day };
       let text;
@@ -149,19 +154,20 @@
       if (!U.chance(UZ.CFG.EVENTS.dailyChance)) return;
       const pool = UZ.DATA.events.filter((t) => !t.trigger && !t.tag && Events.eligible(t, S, {}));
       for (let tries = 0; tries < 4 && pool.length; tries++) {
-        const t = U.pickW(pool, (t) => (typeof t.weight === 'function' ? t.weight(S) : t.weight || 1));
+        const t = U.pickW(pool, (t) => (typeof t.weight === 'function' ? t.weight(S) : t.weight || 1) * Events.novidade(t));
         if (!t) return;
         if (Events.fire(t, {})) return;
         pool.splice(pool.indexOf(t), 1);
       }
     },
+    novidade: (t) => 1 / (1 + ((UZ.S().eventLog[t.id] || {}).n || 0) * UZ.CFG.EVENTS.cansa),
     // ganchos contextuais (ex.: depois de um rolê)
     maybe(tag, ctx) {
       const S = UZ.S();
       if (!U.chance(UZ.CFG.EVENTS.tagChance) || S.pending.length >= 2) return;
       const pool = UZ.DATA.events.filter((t) => t.tag === tag && Events.eligible(t, S, ctx));
       for (let k = 0; k < 3 && pool.length; k++) {
-        const t = U.pickW(pool, (x) => x.weight || 1);
+        const t = U.pickW(pool, (x) => (x.weight || 1) * Events.novidade(x));
         if (Events.fire(t, Object.assign({}, ctx))) return;
         pool.splice(pool.indexOf(t), 1);
       }

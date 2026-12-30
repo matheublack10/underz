@@ -46,17 +46,18 @@
     id: 'irmao_pede_grana', cat: 'familia', title: 'Pedido de ajuda', weight: 1.5, cooldown: 60,
     cond: () => X.p().money > 600,
     bind: () => { const f = X.contact((x) => x.c.role === 'familia' && /irm|prim/.test(x.c.sub)); return f ? { f: f.id } : null; },
-    text: (S, c) => `${X.n(c.f)} pede ${pk(['R$ 300 pra pagar a faculdade', 'R$ 300 emprestado até o fim do mês', 'R$ 300 pra consertar o celular'])}.`,
+    valor: () => X.bolso(300),
+    text: (S, c) => `${X.n(c.f)} pede ${U.money(c.v)} ${pk(['pra pagar a faculdade', 'emprestado até o fim do mês', 'pra arrumar a moto'])}.`,
     choices: [
-      { t: 'Ajudar (R$ 300)', fx: (S, c) => { if (X.roll(0.55)) X.later(U.ri(20, 40), 'familia_devolve', { f: c.f }); return X.fx({ money: [-300, 'familia', 'Ajuda à família'], rel: [[c.f, 1]] }); } },
-      { t: 'Dar metade (R$ 150)', fx: (S, c) => X.fx({ money: [-150, 'familia', 'Ajuda à família'], rel: [[c.f, 0.4]] }) },
+      { t: (S, c) => `Ajudar (${U.money(c.v || 300)})`, fx: (S, c) => { if (X.roll(0.55)) X.later(U.ri(20, 40), 'familia_devolve', { f: c.f, m: c.v }); return X.fx({ money: [-(c.v || 300), 'familia', 'Ajuda à família'], rel: [[c.f, 1]] }); } },
+      { t: (S, c) => `Dar metade (${U.money((c.v || 300) / 2)})`, fx: (S, c) => X.fx({ money: [-(c.v || 300) / 2, 'familia', 'Ajuda à família'], rel: [[c.f, 0.4]] }) },
       { t: 'Negar', passive: true, fx: (S, c) => X.fx({ rel: [[c.f, -0.6]] }) },
     ],
   });
   E({
     id: 'familia_devolve', cat: 'familia', title: 'Dívida paga', trigger: true, notice: true, cooldown: 0,
     text: (S, c) => `${X.n(c.f)} devolveu o dinheiro que você emprestou, com um bilhete de agradecimento.`,
-    fx: (S, c) => X.fx({ money: [300, 'familia', 'Devolução de empréstimo'], rel: [[c.f, 0.4]] }),
+    fx: (S, c) => X.fx({ money: [c.m || 300, 'familia', 'Devolução de empréstimo'], rel: [[c.f, 0.4]] }),
   });
   E({
     id: 'almoco_domingo', cat: 'familia', title: 'Almoço de domingo', weight: 2.2, cooldown: 25,
@@ -327,19 +328,20 @@
     id: 'amigo_emprestimo', cat: 'amizade', title: 'Amigo no sufoco', weight: 1.4, cooldown: 90,
     cond: () => X.p().money > 700,
     bind: () => { const f = X.friend(2); return f ? { f: f.id } : null; },
-    text: (S, c) => `${X.n(c.f)} perdeu o emprego e pede R$ 400 emprestado.`,
+    valor: () => X.bolso(400),
+    text: (S, c) => `${X.n(c.f)} perdeu o emprego e pede ${U.money(c.v)} emprestado.`,
     choices: [
-      { t: 'Emprestar', fx: (S, c) => { if (X.roll(UZ.Chars.get(c.f).traits.loyalty * 0.8 + 0.1)) X.later(U.ri(20, 50), 'amigo_devolve', { f: c.f }); else X.later(60, 'amigo_calote', { f: c.f }); return X.fx({ money: [-400, 'outros', 'Empréstimo a amigo'], rel: [[c.f, 1.2]] }); } },
+      { t: 'Emprestar', fx: (S, c) => { if (X.roll(UZ.Chars.get(c.f).traits.loyalty * 0.8 + 0.1)) X.later(U.ri(20, 50), 'amigo_devolve', { f: c.f, m: c.v }); else X.later(60, 'amigo_calote', { f: c.f, m: c.v }); return X.fx({ money: [-(c.v || 400), 'outros', 'Empréstimo a amigo'], rel: [[c.f, 1.2]] }); } },
       { t: 'Ajudar a procurar trampo', fx: (S, c) => X.fx({ rel: [[c.f, 0.5]] }) },
       { t: 'Não posso', passive: true, fx: (S, c) => X.fx({ rel: [[c.f, -0.6]] }) },
     ],
   });
-  E({ id: 'amigo_devolve', cat: 'amizade', title: 'Palavra cumprida', trigger: true, notice: true, cooldown: 0, tone: 'good', text: (S, c) => `${X.n(c.f)} devolveu os R$ 400 e ainda pagou um lanche.`, fx: (S, c) => X.fx({ money: [400, 'outros', 'Devolução de empréstimo'], rel: [[c.f, 0.6]] }) });
+  E({ id: 'amigo_devolve', cat: 'amizade', title: 'Palavra cumprida', trigger: true, notice: true, cooldown: 0, tone: 'good', text: (S, c) => `${X.n(c.f)} devolveu os ${U.money(c.m || 400)} e ainda pagou um lanche.`, fx: (S, c) => X.fx({ money: [c.m || 400, 'outros', 'Devolução de empréstimo'], rel: [[c.f, 0.6]] }) });
   E({
     id: 'amigo_calote', cat: 'amizade', title: 'Calote', trigger: true, cooldown: 0,
     text: (S, c) => `Dois meses depois, ${X.n(c.f)} não fala mais no dinheiro emprestado.`,
     choices: [
-      { t: 'Cobrar com jeito', fx: (S, c) => X.roll(0.5) ? X.fx({ money: [200, 'outros', 'Parte do empréstimo'], rel: [[c.f, -0.2]] }) : X.fx({ rel: [[c.f, -0.8, true]] }) },
+      { t: 'Cobrar com jeito', fx: (S, c) => X.roll(0.5) ? X.fx({ money: [(c.m || 400) / 2, 'outros', 'Parte do empréstimo'], rel: [[c.f, -0.2]] }) : X.fx({ rel: [[c.f, -0.8, true]] }) },
       { t: 'Esquecer e manter a amizade', passive: true, fx: (S, c) => X.fx({ rel: [[c.f, 0.3]], well: -1 }) },
       { t: 'Expor nas redes', fx: (S, c) => X.fx({ rel: [[c.f, -2.5, true]], resp: -0.8, buzz: 1.5 }) },
     ],
@@ -435,9 +437,10 @@
   E({
     id: 'golpe', cat: 'financeiro', title: 'Oportunidade imperdível?', weight: 1, cooldown: 200,
     cond: () => X.p().money > 1000,
-    text: () => 'Um "produtor internacional" promete colocar sua música em playlists gringas por R$ 900 via Pix.',
+    valor: () => X.bolso(900),
+    text: (S, c) => `Um "produtor internacional" promete colocar sua música em playlists gringas por ${U.money(c.v)} via Pix.`,
     choices: [
-      { t: 'Pagar', fx: () => X.fx({ money: [-900, 'outros', 'Golpe'], well: -6 }) + '. O perfil sumiu no dia seguinte. Era golpe.' },
+      { t: 'Pagar', fx: (S, c) => X.fx({ money: [-(c.v || 900), 'outros', 'Golpe'], well: -6 }) + '. O perfil sumiu no dia seguinte. Era golpe.' },
       { t: 'Pesquisar antes', fx: () => X.fx({ well: 1 }) + '. Você achou vários relatos de golpe. Escapou.' },
       { t: 'Expor o golpista nas redes', fx: () => X.fx({ resp: 0.8, buzz: 1, persona: { engajado: 1 } }) },
     ],
@@ -447,13 +450,14 @@
     id: 'socio_amigo', cat: 'financeiro', title: 'Proposta de sociedade', weight: 0.8, cooldown: 300,
     cond: () => X.p().money > 3000,
     bind: () => { const f = X.friend(2); return f ? { f: f.id } : null; },
-    text: (S, c) => `${X.n(c.f)} quer abrir uma barbearia e pede R$ 2.000 de investimento em troca de participação.`,
+    valor: () => X.bolso(2000),
+    text: (S, c) => `${X.n(c.f)} quer abrir uma barbearia e pede ${U.money(c.v)} de investimento em troca de participação.`,
     choices: [
-      { t: 'Investir', fx: (S, c) => { X.later(U.ri(60, 120), X.roll(0.5) ? 'socio_lucro' : 'socio_prejuizo', { f: c.f }); return X.fx({ money: [-2000, 'negocios', 'Sociedade na barbearia'], rel: [[c.f, 1]] }); } },
+      { t: 'Investir', fx: (S, c) => { X.later(U.ri(60, 120), X.roll(0.5) ? 'socio_lucro' : 'socio_prejuizo', { f: c.f, m: c.v }); return X.fx({ money: [-(c.v || 2000), 'negocios', 'Sociedade na barbearia'], rel: [[c.f, 1]] }); } },
       { t: 'Recusar', passive: true, fx: (S, c) => X.fx({ rel: [[c.f, -0.3]] }) },
     ],
   });
-  E({ id: 'socio_lucro', cat: 'financeiro', title: 'A barbearia deu certo', trigger: true, notice: true, cooldown: 0, tone: 'good', text: (S, c) => `A barbearia de ${X.n(c.f)} lota todo sábado. Sua parte chegou.`, fx: (S, c) => X.fx({ money: [3400, 'negocios', 'Retorno da sociedade'], rel: [[c.f, 0.5]] }) });
+  E({ id: 'socio_lucro', cat: 'financeiro', title: 'A barbearia deu certo', trigger: true, notice: true, cooldown: 0, tone: 'good', text: (S, c) => `A barbearia de ${X.n(c.f)} lota todo sábado. Sua parte chegou.`, fx: (S, c) => X.fx({ money: [Math.round((c.m || 2000) * 1.7), 'negocios', 'Retorno da sociedade'], rel: [[c.f, 0.5]] }) });
   E({ id: 'socio_prejuizo', cat: 'financeiro', title: 'Negócio fechou', trigger: true, notice: true, cooldown: 0, tone: 'bad', text: (S, c) => `A barbearia de ${X.n(c.f)} não aguentou o aluguel e fechou. O dinheiro já era.`, fx: (S, c) => X.fx({ well: -3, rel: [[c.f, -0.3]] }) });
   E({
     id: 'agiota', cat: 'financeiro', title: 'Dinheiro fácil', weight: 1.5, cooldown: 120,

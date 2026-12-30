@@ -49,6 +49,8 @@
       const u = 1 - RNG.next(), v = RNG.next();
       return m + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     },
+    /** arredonda como gente fala: de 50 em 50, de 100 em 100, de 1.000 em 1.000 */
+    arred(v) { const p = v < 1000 ? 50 : v < 10000 ? 100 : 1000; return Math.max(50, Math.round(v / p) * p); },
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
     lerp: (a, b, t) => a + (b - a) * t,
     sum: (arr, f = (x) => x) => arr.reduce((s, x) => s + f(x), 0),

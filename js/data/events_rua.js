@@ -4,7 +4,7 @@
 (function (G) {
   'use strict';
   const UZ = (G.UZ = G.UZ || {});
-  const U = UZ.U, X = UZ.EX, E = (o) => UZ.DATA.events.push(Object.assign({ cooldown: 42 }, o));
+  const U = UZ.U, X = UZ.EX, E = (o) => UZ.DATA.events.push(Object.assign({ cooldown: 65 }, o));
   const amigo = (min = 1) => X.contact((x) => x.lv >= min && !['contato', 'familia'].includes(x.c.role));
   const comAmigo = (min) => () => { const a = amigo(min); return a ? { npc: a.id } : null; };
   const novo = (k) => () => { const c = UZ.Chars.makeStranger(k); return c ? { npc: c.id } : null; };
@@ -27,10 +27,10 @@
       { t: 'Chamar a segurança', passive: true, fx: () => X.roll(0.5) ? X.fx({ resp: -1, buzz: 1 }) + '. A segurança pegou pesado e filmaram.' : 'Resolveram rápido.' },
     ] });
   E({ id: 'sh_olheiro', cat: 'carreira', tag: 'show', title: 'Tem gente importante aqui', weight: 1.1, cooldown: 40,
-    cond: (S, c) => c.reac === 'explodiu' || c.reac === 'curtiu', text: () => 'No camarim, um produtor de festival elogia o show e pergunta se você toparia abrir uma noite por menos.',
+    valor: () => X.fama(350), cond: (S, c) => c.reac === 'explodiu' || c.reac === 'curtiu', text: (S, c) => `No camarim, um produtor de festival elogia o show e pergunta se você toparia abrir uma noite por ${U.money(c.v)}.`,
     choices: [
-      { t: 'Topar e pensar no futuro', fx: () => X.fx({ pop: 1, buzz: 2, money: [350, 'show', 'Abertura de festival'] }) },
-      { t: 'Defender seu cachê', fx: () => X.roll(0.2 + X.a().inf / 110) ? X.fx({ money: [1600, 'show', 'Abertura de festival'], resp: 0.8 }) + '. Pagaram.' : 'Ele agradeceu e sumiu.' },
+      { t: 'Topar e pensar no futuro', fx: (S, c) => X.fx({ pop: 0.6, buzz: 2, money: [c.v || 350, 'show', 'Abertura de festival'] }) },
+      { t: 'Defender seu cachê', fx: (S, c) => X.roll(0.15 + X.a().inf / 160) ? X.fx({ money: [Math.round((c.v || 350) * 2.5), 'show', 'Abertura de festival'], resp: 0.8 }) + '. Pagaram.' : 'Ele agradeceu e sumiu.' },
       { t: 'Recusar', passive: true, fx: () => X.fx({ persona: { reservado: 1 } }) } ] });
   E({ id: 'sh_fa_chora', cat: 'carreira', tag: 'show', title: 'Na saída do show', weight: 1.2,
     cond: (S, c) => c.autoral > 0, text: () => 'Alguém te espera na saída: "Sua letra me tirou de um lugar ruim." A pessoa está chorando.',
@@ -44,11 +44,11 @@
       { t: 'Voltar e cantar uma inédita', fx: () => X.roll(0.3 + X.a().skill / 130) ? X.fx({ resp: 1.5, buzz: 3.5 }) + '. Já tem gente cobrando o lançamento.' : X.fx({ resp: -0.4 }) + '. Você esqueceu a segunda parte.' },
       { t: 'Voltar com a que todo mundo sabe', fx: () => X.fx({ pop: 0.7, buzz: 1.5, fans: 15 }) },
       { t: 'Acenar e sair por cima', passive: true, fx: () => X.fx({ buzz: 0.8 }) } ] });
-  E({ id: 'sh_cache', cat: 'dinheiro', tag: 'show', title: 'Cachê pela metade', weight: 0.9, cooldown: 40,
-    cond: (S, c) => c.tier >= 1 && !(UZ.World.poi(c.poi) || {}).real, text: (S, c) => `O dono da ${lugar(c.poi)} diz que o caixa não fechou e pede de volta R$ 200 do seu cachê.`,
+  E({ id: 'sh_cache', cat: 'dinheiro', tag: 'show', title: 'Cachê pela metade', weight: 0.9, cooldown: 80, valor: () => X.fama(200),
+    cond: (S, c) => c.tier >= 1 && !(UZ.World.poi(c.poi) || {}).real, text: (S, c) => `O dono da ${lugar(c.poi)} diz que o caixa não fechou e pede de volta ${U.money(c.v)} do seu cachê.`,
     choices: [
-      { t: 'Devolver e manter a porta aberta', req: paga(200), fx: () => X.fx({ money: [-200, 'show', 'Devolução de cachê'], pop: 0.4 }) },
-      { t: 'Combinado é combinado', passive: true, fx: () => X.roll(0.6) ? X.fx({ resp: 0.7 }) : X.fx({ resp: 0.3, pop: -0.4 }) + '. Ele prometeu não te chamar mais.' },
+      { t: 'Devolver e manter a porta aberta', req: (S, c) => paga(c.v || 200)(), fx: (S, c) => X.fx({ money: [-(c.v || 200), 'show', 'Devolução de cachê'], pop: 0.4 }) },
+      { t: 'Combinado é combinado', passive: true, fx: () => X.roll(0.6) ? X.fx({ resp: 0.7 }) : X.fx({ resp: 0.3, pop: -0.1 }) + '. Ele prometeu não te chamar mais.' },
       { t: 'Contar tudo na internet', fx: () => X.fx({ buzz: 3, resp: X.roll(0.5) ? 1 : -1, persona: { polemico: 2 } }) } ] });
   E({ id: 'sh_exagero', cat: 'midia', tag: 'show', title: 'Muito show pra pouca casa', weight: 3, cooldown: 14,
     cond: (S, c) => c.casa === 'exagero', text: () => 'Um vídeo zoando a sua superprodução numa casa pequena está rodando nos grupos.',
@@ -102,11 +102,11 @@
       { t: 'Ir pra casa', passive: true, fx: () => 'A noite acabou cedo.' } ] });
 
   // ======================= NO SEU EVENTO =======================
-  E({ id: 'ev_fila', cat: 'negocio', tag: 'meuevento', title: 'Fila dobrando a esquina', weight: 1.4,
+  E({ id: 'ev_fila', cat: 'negocio', tag: 'meuevento', title: 'Fila dobrando a esquina', weight: 1.4, valor: (S, c) => U.arred(300 * U.clamp((c.att || 0) / 300, 1, 14)), 
     cond: (S, c) => c.fill > 0.75, text: (S, c) => `A fila da ${c.evNome} não anda e tem gente reclamando.`,
     choices: [
       { t: 'Ir lá fora e cantar pra fila', fx: () => X.fx({ pop: 0.8, resp: 0.8, buzz: 2 }) },
-      { t: 'Contratar mais gente na porta (R$ 300)', req: paga(300), fx: () => X.fx({ money: [-300, 'evento', 'Reforço na portaria'], resp: 0.6 }) },
+      { t: (S, c) => `Contratar mais gente na porta (${U.money(c.v || 300)})`, req: (S, c) => paga(c.v || 300)(), fx: (S, c) => X.fx({ money: [-(c.v || 300), 'evento', 'Reforço na portaria'], resp: 0.6 }) },
       { t: 'Deixar assim', passive: true, fx: () => X.fx({ resp: -0.8 }) } ] });
   E({ id: 'ev_atraso', cat: 'negocio', tag: 'meuevento', title: 'Cadê a atração?', weight: 1.1,
     text: (S, c) => `Uma atração da ${c.evNome} está presa no trânsito. O palco está vazio.`,
@@ -114,17 +114,17 @@
       { t: 'Segurar o público no freestyle', fx: () => X.roll(0.3 + X.a().skill / 110) ? X.fx({ resp: 1.6, skill: 0.2 }) : X.fx({ resp: -0.6 }) },
       { t: 'Abrir o palco pra quem quiser', fx: () => X.fx({ resp: 1, buzz: 1 }) + '. Apareceu um talento.' },
       { t: 'Colocar playlist', passive: true, fx: () => X.fx({ pop: -0.3 }) } ] });
-  E({ id: 'ev_bebida', cat: 'negocio', tag: 'meuevento', title: 'Acabou a bebida', weight: 1.2, cond: (S, c) => c.seg > 0,
+  E({ id: 'ev_bebida', cat: 'negocio', tag: 'meuevento', title: 'Acabou a bebida', weight: 1.2, valor: (S, c) => U.arred(450 * U.clamp((c.att || 0) / 300, 1, 14)),  cond: (S, c) => c.seg > 0,
     text: () => 'Uma da manhã e o estoque acabou. O pessoal começa a ir embora.',
     choices: [
-      { t: 'Comprar no posto (R$ 450)', req: paga(450), fx: () => X.fx({ money: [260, 'evento', 'Segundo estoque'], pop: 0.3 }) + '. Vendeu tudo de novo.' },
+      { t: (S, c) => `Mandar buscar mais (${U.money(c.v || 450)})`, req: (S, c) => paga(c.v || 450)(), fx: (S, c) => X.fx({ money: [Math.round((c.v || 450) * 0.6), 'evento', 'Segundo estoque'], pop: 0.3 }) + '. Vendeu tudo de novo.' },
       { t: 'Chamar todo mundo pra pista', fx: () => X.roll(0.5) ? X.fx({ buzz: 1.5 }) : X.fx({ pop: -0.3 }) },
       { t: 'Encerrar mais cedo', passive: true, fx: () => X.fx({ resp: -0.4 }) } ] });
-  E({ id: 'ev_socio', cat: 'negocio', tag: 'meuevento', title: 'Vamos repetir?', weight: 1.1, cooldown: 60, cond: (S, c) => c.fill > 0.5,
-    text: () => 'Um comerciante gostou do movimento e oferece patrocínio pra próxima, com a logo no telão.',
+  E({ id: 'ev_socio', cat: 'negocio', tag: 'meuevento', title: 'Vamos repetir?', weight: 1.1, cooldown: 60, valor: (S, c) => U.arred(1200 * U.clamp((c.att || 0) / 300, 1, 14)),  cond: (S, c) => c.fill > 0.5,
+    text: (S, c) => `Um comerciante gostou do movimento e oferece ${U.money(c.v)} de patrocínio pra próxima, com a logo no telão.`,
     choices: [
-      { t: 'Aceitar', fx: () => X.fx({ money: [1200, 'publicidade', 'Patrocínio de evento'], persona: { comercial: 2 } }) },
-      { t: 'Pedir o dobro', fx: () => X.roll(0.35) ? X.fx({ money: [2400, 'publicidade', 'Patrocínio de evento'] }) : 'Ele riu e foi embora.' },
+      { t: 'Aceitar', fx: (S, c) => X.fx({ money: [c.v || 1200, 'publicidade', 'Patrocínio de evento'], persona: { comercial: 2 } }) },
+      { t: 'Pedir o dobro', fx: (S, c) => X.roll(0.35) ? X.fx({ money: [(c.v || 1200) * 2, 'publicidade', 'Patrocínio de evento'] }) : 'Ele riu e foi embora.' },
       { t: 'Manter independente', passive: true, fx: () => X.fx({ resp: 0.7 }) } ] });
   E({ id: 'ev_briga', cat: 'negocio', tag: 'meuevento', title: 'Confusão na pista', weight: 1, text: (S, c) => `Dois grupos se estranham no meio da ${c.evNome}.`,
     choices: [
@@ -133,6 +133,71 @@
       { t: 'Subir o som', fx: () => X.roll(0.4) ? X.fx({ buzz: 1.5 }) : X.fx({ resp: -1.4, buzz: 1 }) } ] });
 
   // ======================= NO ROLÊ =======================
+  const ONDE = [
+    ['Conversa de fila de banheiro', 'Na fila você conhece {n}. Em dez minutos parece amizade antiga.'],
+    ['Dividindo a mesa', 'O lugar lotou e {n} pergunta se pode sentar na sua mesa. O papo engata.'],
+    ['Carona rachada', 'Na saída, {n} vai pro mesmo lado que você e propõe rachar o carro.'],
+    ['Isqueiro emprestado', '{n} pede um isqueiro, fica, e vocês acabam falando de música.'],
+    ['Mesma camiseta', '{n} está com a mesma camiseta que você. Impossível não comentar.'],
+    ['Perdeu os amigos', '{n} se perdeu do grupo, está sem bateria e pede pra esperar do seu lado.'],
+    ['Pastel de madrugada', 'Na barraca de pastel, {n} oferece o molho e puxa assunto.'],
+    ['Discussão de música', '{n} jura que o melhor disco do ano é outro. Você discorda. Começou.'],
+    ['Último trem', 'Vocês dois perderam o último trem. {n} ri e senta na mureta com você.'],
+    ['Cantando junto', '{n} canta a letra inteira do seu lado, sem errar uma palavra.'],
+  ];
+  E({ id: 'rl_dj', cat: 'musica', tag: 'role', title: 'O DJ te viu', weight: 1.3, text: () => 'O DJ aponta pra você da cabine e mostra o fone: quer saber o que tocar agora.',
+    choices: [
+      { t: 'Pedir o seu som', fx: () => X.roll(0.25 + X.a().pop / 110) ? X.fx({ buzz: 2, fans: 20 }) + '. A pista cantou.' : X.fx({ well: -1 }) + '. Metade foi buscar bebida.' },
+      { t: 'Pedir o som de alguém da quebrada', fx: () => X.fx({ resp: 0.9 }) },
+      { t: 'Deixar com quem entende', passive: true, fx: () => X.fx({ well: 1 }) } ] });
+  E({ id: 'rl_chuva', cat: 'carreira', tag: 'role', title: 'Caiu o mundo', weight: 1.1, text: () => 'A chuva veio de uma vez e todo mundo se espremeu debaixo do mesmo toldo.',
+    choices: [
+      { t: 'Puxar uma roda de rima', fx: () => X.roll(0.35 + X.a().skill / 120) ? X.fx({ resp: 1, skill: 0.2, well: 2 }) + '. Ninguém quis que a chuva parasse.' : X.fx({ well: 1 }) + '. O trovão ganhou de você.' },
+      { t: 'Ficar ouvindo as histórias', fx: () => X.fx({ well: 3 }) },
+      { t: 'Correr até o ponto', passive: true, fx: () => X.fx({ well: -1.5 }) } ] });
+  E({ id: 'rl_vendedor', cat: 'dinheiro', tag: 'role', title: 'O camelô conhece você', weight: 1, text: () => 'Um vendedor ambulante está com camisetas suas na banca. Você nunca autorizou nenhuma.',
+    choices: [
+      { t: 'Comprar uma e tirar foto', req: paga(40), fx: () => X.fx({ money: [-40, 'lazer', 'Camiseta do camelô'], resp: 1, buzz: 1 }) + '. O homem ganhou a semana.' },
+      { t: 'Propor uma parceria', fx: () => X.roll(0.5) ? X.fx({ money: [X.fama(200, 0.6), 'outros', 'Parceria com camelô'], persona: { comercial: 1 } }) + '. Ele te passou uma parte na hora.' : 'Ele desconversou e guardou a banca.' },
+      { t: 'Fingir que não viu', passive: true, fx: () => 'A estampa nem estava ruim.' } ] });
+  E({ id: 'rl_crianca', cat: 'midia', tag: 'role', title: 'Fã de oito anos', weight: 1, cond: () => X.a().pop > 22, text: () => 'Uma criança puxa a sua blusa e recita um verso seu inteiro, sem o palavrão.',
+    choices: [
+      { t: 'Rimar com ela', fx: () => X.fx({ well: 4, resp: 0.6, buzz: 1 }) + '. A mãe filmou tudo.' },
+      { t: 'Dar o boné', fx: () => X.fx({ well: 3, fans: 10 }) },
+      { t: 'Agradecer e seguir', passive: true, fx: () => X.fx({ well: 1 }) } ] });
+  E({ id: 'rl_filme', cat: 'midia', tag: 'role', title: 'Tem câmera aqui', weight: 1, text: () => 'Uma equipe grava um documentário sobre a noite e pede duas palavras suas.',
+    choices: [
+      { t: 'Falar da cena', fx: () => X.roll(0.4 + X.a().resp / 150) ? X.fx({ resp: 1.3 }) + '. A fala abriu o trailer.' : X.fx({ resp: 0.2 }) + '. Cortaram na edição.' },
+      { t: 'Falar de você', fx: () => X.fx({ buzz: 1.5, fans: 20, resp: -0.3 }) },
+      { t: 'Passar reto', passive: true, fx: () => X.fx({ persona: { reservado: 1 } }) } ] });
+
+  // ======================= MAIS DE SHOW E DE BATALHA =======================
+  E({ id: 'sh_cartaz', cat: 'midia', tag: 'show', title: 'Cartaz na grade', weight: 1.1, text: () => 'Na primeira fila, um cartaz: "Faltei na prova pra te ver."',
+    choices: [
+      { t: 'Ler no microfone', fx: () => X.fx({ buzz: 1.5, well: 2 }) + '. O professor também viu o vídeo.' },
+      { t: 'Mandar estudar e dedicar um som', fx: () => X.fx({ resp: 0.8, well: 2 }) },
+      { t: 'Seguir o show', passive: true, fx: () => '' } ] });
+  E({ id: 'sh_voz', cat: 'carreira', tag: 'show', title: 'A voz falhou', weight: 1.1, text: () => 'No terceiro som a garganta fecha. Ainda falta metade do repertório.',
+    choices: [
+      { t: 'Forçar até o fim', fx: () => X.fx({ resp: 0.9, well: -5 }) + '. Você passou dois dias falando baixo.' },
+      { t: 'Baixar o tom e levar na conversa', fx: () => X.roll(0.35 + X.a().skill / 130) ? X.fx({ resp: 0.7 }) + '. Pareceu ensaiado.' : X.fx({ resp: -0.4 }) },
+      { t: 'Encurtar o show', passive: true, fx: () => X.fx({ pop: -0.1 }) } ] });
+  E({ id: 'bt_familia', cat: 'carreira', tag: 'batalha', title: 'A mãe do adversário', weight: 1.1, text: () => 'Uma senhora te para na saída: "Você falou da minha família naquele verso."',
+    choices: [
+      { t: 'Pedir desculpa', fx: () => X.fx({ resp: 0.6, well: 1 }) + '. Ela te deu um pedaço de bolo.' },
+      { t: 'Explicar como funciona a batalha', fx: () => X.roll(0.5) ? X.fx({ resp: 0.8 }) + '. Ela entendeu e voltou na semana seguinte.' : X.fx({ resp: -0.3 }) },
+      { t: 'Sair andando', passive: true, fx: () => X.fx({ resp: -0.4 }) } ] });
+  E({ id: 'bt_organiza', cat: 'carreira', tag: 'batalha', title: 'A roda precisa de gente', weight: 1.1, text: () => 'A organização está sem ninguém pra desmontar a caixa e varrer a praça.',
+    choices: [
+      { t: 'Ficar e ajudar', fx: () => X.fx({ resp: 1.2, well: -1 }) },
+      { t: 'Deixar um dinheiro pra ajudar', req: paga(100), fx: () => X.fx({ money: [-100, 'outros', 'Ajuda à batalha'], resp: 0.7 }) },
+      { t: 'Ir embora', passive: true, fx: () => '' } ] });
+  E({ id: 'bt_escreve', cat: 'musica', tag: 'batalha', title: 'Aquele verso era bom', weight: 1.1, text: () => 'Voltando pra casa, um verso que você improvisou não sai da cabeça.',
+    choices: [
+      { t: 'Anotar antes de esquecer', fx: () => X.fx({ skill: 0.4 }) },
+      { t: 'Gravar no celular e postar', fx: () => X.roll(0.5) ? X.fx({ buzz: 2, fans: 25 }) : X.fx({ fans: 5 }) + '. O busão fez mais barulho que você.' },
+      { t: 'Deixar ir', passive: true, fx: () => X.fx({ well: 1 }) } ] });
+
   E({ id: 'rl_palco', cat: 'carreira', tag: 'role', title: 'Te chamaram no palco', weight: 1.6, text: () => 'Quem está no palco te reconhece e puxa pelo microfone: "Sobe aqui pra dar uma palinha!"',
     choices: [
       { t: 'Subir', fx: () => X.roll(0.35 + X.a().skill / 110) ? X.fx({ resp: 1.2, fans: 30, buzz: 1.5 }) : X.fx({ resp: -0.5 }) + '. O retorno estava baixo e você perdeu o tempo.' },
@@ -158,7 +223,7 @@
       { t: 'Ir lá conversar', fx: (S, c) => X.roll(0.5) ? X.fx({ rel: [[c.npc, 1.2]], resp: 0.5 }) + '. A conversa foi melhor que o esperado.' : X.fx({ rel: [[c.npc, -0.5, true]], well: -2 }) },
       { t: 'Provocar na frente de todo mundo', fx: (S, c) => X.fx({ rel: [[c.npc, -1.2, true]], buzz: 2.5, resp: X.roll(0.5) ? 0.6 : -0.9 }) },
       { t: 'Curtir do outro lado', passive: true, fx: () => X.fx({ well: -0.5 }) } ] });
-  E({ id: 'rl_conhece', cat: 'amizade', tag: 'role', title: 'Conversa de fila de banheiro', weight: 1.5, cooldown: 12, bind: novo('pessoa'), text: (S, c) => `Na fila você conhece ${X.n(c.npc)}. Em dez minutos parece amizade antiga.`,
+  E({ id: 'rl_conhece', cat: 'amizade', tag: 'role', title: (S, c) => ONDE[c.k || 0][0], weight: 1.5, cooldown: 40, bind: () => { const b = novo('pessoa')(); if (!b) return null; const f = UZ.S().flags, u = f.papos || []; b.k = U.pick(ONDE.map((_, i) => i).filter((i) => !u.includes(i))); f.papos = [b.k].concat(u).slice(0, 6); return b; }, text: (S, c) => ONDE[c.k || 0][1].replace('{n}', X.n(c.npc)),
     choices: [
       { t: 'Trocar contato', fx: (S, c) => X.fx({ rel: [[c.npc, 1.2]], well: 1 }) },
       { t: 'Apresentar seu som', fx: (S, c) => X.roll(0.6) ? X.fx({ rel: [[c.npc, 0.8]], fans: 3 }) : X.fx({ rel: [[c.npc, 0.2]] }) + '. Achou que era propaganda.' },
