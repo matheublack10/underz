@@ -139,6 +139,7 @@
       UZ.World.tick(day);
       UZ.Media.dailyFeed(day);
       UZ.Career.tick(day);
+      UZ.Itens.tick(day);
       Time.runTimers(day);
       // lançamentos agendados para hoje saem automaticamente
       S.cal.filter((e) => e.day === day && e.status === 'pendente' && e.auto).forEach((e) => {
@@ -168,6 +169,7 @@
         p.job.worked = (p.job.worked || 0) + 1;
       }
       if (p.injuredUntil > S.time.day) { p.energy = Math.max(0, p.energy - 1); S.daily.injured = true; }
+      UZ.Itens.ressaca();
     },
     // faltar no trabalho hoje (recupera a energia, mas registra falta)
     skipWork() {

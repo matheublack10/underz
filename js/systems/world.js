@@ -280,7 +280,9 @@
           else { UZ.Rel.change(aid, 0.35, 'Encontrou no rolê'); out.push(`Trocou ideia com ${c.nome}.`); }
         }
       });
-      if (U.chance(0.45)) out.push(World.firstImpression(UZ.Chars.makeStranger()));
+      const brisa = UZ.Itens.noRole() || {}; // o que você usou antes muda quem aparece
+      if (brisa.amor && U.chance(0.95)) out.push(World.firstImpression(UZ.Chars.makeRomancePool(), 0.4));
+      else if (U.chance(brisa.gente ? 0.85 : 0.45)) out.push(World.firstImpression(UZ.Chars.makeStranger(), brisa.gente ? 0.2 : 0));
       if (ev.mob && p.mobId === ev.mob) UZ.Rel.change(S.orgs[ev.mob].leader, 0.3, 'Presente na festa da MOB');
       if (ev.kind === 'encontro' && U.chance(0.5)) {
         const pro = U.pick(UZ.Chars.pros().filter((c) => !UZ.Rel.get(c.id)));

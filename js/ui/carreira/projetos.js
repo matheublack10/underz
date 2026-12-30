@@ -103,7 +103,7 @@
     return `<svg viewBox="0 0 300 300" aria-hidden="true" focusable="false"><path d="M0 0h300v300H0z" fill="#211c28"/><circle cx="150" cy="150" r="136" fill="#f7f7f2"/><g fill="none" stroke="#c9c3d1" stroke-width="2"><circle cx="150" cy="150" r="128"/><circle cx="150" cy="150" r="52"/></g><circle cx="150" cy="150" r="38" fill="#c9c3d1"/><circle cx="150" cy="150" r="19" fill="#211c28"/><text class="prj-caneta" x="150" y="80" font-size="${fs.toFixed(1)}" text-anchor="middle" fill="#aa1b85" transform="rotate(-4 150 80)">${esc(t)}</text><path d="M84 226q60 14 130-4" stroke="#050407" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
   }
   function capa(pj, cls = '', attrs) {
-    const tem = !!pj.cover, d = h('div.prj-capa' + (cls ? '.' + cls : '') + (tem ? '' : '.cdr'), Object.assign({ role: 'img', 'aria-label': tem ? `Capa de ${pj.title}` : `${pj.title}, ainda sem capa` }, attrs || {}));
+    const tem = !!pj.cover && !pj.misterio, d = h('div.prj-capa' + (cls ? '.' + cls : '') + (tem ? '' : '.cdr'), Object.assign({ role: 'img', 'aria-label': pj.misterio ? 'Música desconhecida' : tem ? `Capa de ${pj.title}` : `${pj.title}, ainda sem capa` }, attrs || {}));
     d.innerHTML = tem ? artePoster(pj) : arteCdr(pj.title);
     return d;
   }
@@ -197,7 +197,7 @@
         UI.paginas('projetos', list.map((pj) => {
           const r = resumo(pj), prontas = pj.tracks.filter((t) => UZ.Music.trackStage(t) === 'pronta').length;
           return h('div.prj', h('button.prj-disco', { onclick: () => abrir(panel, pj.id) }, capa(pj, 'm'),
-            h('span.prj-disco-t', h('span.prj-nome.disp', pj.title), h('span.prj-meta', `${TYPE[pj.type]}, ${tema(pj.theme).toLowerCase()}`),
+            h('span.prj-disco-t', h('span.prj-nome.disp', pj.title), h('span.prj-meta', pj.misterio ? 'Single, tema ???' : `${TYPE[pj.type]}, ${tema(pj.theme).toLowerCase()}`),
               h('span.prj-passo.' + r.tom, icon({ data: 'cal', agora: 'seta', espera: 'clock' }[r.tom]), r.txt),
               pj.status === 'agendado' ? null : h('span.prj-prog', barra(UZ.Music.projectProgress(pj)), h('span.mono', contagem(pj, prontas))))));
         }), { cls: 'prj-lista' }));
@@ -250,6 +250,7 @@
       const pj = S().projects[pid], M = UZ.Music;
       if (!pj || pj.status === 'lancado' || pj.status === 'cancelado') { panel.sub = null; return CareerUI.t_projetos(el, panel); }
       const act = (r) => { UI.res(r); UZ.Game.save(); };
+      if (pj.misterio) return el.append(CareerUI.misterio(pj, act, panel));
       const prontas = pj.tracks.filter((t) => M.trackStage(t) === 'pronta').length;
       const primeira = pj.tracks.find((t) => passo(pj, t, act).k);
       const fim = CareerUI.finishBox(pj, act, panel);
@@ -263,6 +264,15 @@
           { id: 'faixas', t: pj.tracks.length > 1 ? 'Faixas' : 'Faixa', n: `${prontas}/${pj.tracks.length}`, render: () => UI.paginas('prj-fx-' + pid, pj.tracks.map((t, i) => h('div.prj', CareerUI.track(pj, t, i, act, t === primeira))), { cls: 'prj-faixas', mostra: Math.max(0, pj.tracks.indexOf(primeira)) }) },
           { id: 'capa', t: 'Capa e divulgação', render: fim.preparo },
           { id: 'data', t: 'Lançamento', render: fim.data }], { abre: M.projectReady(pj) ? (pj.cover || pj.status === 'agendado' ? 'data' : 'capa') : 'faixas' })));
+    },
+    /** a música da viagem: pronta, e ninguém sabe o que tem dentro até lançar */
+    misterio(pj, act, panel) {
+      const linha = (k) => h('div', h('dt', k), h('dd.mono', '???'));
+      return h('div.prj-tela.cheio.prj-misterio',
+        h('aside.prj.prj-cabeca', h('button.prj-volta', { onclick: () => voltar(panel) }, icon('back'), 'Todos os projetos'), capa(pj, 'g'),
+          h('div.prj-cabeca-t', h('h2.disp', '???'), h('p.prj-meta', 'Você compôs, mas não lembra de nada. Só lançando pra descobrir.'),
+            h('button.prj-link.perigo', { onclick: () => UI.ask('Arquivar projeto?', 'Você nunca vai saber como ela era.', () => { act(UZ.Music.cancelProject(pj.id)); voltar(panel); }, { danger: true, yes: 'Arquivar' }) }, 'Arquivar projeto'))),
+        h('div.prj-mist-c', h('dl.prj-mist-l', ['Tema', 'Estilo', 'Letra', 'Beat', 'Voz', 'Mix'].map(linha)), CareerUI.finishBox(pj, act, panel).data()));
     },
     track(pj, t, i, act, principal) {
       const M = UZ.Music, st = M.trackStage(t), ps = passo(pj, t, act), extra = [];

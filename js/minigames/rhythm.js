@@ -208,7 +208,7 @@
     const tier = setup.tier || 0;
     const skill = p.attrs.skill;
     const win = { perfect: (0.05 + skill * 0.00035) * cond.win, good: (0.095 + skill * 0.0006) * cond.win, ok: (0.14 + skill * 0.0006) * cond.win };
-    const travel = U.clamp(1.6 - tier * 0.08, 1.1, 1.6) * cond.speed;
+    const travel = U.clamp(1.6 - tier * 0.08, 1.1, 1.6) * cond.speed * UZ.Itens.setas();
     const reduced = (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) || 'calmo' in document.documentElement.dataset;
 
     const root = h('div.mg.show.pre', { role: 'application', 'aria-label': 'Show: jogo de ritmo em 4 direções', 'data-cond': condKey });
@@ -275,7 +275,7 @@
       const card = h('div.center-card.sh-tela', h('div.mg-ficha',
         h('h2.disp', setup.venue || 'Palco'),
         h('div.mg-meta', h('span', setup.openmic ? 'Open mic' : UZ.CFG.SHOWS.tiers[tier].nome), h('span', `Público de ~${U.num(setup.crowd || 50)}`), h('span', `${sDef.nome}, ${bpm} bpm`)),
-        h('div.sh-cond', h('h3', cond.nome), h('p', cond.desc)),
+        h('div.sh-cond', h('h3', cond.nome), h('p', cond.desc), Math.abs(UZ.Itens.setas() - 1) > 0.02 ? h('p.sh-brisa', UZ.Itens.setas() > 1 ? 'Você está sem ansiedade: as setas vêm mais lentas.' : 'Você está ansioso(a): as setas vêm mais rápidas.') : null),
         h('div.sh-dif', h('span', 'Dificuldade'), h('span.sh-riscos', { 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map((i) => h('i' + (i <= dif.n ? '.on' : '')))), h('b', dif.nome)),
         h('div.sh-como',
           h('div.sh-teclas', { 'aria-hidden': 'true' }, h('kbd.k0'), h('kbd.k3'), h('kbd.k2'), h('kbd.k1')),

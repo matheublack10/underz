@@ -54,6 +54,16 @@
     },
 
     // ===================== flerte (q = rolou clima, n = desconversou, f = cortou) =====================
+    // chamar para a sua casa
+    casa: {
+      me: ['Tá de bobeira? Cola aqui em casa', 'Vem pra cá hoje, tô em casa', 'Bora trocar ideia aqui em casa?'],
+      sim: ['Tô indo. Leva o quê?', 'Bora! Chego em meia hora', 'Já tava querendo sair de casa mesmo. Tô a caminho', 'Fechou, me espera'],
+      nao: ['Hoje não consigo, tô atolado(a)', 'Putz, hoje não vai dar', 'Tô longe, fica pra próxima', 'Hoje eu vou ficar quieto(a) em casa'],
+      frio: ['Tá de brincadeira, né?', 'Não.', 'Eu e você na mesma casa? Nem pensar.'],
+      meMora: ['Fica aqui na sala comigo hoje?', 'Bora assistir alguma coisa aqui em casa?'],
+      simMora: ['Bora! Faço a pipoca', 'Ô, que raridade. Tô indo pra sala'],
+      naoMora: ['Hoje eu chego tarde, viu?', 'Tô exausto(a), vou dormir cedo'],
+    },
     flerte: [
       { me: 'Não sei o que você fez, mas hoje não saí da minha cabeça', q: ['Ah é? 😏 Então somos dois(duas)', 'Para que eu fico sem graça... mas gostei de saber', 'Engraçado, eu tava pensando em você agora'], n: ['Kkkk que isso', 'Hm, e o que eu fiz?'], f: ['Kkk tá carente?', 'Melhor a gente ficar na amizade, tá?'] },
       { me: 'Esse sorriso teu devia ser proibido, sabia?', q: ['Para kkkk ❤ você que é', 'Só sorrio assim quando falo com você 😳', 'Vou sorrir mais então'], n: ['Kkk obrigado(a)'], f: ['Kkk tá bom, galanteador(a)', 'Hm... valeu.'] },

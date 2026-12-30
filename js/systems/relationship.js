@@ -279,15 +279,35 @@
       if (!ev || ev.day < S.time.day) { msg.inv.st = 'expirado'; return null; }
       return { msg, ev };
     },
+    /** chamar alguém para a sua casa: a pessoa pode recusar (não gasta energia); se vier, vale como visita */
+    chamarCasa(id) {
+      const S = UZ.S(), c = UZ.Chars.get(id), d = S.daily, F = UZ.DATA.conv.casa;
+      if (Rel.seenToday(id)) return { ok: false, msg: `Você e ${c.nome} já se viram hoje.` };
+      if ((d.casa || {})[id]) return { ok: false, msg: `${c.nome} já respondeu hoje. Tenta amanhã.` };
+      if (!UZ.Time.hasEnergy(UZ.CFG.ENERGY.cost.visitar)) return { ok: false, msg: 'Sem energia.' };
+      d.casa = Object.assign({}, d.casa, { [id]: true });
+      const mora = c.role === 'familia' && S.player.homeId === 'h_familia', lv = Rel.level(id);
+      UZ.Media.zap(id, U.pick(mora ? F.meMora : F.me), true); Rel.touch(id);
+      if (!mora && U.chance(Rel.ignora(id) * 0.8)) { const th = S.zap[id]; th[th.length - 1].visto = 1; return { ok: true, veio: false, ignorou: true, text: '' }; }
+      const veio = U.chance(mora ? 0.95 : Rel.inviteChance(id, { kind: 'encontro', price: 0 })), text = U.pick(mora ? (veio ? F.simMora : F.naoMora) : veio ? F.sim : lv < 0 ? F.frio : F.nao);
+      UZ.Media.zap(id, text, false); UZ.Media.zapRead(id);
+      if (!veio) return { ok: true, veio: false, text };
+      UZ.Time.spend(UZ.CFG.ENERGY.cost.visitar, `${c.nome} em casa`);
+      return Object.assign(Rel.tempoJunto(id, `${c.nome} em casa`), { veio: true, text });
+    },
     visit(id) {
-      const S = UZ.S(), c = UZ.Chars.get(id);
       if (!Rel.canVisit(id)) return { ok: false, msg: 'Visitas só a partir de 2 corações.' };
+      return Rel.tempoJunto(id, 'Visita a ' + UZ.Chars.get(id).nome);
+    },
+    /** uma tarde com a pessoa, na casa dela ou na sua */
+    tempoJunto(id, fonte) {
+      const S = UZ.S(), c = UZ.Chars.get(id);
       const r = Rel.get(id);
       Rel.markSeen(id);
       const fam = c.role === 'familia';
       let gain = R().visitGain * (fam ? 0.8 : 1) * (S.time.day - r.last > 20 ? 1.3 : 1);
       Rel.change(id, gain, 'Visita');
-      UZ.Attr.change('well', fam ? U.rf(3, 5) : U.rf(2, 4), 'Visita a ' + c.nome);
+      UZ.Attr.change('well', fam ? U.rf(3, 5) : U.rf(2, 4), fonte);
       let extra = '';
       if (fam && S.player.money < 200 && U.chance(0.5)) {
         const v = U.ri(80, 250);

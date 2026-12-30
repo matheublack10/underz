@@ -379,6 +379,7 @@
     release(pid) {
       const S = UZ.S(), p = S.player, pj = S.projects[pid];
       if (!pj || pj.status === 'lancado' || pj.status === 'cancelado') return null;
+      const misterio = !!pj.misterio; if (misterio) UZ.Itens.revela(pj);
       pj.status = 'lancado'; pj.releaseDay = S.time.day;
       if (pj.promo) {
         if (p.money - pj.promo < UZ.CFG.ECON.creditLimit) pj.promo = Math.max(0, Math.floor(p.money - UZ.CFG.ECON.creditLimit));
@@ -434,6 +435,7 @@
         UZ.Rel.change(pj.target, -1.5, 'Diss track', { hostile: true });
         UZ.Events.trigger('diss_repercussao', { npc: pj.target, pid });
       }
+      if (misterio) { const fim = UZ.Itens.destino(pj, songs[0]); UZ.Events.trigger('misterio_saiu', { nome: pj.title, tema: UZ.DATA.themes[pj.theme].nome.toLowerCase(), estilo: UZ.DATA.styles[pj.style].nome, q: pj.q, fim }, true); }
       UZ.bus.emit('release', { project: pj, songs });
       return pj;
     },

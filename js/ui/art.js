@@ -169,6 +169,7 @@
         f('M54 74C80 62 120 62 146 74L158 90C122 78 78 78 42 90Z', c); s('M60 78C84 69 116 69 140 78L147 83C118 74 82 74 53 83Z', cs);
       }
     }
+    if (look.cartola) { f('M62 70L56 12Q100 4 144 12L138 70Z', '#191420'); s('M60 50Q100 60 140 50L138 72H62Z', '#aa1b85'); l('M70 22L73 44', '#4a4256', 5); f('M32 76Q38 64 62 68Q100 78 138 68Q162 64 168 76Q140 92 100 92T32 76Z', '#191420'); }
     return `<svg viewBox="0 0 200 ${full ? 420 : 248}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar" stroke-linejoin="round" stroke-linecap="round">` +
       `<path d="${sil.join('')}" fill="#fff" stroke="#fff" stroke-width="19"/>${arte.join('')}</svg>`;
   }
@@ -215,6 +216,7 @@
     picadilha: { nome: 'Picadilha', bg: '#ffb0df', fg: '#050407', claro: '#ffb0df', icon: 'shirt', glifo: 'M16 5 3 12l4 13 6-2v20h22V23l6 2 4-13-13-7c-1 4-4 6-8 6s-7-2-8-6zM19 26v4h10v-4z' },
     quartoandar: { nome: 'Quarto Andar', bg: '#2457d6', fg: '#ffffff', claro: '#8fafff', icon: 'building', glifo: 'M14 3h28v9H14zM6 14h28v8H6zM6 24h28v8H6zM6 34h28v10h-9v-6h-8v6H6z' },
     mycar: { nome: 'MyCar', bg: '#0b7584', fg: '#ffffff', claro: '#4ccbdc', icon: 'car', glifo: 'M12 8h24l5 13 4 4v13h-4v5h-7v-5H14v5H7v-5H3V25l4-4zM15 12l-3 9h24l-3-9zM9 27v5h7v-5zM32 27v5h7v-5z' },
+    mylarica: { nome: 'MyLarica', bg: '#ffc21a', fg: '#050407', claro: '#ffd45c', icon: 'fogo', glifo: 'M24 7c11 0 18 6 19 14H5C6 13 13 7 24 7zM3 24h42v6H3zM5 33h38v3c0 4-3 6-7 6H12c-4 0-7-2-7-6z' },
     calendario: { nome: 'Calendário', bg: '#c4122f', fg: '#ffffff', claro: '#ff8a98', icon: 'cal', glifo: 'M4 8h8V4h6v4h12V4h6v4h8v34H4zM9 18v19h30V18zM13 22h6v5h-6zM22 22h6v5h-6zM31 22h5v5h-5zM13 30h6v4h-6zM22 30h6v4h-6z' },
   };
 

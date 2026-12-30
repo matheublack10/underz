@@ -85,6 +85,7 @@
     },
     /** perf 0..100 vindo do minigame (ou null = apresentação automática) */
     resolveShow(entry, perf, auto) {
+      UZ.Itens.fimShow();
       const S = UZ.S(), p = S.player, d = entry.data, T = UZ.CFG.SHOWS.tiers[d.tier];
       const skill = p.attrs.skill;
       if (auto) perf = U.clamp(skill * 0.85 + U.rf(-12, 8), 5, 72);
@@ -127,6 +128,7 @@
     },
     // apresentação em open mic (sem cachê)
     openMic(poiId, perf, auto, prep) {
+      UZ.Itens.fimShow();
       const S = UZ.S(), p = S.player;
       if (auto) perf = U.clamp(p.attrs.skill * 0.85 + U.rf(-12, 10), 5, 70);
       const av = UZ.Palco.avalia({ id: 'om' + poiId, day: S.time.day, data: { tier: 0 } }, prep || { set: UZ.Palco.padrao(0), eq: null });
@@ -473,6 +475,7 @@
       });
     },
     doEvent(entry, perf) {
+      UZ.Itens.fimShow();
       const S = UZ.S(), p = S.player, e = S.ownEvents.find((x) => x.id === entry.ref);
       if (!e) return { ok: false };
       const v = UZ.DATA.pois.find((x) => x.id === e.poi);

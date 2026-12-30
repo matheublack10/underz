@@ -93,13 +93,15 @@
         chat.append(h('div.zap-msg' + (m.me ? '.me' : '') + (m.d === vivo ? '.fresca' : '') + (fimBloco ? '.rabo' : '') + (nv >= 0 ? '.chegou' : ''), nv >= 0 ? { style: { animationDelay: Math.min(nv, 2) * 420 + 'ms' } } : null,
           h('span.sr', m.me ? 'Você: ' : c.nome + ': '), m.t, m.visto ? h('small.zap-visto', 'Visto') : null,
           m.inv && !(pi && pi.msg === m) ? h('span.zap-conv' + (m.inv.st === 'aceito' ? '.ok' : ''), icon('ticket'), { pendente: 'Convite', aceito: 'Convite aceito', recusado: 'Convite recusado', expirado: 'Convite venceu' }[m.inv.st]) : null));
+        if (m.tab != null && m.tab === s.time.day) chat.append(UZ.ItensUI.tabela());
       });
       if (!msgs.length) chat.append(h('div.zap-vazio', h('b.disp', 'Sem papo ainda'), h('p', `Mande a primeira mensagem para ${c.nome}.`)));
       if (pi) chat.append(APPS.zap.ingresso(id, c, pi.ev));
+      if (id === UZ.Itens.contato()) return b.append(chat, UZ.ItensUI.zapBandeja());
       b.append(chat, APPS.zap.bandeja(id, c, r));
     },
     /** chamado pela casca depois de desenhar: abrir a conversa ou receber mensagem rola para o fim */
-    depois(corpo) { if (corpo && st.opt.chat && st.opt.rolar) { st.opt.rolar = false; corpo.scrollTop = corpo.scrollHeight; } },
+    depois(corpo) { if (corpo && st.opt.chat && st.opt.rolar) { st.opt.rolar = false; corpo.scrollTop = corpo.scrollHeight; const t = corpo.querySelector('.itn-tab'); if (t) corpo.scrollTop -= Math.max(0, corpo.getBoundingClientRect().top + 130 - t.getBoundingClientRect().top); } },
 
     /** ficha da pessoa: afeto, clima e o que ela lembra de você */
     ficha(id, c, r) {

@@ -34,6 +34,8 @@
         render: (el, panel) => { CareerUI.casca(panel); (CareerUI['t_' + panel.tab] || CareerUI.t_geral)(el, panel); },
       });
     },
+    /** abre direto na tela de um projeto */
+    projeto(pid) { CareerUI.open('projetos'); CareerUI.panel.sub = pid; CareerUI.panel.draw(); },
     /** junta cabeçalho e abas numa coluna (PC) ou faixa rolável (celular) e mantém a aba ativa à vista */
     casca(panel) {
       const el = panel.el, tabs = el.querySelector('.tabs');

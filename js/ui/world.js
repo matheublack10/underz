@@ -216,7 +216,7 @@
           h('h3', 'Chamar alguém? ', h('small', 'até 3')),
           cand.length ? vagas : null,
           cand.length ? gente : h('div.empty', 'Ninguém disponível pra chamar agora.'),
-          h('footer.cid-role-pe', h('button.btn.red', { onclick: () => { close(); WorldUI.goSend(e, mode, Array.from(sel)); } }, rotulo), h('button.btn.ghost', { onclick: close }, 'Voltar')));
+          h('footer.cid-role-pe', h('button.btn.red', { onclick: () => { close(); const vai = () => WorldUI.goSend(e, mode, Array.from(sel)); if (mode === 'agora') UZ.ItensUI.antes(e.nome, UZ.World.roleCost(e), vai); else vai(); } }, rotulo), h('button.btn.ghost', { onclick: close }, 'Voltar')));
         pinta();
       }, { cls: 'cid-role' });
     },
@@ -244,12 +244,13 @@
       if ((S().daily.attended || []).includes(e.id)) return UI.toast('Você já se apresentou aqui hoje.', 'bad');
       if (p.energy < UZ.CFG.ENERGY.cost.show) return UI.toast('Sem energia (precisa de ' + UZ.CFG.ENERGY.cost.show + ').', 'bad');
       const crowd = U.ri(25, 70), nome = UZ.World.poi(e.poi).nome;
-      UZ.PalcoUI.preparar({ titulo: 'Open mic: ' + nome, entry: { id: 'om' + e.poi, day: e.day, data: { tier: 0 } }, crowd, soMusica: true }, (prep) => UZ.MG.rhythm({ tier: 0, crowd, venue: nome, openmic: true, songs: prep.set }, (res) => {
+      UZ.PalcoUI.preparar({ titulo: 'Open mic: ' + nome, entry: { id: 'om' + e.poi, day: e.day, data: { tier: 0 } }, crowd, soMusica: true }, (prep) => UZ.ItensUI.antes('Open mic: ' + nome, UZ.CFG.ENERGY.cost.show, () => { UZ.Hub.hold = true; UZ.MG.rhythm({ tier: 0, crowd, venue: nome, openmic: true, songs: prep.set }, (res) => {
+        UZ.Hub.hold = false;
         const r = UZ.World.doOpenMic(e.id, res ? res.perf : null, prep);
         UZ.Hub.resultModal('Open mic', r);
         UZ.Game.save();
         UI.refresh();
-      }));
+      }); }));
     },
     actions(poi) {
       const W = UZ.World, st = S(), p = st.player, C = UZ.CFG.ENERGY.cost;

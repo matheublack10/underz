@@ -9,7 +9,10 @@
 
   const Casa = {
     open() { UI.open({ title: 'Casa', cls: 'casa-ov', meta: () => `${S().player.energy} de ${S().player.energyMax} de energia`, render: (el, panel) => Casa.render(el, panel) }); },
-    render(el) { el.append(h('div.cas-acoes', Casa.acoes()), Casa.moradia()); },
+    render(el) {
+      const n = U.sum(UZ.Itens.lista(), UZ.Itens.qtd);
+      el.append(UI.abas('casa', [{ id: 'fazer', t: 'O que fazer', render: () => [h('div.cas-acoes', Casa.acoes()), Casa.moradia()] }, { id: 'itens', t: 'Itens', n: n || null, render: () => UZ.ItensUI.aba() }]));
+    },
 
     // ---------- festa em casa ----------
     festa() {
@@ -44,7 +47,8 @@
       return [ac('a', 'Descansar', C.descansar, ['+4', bem], () => act(W.rest(false))),
         ac('b', 'Folga no resto do dia', Math.max(1, p.energy), ['+' + U.round(2.8 * p.energy, 0), bem], () => act(W.rest(true))),
         ac('c', 'Praticar', C.praticar, fez >= max ? ['0', 'já rendeu o que dava hoje'] : [`${fez}/${max}`, 'treinos que rendem hoje'], () => act(W.practice())),
-        ac('d', 'Dar uma festa', UZ.Festa.energia, [String(UZ.Festa.cabe()), 'convidados no máximo'], Casa.festa)];
+        ac('d', 'Dar uma festa', UZ.Festa.energia, [String(UZ.Festa.cabe()), 'convidados no máximo'], Casa.festa),
+        ac('e', 'Chamar alguém', C.visitar, [String(UZ.ItensUI.pessoas().length), 'pessoas no seu Zap'], () => UZ.ItensUI.chamar())];
     },
 
     moradia() {

@@ -11,7 +11,7 @@
   const CAT = {
     familia: ['Família', 'home', 'papo'], amor: ['Amor', 'heart', 'papo'], amizade: ['Amizade', 'users', 'papo'],
     financeiro: ['Dinheiro', 'money', 'grana'], dinheiro: ['Dinheiro', 'money', 'grana'], negocio: ['Negócios', 'chart', 'grana'],
-    saude: ['Saúde', 'flame', 'risco'], ilicito: ['Risco', 'risco', 'risco'], rival: ['Rivalidade', 'soco', 'treta'],
+    viagem: ['Viagem', 'eye', 'papo'], saude: ['Saúde', 'flame', 'risco'], ilicito: ['Risco', 'risco', 'risco'], rival: ['Rivalidade', 'soco', 'treta'],
     carreira: ['Carreira', 'star', 'palco'], musica: ['Música', 'music', 'palco'], midia: ['Mídia', 'news', 'palco'], mob: ['MOB', 'feat', 'palco'],
   };
   const calmo = () => 'calmo' in document.documentElement.dataset || (G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -117,6 +117,11 @@
       Hub.executar(id);
     },
     executar(id) {
+      const pre = UZ.Game.entry(id), chk = UZ.Game.canDo(id);
+      if (pre && chk.ok && ['show', 'evento', 'batalha', 'role'].includes(pre.kind)) return UZ.ItensUI.antes(pre.title, pre.energy || 0, () => Hub.comecar(id));
+      Hub.comecar(id);
+    },
+    comecar(id) {
       const b = UZ.Game.begin(id);
       if (!b.ok) return UI.toast(b.msg, 'bad');
       const done = (result) => {
@@ -247,6 +252,7 @@
               const e = UZ.Game.eventMinigame(out.minigame);
               if (e) { inMinigame = true; UZ.MG.fight(e.data, (r) => { inMinigame = false; Hub.concluir(e.id, e, r); }); }
             }
+            if (out && out.projeto) UZ.CareerUI.projeto(out.projeto);
           } }, out && out.minigame ? 'Encarar' : 'Continuar');
           const ganhou = d.saldo.filter((x) => x.bom).length, perdeu = d.saldo.length - ganhou;
           box.classList.add('dec-fim', perdeu > ganhou ? 'pesou' : 'valeu');

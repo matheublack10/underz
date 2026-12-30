@@ -15,7 +15,7 @@
     marca: 'Marca própria', produtora: 'Produtora', evento: 'Eventos', familia: 'Família', venda: 'Vendas', adiantamento: 'Adiantamentos',
     ilicito: 'Corres', moradia: 'Moradia', custo_vida: 'Custo de vida', transporte: 'Transporte', roupas: 'Roupas', imoveis: 'Imóveis',
     veiculos: 'Veículos', producao: 'Produção musical', profissionais: 'Profissionais', clipe: 'Videoclipes', divulgacao: 'Divulgação',
-    negocios: 'Negócios', estudo: 'Estudos', lazer: 'Lazer', juros: 'Juros', multa: 'Multas', equipamento: 'Equipamento', saude: 'Saúde', outros: 'Outros',
+    negocios: 'Negócios', estudo: 'Estudos', lazer: 'Lazer', comida: 'Comida', paradas: 'Paradas', juros: 'Juros', multa: 'Multas', equipamento: 'Equipamento', saude: 'Saúde', outros: 'Outros',
   };
 
   const Econ = {
