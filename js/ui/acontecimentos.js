@@ -35,8 +35,8 @@
     const hy = U.round(b.buzz - a.buzz, 1); if (Math.abs(hy) >= 0.1) poe('Hype', hy, String(hy).replace('.', ','));
     return out;
   }
-  // o motor devolve "Respeito +1 · Seguidores +30 · Fulano: Amigo → Colega. Frase": separa números da história, sem perder nada
-  const NIVEIS = ['Inimigo declarado', 'Inimizade', 'Rivalidade', 'Desavença', 'Antipatia', 'Neutro', 'Conhecido', 'Colega', 'Amigo', 'Amigo próximo', 'Vínculo máximo'];
+  // o motor devolve "Respeito +1 · Seguidores +30 · Fulano: Confiança → Afinidade. Frase": separa números da história, sem perder nada
+  const NIVEIS = UZ.Rel.NEG.slice(1).reverse().concat(UZ.Rel.POS); // do pior ao melhor, sempre os mesmos nomes do sistema
   const NV = NIVEIS.slice().sort((a, b) => b.length - a.length).join('|');
   const NUM = 'Respeito|Popularidade|Bem-estar|Habilidade|Seguidores|Energia|Hype';
   const RX = {

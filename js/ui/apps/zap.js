@@ -211,7 +211,7 @@
       const cd = UZ.CFG.ECON.familyLoanCooldown;
       return [h('div.zap-acoes',
         A('money', 'Pedir ajuda com dinheiro', 'Custa um pouco da relação', () => { act(R.askMoney(id)); Phone.redraw(); },
-          !fam && lv < 4 ? `Só família ou amigos próximos: 4 corações (tem ${Math.max(0, lv)})` : f.loan && dia - f.loan < cd ? `${c.nome} já te ajudou recentemente` : lv < 3 ? `Precisa de 3 corações (tem ${Math.max(0, lv)})` : null),
+          !fam && lv < 4 ? `Fora da família, só com 4 corações (tem ${Math.max(0, lv)})` : f.loan && dia - f.loan < cd ? `${c.nome} já te ajudou recentemente` : lv < 3 ? `Precisa de 3 corações (tem ${Math.max(0, lv)})` : null),
         feudo ? A('mao', 'Pedir desculpas', '1 vez por semana', () => { act(R.apologize(id)); Phone.redraw(); }, f.apol && dia - f.apol < 7 ? 'Você já tentou se desculpar esta semana' : null) : null,
         c.art && !fam ? A('soco', 'Provocar publicamente', 'Gera buzz e rivalidade', () => UI.ask('Provocar?', `Uma indireta pública para ${c.nome}. Rivalidades crescem sozinhas.`, () => { act(R.provoke(id)); Phone.redraw(); }, { danger: true, yes: 'Provocar' }), null, '.perigo') : null)];
     },

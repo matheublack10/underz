@@ -83,7 +83,7 @@ que você conhece, fãs, páginas, lojas e casas de show (com a agenda real).
 
 **Relações:** pais, irmãos/primos possíveis e 3–4 amigos começam com 3 corações; novos contatos
 começam neutros (ou negativos após primeira impressão ruim). Visitas a partir de 2 corações; pedido
-de namoro a partir de 5, sem garantia. Inimizades de 1 a 5 capetinhas geram farpas, indiretas,
+de namoro a partir de 5, sem garantia. Níveis: Simpatia, Afinidade, Confiança, Cumplicidade, Vínculo máximo; e, no negativo, Antipatia, Desavença, Conflito, Hostilidade, Guerra declarada. Inimizades de 1 a 5 capetinhas geram farpas, indiretas,
 diss, boicote e confronto.
 
 **Mundo autônomo:** ~110–200 artistas com carreiras próprias (lançam, crescem, brigam, assinam,

@@ -1,7 +1,8 @@
 /* UNDERZ — RELATIONSHIP MANAGER
  * Afinidade única por personagem, de -5 a +5:
- *   +1..+5 corações (Conhecido, Colega, Amigo, Amigo próximo, Vínculo máximo)
- *   -1..-5 capetinhas (Antipatia, Desavença, Rivalidade, Inimizade, Inimigo declarado)
+ *   +1..+5 corações (Simpatia, Afinidade, Confiança, Cumplicidade, Vínculo máximo)
+ *   -1..-5 capetinhas (Antipatia, Desavença, Conflito, Hostilidade, Guerra declarada)
+ *   Os nomes falam do laço, não de quem é a pessoa: servem para mãe, namoro, artista ou vizinho.
  * Negligência só esfria até o neutro; cruzar para o negativo exige conflito
  * (ou o evento "ex-amigo ressentido", que é uma escolha narrativa).
  * Também administra MOBs (coletivos) do jogador e de NPCs.
@@ -12,8 +13,8 @@
   const U = UZ.U;
   const R = () => UZ.CFG.REL;
 
-  const POS = ['Neutro', 'Conhecido', 'Colega', 'Amigo', 'Amigo próximo', 'Vínculo máximo'];
-  const NEG = ['Neutro', 'Antipatia', 'Desavença', 'Rivalidade', 'Inimizade', 'Inimigo declarado'];
+  const POS = ['Neutro', 'Simpatia', 'Afinidade', 'Confiança', 'Cumplicidade', 'Vínculo máximo'];
+  const NEG = ['Neutro', 'Antipatia', 'Desavença', 'Conflito', 'Hostilidade', 'Guerra declarada'];
 
   const Rel = {
     POS, NEG,
@@ -385,7 +386,7 @@
     },
     askMoney(id) {
       const S = UZ.S(), c = UZ.Chars.get(id), r = Rel.get(id);
-      if (c.role !== 'familia' && Rel.level(id) < 4) return { ok: false, msg: 'Só família ou amigos próximos.' };
+      if (c.role !== 'familia' && Rel.level(id) < 4) return { ok: false, msg: 'Fora da família, só com 4 corações.' };
       if (r.flags.loan && S.time.day - r.flags.loan < UZ.CFG.ECON.familyLoanCooldown) return { ok: false, msg: `${c.nome} já te ajudou recentemente.` };
       if (Rel.level(id) < 3) return { ok: false, msg: 'Vocês não estão próximos o suficiente.' };
       r.flags.loan = S.time.day;

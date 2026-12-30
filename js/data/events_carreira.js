@@ -443,7 +443,7 @@
       { t: 'Expor tudo nas redes', fx: (S, c) => X.fx({ buzz: 4, resp: X.roll(0.5) ? 1.5 : -1.5, rel: [[c.npc, -0.8, true]], persona: { polemico: 2 } }) },
       { t: 'Ir tirar satisfação', fx: (S, c) => ({ text: 'Você foi atrás de ' + X.n(c.npc) + '.', minigame: fight(c, { reason: 'boicote', startedBy: 'player' }) }) },
       { t: 'Fortalecer seus vínculos e seguir', passive: true, fx: (S, c) => { const p = UZ.Rel.partner(); return X.fx({ well: -3, rel: p ? [[p.id, 0.3]] : [] }); } },
-      { t: 'Mediação com amigos em comum', req: () => UZ.Rel.friends(4).length > 0 || 'Precisa de um amigo próximo', fx: (S, c) => X.roll(0.45) ? X.fx({ rel: [[c.npc, 2]], well: 4 }) + ' · A rixa esfriou.' : X.fx({ well: -2 }) + ' · Não adiantou.' },
+      { t: 'Mediação com amigos em comum', req: () => UZ.Rel.friends(4).length > 0 || 'Precisa de alguém com 4 corações', fx: (S, c) => X.roll(0.45) ? X.fx({ rel: [[c.npc, 2]], well: 4 }) + ' · A rixa esfriou.' : X.fx({ well: -2 }) + ' · Não adiantou.' },
     ],
   });
   E({
