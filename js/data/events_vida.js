@@ -248,7 +248,7 @@
     text: (S, c) => `${X.n(c.np)}: "Faz semanas que a gente só fala de agenda e boleto. Cadê a gente?"`,
     choices: [
       { t: 'Sumir um fim de semana, só vocês dois (R$ 600)', req: () => UZ.Econ.canAfford(600) || 'Faltam R$ 600', fx: (S, c) => X.fx({ money: [-600, 'lazer', 'Fim de semana a dois'], well: 3, rel: [[c.np, 0.6]] }) },
-      { t: 'Prometer que depois da turnê melhora', fx: (S, c) => X.fx({ rel: [[c.np, X.roll(0.4) ? 0.1 : -0.7]] }) },
+      { t: 'Prometer que vai abrir espaço na agenda', fx: (S, c) => X.fx({ rel: [[c.np, X.roll(0.4) ? 0.1 : -0.7]] }) },
       { t: 'Dizer que é só uma fase', passive: true, fx: (S, c) => X.fx({ rel: [[c.np, -0.9]], well: -2 }) },
     ],
   });

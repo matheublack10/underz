@@ -182,17 +182,49 @@
       { t: 'Esperar a poeira baixar', passive: true, fx: (S, c) => sat(c.npc, -3) },
     ],
   });
+  // briga no SET: três motivos, cada um com o seu título e as suas respostas
+  const setDe = (c) => P.proj(c.pid), nota = (c, v) => setDe(c).tracks.forEach((t) => { if (t.lyr != null) t.lyr = U.clamp(t.lyr + v, 5, 98); });
+  const fecha = (c, id) => { const p = setDe(c); if (p.artista !== id) p.artistas = p.artistas.filter((x) => x !== id).concat(id); };
+  const daPraTirar = (c) => setDe(c).artistas.length > 3 && setDe(c).artista !== c.a;
+  const tira = (c) => { const p = setDe(c); p.artistas = p.artistas.filter((x) => x !== c.a); };
+  const engole = (c, disse) => { P.sat(c.a, -5); if (X.roll(0.3) && daPraTirar(c)) { tira(c); return `${n(c.a)} desistiu de participar.`; } return `${n(c.a)} ${disse}`; };
+  const BRIGA = {
+    fecha: {
+      titulo: 'Ordem dos versos', texto: (c) => `${n(c.a)} e ${n(c.b)} querem fechar "${setDe(c).title}". Ninguém aceita rimar antes do outro.`,
+      ops: [
+        { t: (c) => `Deixar ${n(c.a)} fechar a música`, fx: (c) => { fecha(c, c.a); return junta(sat(c.a, 6), sat(c.b, -6)); } },
+        { t: (c) => `Deixar ${n(c.b)} fechar a música`, fx: (c) => { fecha(c, c.b); return junta(sat(c.b, 6), sat(c.a, -6)); } },
+        { t: () => 'Decidir no freestyle: quem ganhar fecha', fx: (c) => { const w = arte(c.a).skill + U.rf(0, 30) > arte(c.b).skill + U.rf(0, 30) ? c.a : c.b; fecha(c, w); nota(c, 4); arte(w).resp = Math.min(99, arte(w).resp + 1); return `${n(w)} ganhou e fecha a música. A disputa deixou os versos mais fortes.`; } },
+        { t: () => 'Manter a ordem que já estava combinada', fx: (c) => engole(c, 'engoliu seco e gravou.') },
+      ],
+    },
+    verso: {
+      titulo: 'Isso foi pra mim?', texto: (c) => `${n(c.a)} ouviu o verso de ${n(c.b)} em "${setDe(c).title}" e acha que é uma indireta. Quer tirar satisfação.`,
+      ops: [
+        { t: (c) => `Pedir para ${n(c.b)} reescrever o verso`, fx: (c) => { const bom = X.roll(0.25 + arte(c.b).skill / 160); nota(c, bom ? 2 : -3); return junta(bom ? 'O verso novo ficou ainda melhor.' : 'O verso novo saiu mais fraco.', sat(c.a, 6), sat(c.b, -6)); } },
+        { t: (c) => `Deixar ${n(c.a)} responder no próprio verso`, fx: (c) => { nota(c, 4); return junta('A troca de farpas virou a melhor parte da música.', sat(c.a, 3), sat(c.b, -3)); } },
+        { t: () => 'Ouvir a faixa com os dois na sala', fx: (c) => (X.roll(0.55) ? junta(`${n(c.b)} explicou de quem falava e os dois riram.`, sat(c.a, 3), sat(c.b, 3)) : junta(`${n(c.b)} confirmou: era indireta mesmo.`, sat(c.a, -5), sat(c.b, -2))) },
+        { t: () => 'Dizer que é coisa da cabeça e seguir', fx: (c) => engole(c, 'não se convenceu, mas gravou.') },
+      ],
+    },
+    grana: {
+      titulo: 'Quem ganha quanto', texto: (c) => `${n(c.a)} descobriu quanto os outros recebem por "${setDe(c).title}" e quer R$ 1.200 a mais para continuar.`,
+      ops: [
+        { t: () => 'Pagar o que pediu (R$ 1.200)', req: () => tem(1200), fx: (c) => { UZ.Music.spend(setDe(c), 1200, 'artistas', `Acerto com ${n(c.a)}`); return junta('-R$ 1.200 no caixa', sat(c.a, 6)); } },
+        { t: () => 'Oferecer metade (R$ 600)', req: () => tem(600), fx: (c) => { if (!X.roll(0.6)) return junta('A oferta foi recusada.', sat(c.a, -4)); UZ.Music.spend(setDe(c), 600, 'artistas', `Acerto com ${n(c.a)}`); return junta('-R$ 600 no caixa', sat(c.a, 2)); } },
+        { t: (c) => (daPraTirar(c) ? `Tirar ${n(c.a)} do SET` : 'Abrir as contas e explicar a divisão'), fx: (c) => {
+          if (!daPraTirar(c)) return X.roll(0.5) ? junta('Com os números na mesa, fez sentido.', sat(c.a, 2)) : junta('Os números só pioraram a conversa.', sat(c.a, -4));
+          tira(c); UZ.Rel.change(c.a, -0.8, 'Cortado(a) do SET', { hostile: true }); const l = arte(c.a).labelId; return junta(`${n(c.a)} saiu do projeto.`, sat(c.a, -14), l && l !== eu().id ? rel(l, -8, `Corte de ${n(c.a)} no SET`) : ''); } },
+        { t: () => 'Manter o valor combinado', fx: (c) => engole(c, 'reclamou, mas gravou.') },
+      ],
+    },
+  };
   E({
-    id: 'pd_set_briga', tag: 'produtora', title: 'Ordem dos versos', weight: 3, cooldown: 14,
+    id: 'pd_set_briga', tag: 'produtora', title: (S, c) => BRIGA[c.k].titulo, weight: 3, cooldown: 14,
     cond: () => P.ativos().some((p) => p.type === 'set' && !p.brigou),
-    bind: () => { const p = P.ativos().find((x) => x.type === 'set' && !x.brigou && x.artistas.length >= 3); if (!p) return null; p.brigou = true; const l = U.shuffle(p.artistas); return { pid: p.id, a: l[0], b: l[1], npc: l[0], k: U.pick(['fecha', 'verso', 'grana']) }; },
-    text: (S, c) => ({ fecha: `Todo mundo quer fechar "${P.proj(c.pid).title}". ${n(c.a)} diz que o último verso é seu e ${n(c.b)} riu na cara.`, verso: `${n(c.a)} acha que o verso de ${n(c.b)} em "${P.proj(c.pid).title}" é indireta.`, grana: `${n(c.a)} descobriu quanto os outros recebem por "${P.proj(c.pid).title}" e quer o dobro.` })[c.k],
-    choices: [
-      { t: (S, c) => (c.k === 'grana' ? 'Pagar a diferença (R$ 1.200)' : `Dar o que ${n(c.a)} quer`), req: (S, c) => (c.k === 'grana' ? tem(1200) : true), fx: (S, c) => { const p = P.proj(c.pid); if (c.k === 'grana') { UZ.Music.spend(p, 1200, 'artistas', `Acerto com ${n(c.a)}`); return sat(c.a, 6); } p.artistas = p.artistas.filter((x) => x !== c.a).concat(c.a); if (p.artista === c.a) p.artistas = [c.a].concat(p.artistas.filter((x) => x !== c.a)); return junta(sat(c.a, 6), sat(c.b, -7)); } },
-      { t: 'Decidir no freestyle: o melhor escolhe', fx: (S, c) => { const w = arte(c.a).skill + U.rf(0, 30) > arte(c.b).skill + U.rf(0, 30) ? c.a : c.b; P.proj(c.pid).tracks.forEach((t) => { if (t.lyr != null) t.lyr = Math.min(98, t.lyr + 4); }); arte(w).resp = Math.min(99, arte(w).resp + 1); return `${n(w)} levou, e a disputa deixou a música mais forte.`; } },
-      { t: 'Cortar quem está atrapalhando', req: (S, c) => (P.proj(c.pid).artistas.length > 3 && P.proj(c.pid).artista !== c.a) || 'O SET ficaria pequeno demais', fx: (S, c) => { const p = P.proj(c.pid); p.artistas = p.artistas.filter((x) => x !== c.a); UZ.Rel.change(c.a, -0.8, 'Cortado(a) do SET', { hostile: true }); const l = arte(c.a).labelId; return junta(`${n(c.a)} saiu do projeto.`, sat(c.a, -14), l && l !== eu().id ? rel(l, -8, `Corte de ${n(c.a)} no SET`) : ''); } },
-      { t: 'Seguir como estava combinado', passive: true, fx: (S, c) => { P.sat(c.a, -5); if (X.roll(0.3) && P.proj(c.pid).artistas.length > 3 && P.proj(c.pid).artista !== c.a) { P.proj(c.pid).artistas = P.proj(c.pid).artistas.filter((x) => x !== c.a); return `${n(c.a)} desistiu de participar.`; } return `${n(c.a)} engoliu seco e gravou.`; } },
-    ],
+    bind: () => { const p = P.ativos().find((x) => x.type === 'set' && !x.brigou && x.artistas.length >= 3); if (!p) return null; p.brigou = true; const l = U.shuffle(p.artistas); return { pid: p.id, a: l[0], b: l[1], npc: l[0], k: U.pick(Object.keys(BRIGA)) }; },
+    text: (S, c) => BRIGA[c.k].texto(c),
+    choices: [0, 1, 2, 3].map((i) => ({ passive: i === 3, t: (S, c) => BRIGA[c.k].ops[i].t(c), req: (S, c) => { const r = BRIGA[c.k].ops[i].req; return r ? r(c) : true; }, fx: (S, c) => (setDe(c) ? BRIGA[c.k].ops[i].fx(c) : 'O projeto já tinha acabado.') })),
   });
   E({
     id: 'pd_quebrou', tag: 'produtora', title: 'Equipamento parado', weight: 0.9, cooldown: 80,

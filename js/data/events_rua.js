@@ -134,16 +134,16 @@
 
   // ======================= NO ROLÊ =======================
   const ONDE = [
-    ['Conversa de fila de banheiro', 'Na fila você conhece {n}. Em dez minutos parece amizade antiga.'],
-    ['Dividindo a mesa', 'O lugar lotou e {n} pergunta se pode sentar na sua mesa. O papo engata.'],
-    ['Carona rachada', 'Na saída, {n} vai pro mesmo lado que você e propõe rachar o carro.'],
-    ['Isqueiro emprestado', '{n} pede um isqueiro, fica, e vocês acabam falando de música.'],
-    ['Mesma camiseta', '{n} está com a mesma camiseta que você. Impossível não comentar.'],
-    ['Perdeu os amigos', '{n} se perdeu do grupo, está sem bateria e pede pra esperar do seu lado.'],
-    ['Pastel de madrugada', 'Na barraca de pastel, {n} oferece o molho e puxa assunto.'],
-    ['Discussão de música', '{n} jura que o melhor disco do ano é outro. Você discorda. Começou.'],
-    ['Último trem', 'Vocês dois perderam o último trem. {n} ri e senta na mureta com você.'],
-    ['Cantando junto', '{n} canta a letra inteira do seu lado, sem errar uma palavra.'],
+    ['Conversa de fila de banheiro', 'Na fila você conhece {n}. Em dez minutos parece amizade antiga.', 'Voltar pra pista'],
+    ['Dividindo a mesa', 'O lugar lotou e {n} pergunta se pode sentar na sua mesa. O papo engata.', 'Terminar a bebida e sair'],
+    ['Carona rachada', 'Na saída, {n} vai pro mesmo lado que você e propõe rachar o carro.', 'Dormir no banco de trás'],
+    ['Isqueiro emprestado', '{n} pede um isqueiro, fica, e vocês acabam falando de música.', 'Pegar o isqueiro de volta e sair'],
+    ['Mesma camiseta', '{n} está com a mesma camiseta que você. Impossível não comentar.', 'Rir e seguir seu rumo'],
+    ['Perdeu os amigos', '{n} se perdeu do grupo, está sem bateria e pede pra esperar do seu lado.', 'Emprestar o carregador e sair'],
+    ['Pastel de madrugada', 'Na barraca de pastel, {n} oferece o molho e puxa assunto.', 'Comer e ir pra casa'],
+    ['Discussão de música', '{n} jura que o melhor disco do ano é outro. Você discorda. Começou.', 'Concordar só pra encerrar'],
+    ['Último trem', 'Vocês dois perderam o último trem. {n} ri e senta na mureta com você.', 'Pegar um carro sozinho(a)'],
+    ['Cantando junto', '{n} canta a letra inteira do seu lado, sem errar uma palavra.', 'Continuar curtindo o som'],
   ];
   E({ id: 'rl_dj', cat: 'musica', tag: 'role', title: 'O DJ te viu', weight: 1.3, text: () => 'O DJ aponta pra você da cabine e mostra o fone: quer saber o que tocar agora.',
     choices: [
@@ -227,7 +227,7 @@
     choices: [
       { t: 'Trocar contato', fx: (S, c) => X.fx({ rel: [[c.npc, 1.2]], well: 1 }) },
       { t: 'Apresentar seu som', fx: (S, c) => X.roll(0.6) ? X.fx({ rel: [[c.npc, 0.8]], fans: 3 }) : X.fx({ rel: [[c.npc, 0.2]] }) + '. Achou que era propaganda.' },
-      { t: 'Voltar pra pista', passive: true, fx: () => 'Foi legal enquanto durou.' } ] });
+      { t: (S, c) => ONDE[c.k || 0][2], passive: true, fx: () => 'Foi legal enquanto durou.' } ] });
   E({ id: 'rl_celular', cat: 'dinheiro', tag: 'role', title: 'Celular no chão', weight: 1, text: () => 'Você acha um celular caro perto do bar. Ninguém viu.',
     choices: [
       { t: 'Entregar na organização', fx: () => X.fx({ resp: 0.5, well: 2 }) },
@@ -285,7 +285,7 @@
     bind: () => { const l = U.sample(UZ.Mob.members(UZ.Mob.mine()).filter((c) => c.id !== 'player'), 2); return { npc: l[0].id, o: l[1].id }; }, text: (S, c) => `${X.n(c.npc)} e ${X.n(c.o)} brigaram por causa de um feat. O grupo está em silêncio.`,
     choices: [
       { t: 'Juntar os dois numa mesa', fx: (S, c) => X.roll(0.6) ? X.fx({ rel: [[c.npc, 0.5], [c.o, 0.5]], resp: 0.5 }) : X.fx({ rel: [[c.npc, -0.2], [c.o, -0.2]], well: -2 }) },
-      { t: 'Tomar um lado', fx: (S, c) => X.fx({ rel: [[c.npc, 0.8], [c.o, -0.9]] }) },
+      { t: (S, c) => `Dar razão a ${X.n(c.npc)}`, fx: (S, c) => X.fx({ rel: [[c.npc, 0.8], [c.o, -0.9]] }) },
       { t: 'Deixar resolverem', passive: true, fx: (S, c) => X.fx({ rel: [[c.npc, -0.2], [c.o, -0.2]] }) } ] });
 
   // ======================= CORRE =======================

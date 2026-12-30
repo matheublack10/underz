@@ -539,8 +539,8 @@
     bind: () => { const m = UZ.Mob.mine(); const [a, b] = U.sample(m.members, 2); return { a, b }; },
     text: (S, c) => `${X.n(c.a)} e ${X.n(c.b)} brigaram feio e exigem que você escolha um lado.`,
     choices: [
-      { t: `Ficar do lado do primeiro`, fx: (S, c) => X.fx({ rel: [[c.a, 1], [c.b, -1.5, true]] }) },
-      { t: `Ficar do lado do segundo`, fx: (S, c) => X.fx({ rel: [[c.b, 1], [c.a, -1.5, true]] }) },
+      { t: (S, c) => `Ficar do lado de ${X.n(c.a)}`, fx: (S, c) => X.fx({ rel: [[c.a, 1], [c.b, -1.5, true]] }) },
+      { t: (S, c) => `Ficar do lado de ${X.n(c.b)}`, fx: (S, c) => X.fx({ rel: [[c.b, 1], [c.a, -1.5, true]] }) },
       { t: 'Mediar e não escolher ninguém', passive: true, fx: (S, c) => X.roll(0.5) ? X.fx({ rel: [[c.a, 0.3], [c.b, 0.3]], resp: 0.5 }) + ' · Fizeram as pazes.' : X.fx({ rel: [[c.a, -0.5], [c.b, -0.5]] }) + ' · Os dois ficaram bravos com você.' },
     ],
   });
