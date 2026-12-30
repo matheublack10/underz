@@ -150,12 +150,18 @@
       t.beat = { src: 'net', q, status: 'pronto' };
       return { ok: true, msg: `Licença de beat comprada (qualidade ${q}). Barato, mas genérico.` };
     },
+    /** com que nome o projeto bate na porta de um profissional: na produtora vale o melhor entre você, os artistas dele e a casa */
+    cartaz(pj) {
+      const S = UZ.S(), a = Music.perfil(pj); if (!pj || !pj.org) return a;
+      const eu = S.player.attrs, l = (pj.artistas || []).map((id) => S.chars[id]).filter((x) => x && x.art), casa = UZ.Prod.pd().nivel * 7;
+      return { pop: Math.max(a.pop, eu.pop, casa, ...l.map((x) => UZ.Chars.artistPop(x))), resp: Math.max(a.resp, eu.resp, ...l.map((x) => x.art.resp)) };
+    },
     proAvailable(c, pj) {
-      const pr = c.pro, a = Music.perfil(pj), pop = pj && pj.org ? Math.max(a.pop, UZ.Prod.pd().nivel * 7) : a.pop;
+      const pr = c.pro, a = Music.cartaz(pj), pop = a.pop, seu = pj && pj.org ? ' Nem você nem o elenco do projeto chegaram lá.' : '';
       if (!pr) return { ok: false };
       if (UZ.Rel.level(c.id) <= -2) return { ok: false, msg: `${c.nome} não quer trabalhar com você.` };
-      if (pr.minPop && pop < pr.minPop) return { ok: false, msg: `Só trabalha com quem tem popularidade ${pr.minPop}+.` };
-      if (pr.minResp && a.resp < pr.minResp) return { ok: false, msg: `Só trabalha com quem tem respeito ${pr.minResp}+.` };
+      if (pr.minPop && pop < pr.minPop) return { ok: false, msg: `Só trabalha com quem tem popularidade ${pr.minPop}+.${seu}` };
+      if (pr.minResp && a.resp < pr.minResp) return { ok: false, msg: `Só trabalha com quem tem respeito ${pr.minResp}+.${seu}` };
       return { ok: true };
     },
     proPrice(c) {
