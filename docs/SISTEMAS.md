@@ -142,3 +142,9 @@ Os projetos da produtora ficam em `S.prodProjects` com `pj.org` e usam o mesmo `
 - `UZ.Art.avatar(look, peças, {full})` continua devolvendo texto SVG: um lugar reservado que se preenche sozinho.
 - Guarda-roupa (`js/ui/guarda.js`, aberto por CASA): mostra, veste e vende as peças; a PicadilhaStore só vende. `homes[].roupas` = quantas peças cabem; `Econ.guarda()` devolve `{ tem, cabe, cheio }` e `buyClothes` recusa quando está cheio. Mudar para um lugar menor não tira peça. As roupas da criação aparecem lá sem ocupar vaga e não se vendem.
 - Teste: `node tools/visual.js`.
+
+## Conversas do Zap (v56)
+- `js/data/conversas.js`: em `npc`, cada mensagem recebida tem as próprias respostas (`N(texto, ['o que você diz => reação | outra'], 'quando cabe')`). `segue` continua a conversa quando a fala da pessoa termina em pergunta; `quando` diz em que caso cabe cada assunto que você puxa. As regras ficam em `Media.vale` (longe, mora, som, show, post, sumiu, c1..c5...).
+- `Media.pendingFrom(id)` acha a mensagem pelo texto (`achaFala`), então saves antigos também funcionam. `Media.respostas(id)` = opções na tela; `Rel.message(id, 'responder', i)` responde com a opção i. Responder de novo no mesmo dia continua o papo sem render relação.
+- Mensagem nova do sistema: crie uma entrada em `npc` com respostas e mande com `Media.zapLine(tipo, c)`.
+- Teste: `node tools/conversas.js` (`--mostra` imprime amostras).

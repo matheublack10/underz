@@ -265,7 +265,7 @@
         const c = S.chars[id], r = UZ.Rel.get(id) || {};
         UZ.Rel.change(id, UZ.CFG.REL.roleGain * (r.dating ? 1.6 : 1.4), 'Rolê juntos');
         UZ.Rel.markSeen(id);
-        if (U.chance(0.5)) UZ.Media.zap(id, U.pick(UZ.DATA.conv.juntos), false, false, { k: 'oi' });
+        if (U.chance(0.5)) UZ.Media.zap(id, UZ.Media.zapLine('juntos', UZ.Chars.get(id)), false, false, { k: 'juntos' });
         out.push(r.dating ? `Você e ${c.nome} curtiram a noite juntos.` : `${c.nome} foi com você.`);
         // quem é da cena te apresenta gente
         if ((c.art || c.pro) && (ev.artists || []).length && U.chance(0.5)) {

@@ -137,25 +137,29 @@
       if (o.aba === undefined) o.aba = G.innerHeight < 470 ? null : 'msg'; // celular deitado: abre com a conversa à vista
       const corpo = o.aba ? APPS.zap['b_' + o.aba](id, c, r) : null;
       return h('div.afoot.zap-bandeja' + (o.aba ? '' : '.fechada'),
-        h('div.zap-abas', { role: 'group', 'aria-label': 'O que fazer com ' + c.nome }, abas.map(([k, l, ic]) => h('button.zap-aba' + (o.aba === k ? '.on' : '') + (k === 'msg' && pend && !sent ? '.aviso' : ''), {
+        h('div.zap-abas', { role: 'group', 'aria-label': 'O que fazer com ' + c.nome }, abas.map(([k, l, ic]) => h('button.zap-aba' + (o.aba === k ? '.on' : '') + (k === 'msg' && pend ? '.aviso' : ''), {
           'aria-expanded': o.aba === k ? 'true' : 'false',
           onclick: (e) => { const a = e.currentTarget.closest('.abody'); o.rolar = !!a && a.scrollHeight - a.scrollTop - a.clientHeight < 40; o.aba = o.aba === k ? null : k; o.abriu = Date.now(); Phone.redraw(); },
         }, icon(ic), h('span', l)))),
         corpo ? h('div.zap-gaveta' + (o.abriu && Date.now() - o.abriu < 400 ? '.abriu' : ''), { 'data-rola': 'gaveta-' + o.aba }, corpo) : null);
     },
     b_msg(id, c, r) {
-      const R = UZ.Rel, s = S(), lv = R.level(id), sent = R.talkedToday(id), pend = UZ.Media.pendingFrom(id);
+      const R = UZ.Rel, s = S(), o = st.opt, lv = R.level(id), sent = R.talkedToday(id), pend = UZ.Media.pendingFrom(id);
       const lim = UZ.CFG.ENERGY.freeLimits.mensagens, usadas = s.daily.msgCount || 0, cheio = !sent && usadas >= lim;
       if (lv < -1) return [h('div.zap-trava', icon('cadeado'), h('span', h('b', 'Sem clima pra conversa'), `${c.nome} não quer papo com você. Em "Mais" dá pra pedir desculpas.`))];
-      const say = (t) => {
-        const res = R.message(id, t);
+      const say = (t, i) => {
+        const res = R.message(id, t, i);
         if (!res.ok) return UI.toast(res.msg, 'bad');
-        UZ.Game.save();
+        UZ.Game.save(); o.muda = false;
+        if (res.segue) return Phone.redraw();
         if (t === 'flerte') UI.toast(res.msg, res.gain > 0 ? 'good' : res.gain < 0 ? 'bad' : '');
         else if (res.ignorou) UI.toast(`${c.nome} visualizou e não respondeu.`, 'bad');
-        else UI.toast(res.gain > 0 ? `${c.nome} respondeu.` : res.gain < 0 ? 'Clima frio.' : 'Conversa sem efeito.', res.gain > 0 ? 'good' : '');
+        else if (res.gain <= 0) UI.toast(res.gain < 0 ? 'Clima frio.' : 'Conversa sem efeito.'); // a resposta já está na conversa
         Phone.redraw();
       };
+      // tem mensagem esperando: você escolhe o que responder
+      if (pend && (sent || !cheio) && !(o.muda && !sent)) return [h('div.zap-resps', { role: 'group', 'aria-label': 'Escolha sua resposta' }, UZ.Media.respostas(id).map((t, i) => h('button.zap-resp', { onclick: () => say('responder', i) }, t))),
+        sent ? null : h('button.zap-muda', { onclick: () => { o.muda = true; Phone.redraw(); } }, 'Mudar de assunto')];
       const tl = TONS.slice();
       const tf = R.travaFlerte(id);
       if (tf !== false) tl.push(['flerte', r.dating ? 'Mimar' : 'Flertar', tf ? 'cadeado' : 'heart']);
@@ -164,7 +168,7 @@
         : cheio ? h('div.zap-trava', icon('cadeado'), h('span', h('b', 'Chega de celular por hoje'), `Você já conversou com ${lim} pessoas. Amanhã você responde o resto.`))
           : null;
       return [aviso,
-        pend && !off ? h('button.btn.red.block.zap-resp', { onclick: () => say('responder') }, icon('send'), 'Responder') : null,
+        pend && !off ? h('button.zap-muda', { onclick: () => { o.muda = false; Phone.redraw(); } }, 'Voltar para a resposta') : null,
         off ? null : h('div.zap-tons.n' + tl.length, tl.map(([t, l, ic]) => t === 'flerte' && tf ? h('button.zap-tom.off', { 'aria-disabled': 'true', onclick: () => UI.toast(`${c.nome}: ${tf.charAt(0).toLowerCase() + tf.slice(1)}.`) }, icon(ic), h('span', l, h('small', tf))) : h('button.zap-tom' + (t === 'flerte' ? '.amor' : ''), { onclick: () => say(t) }, icon(ic), h('span', l)))),
         off ? null : h('span.sr', `${usadas} de ${lim} conversas hoje`)];
     },

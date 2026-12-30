@@ -299,9 +299,9 @@
       }
       // família e parceiro(a) reagem
       const par = UZ.Rel.partner();
-      if (par && U.chance(0.6)) { UZ.Rel.change(par.id, -0.5, 'Preocupação com a briga', { silent: true }); UZ.Media.zap(par.id, 'Briga? Sério? Você podia ter se machucado feio.', false, true); }
+      if (par && U.chance(0.6)) { UZ.Rel.change(par.id, -0.5, 'Preocupação com a briga', { silent: true }); UZ.Media.zap(par.id, 'Briga? Sério? Você podia ter se machucado feio.', false, true, { k: 'briga' }); }
       const mae = UZ.Rel.contacts().find((x) => x.c.sub === 'mãe');
-      if (mae && ctx.public && U.chance(0.5)) UZ.Media.zap(mae.id, 'Vi um vídeo seu brigando. Não te criei pra isso.', false, true);
+      if (mae && ctx.public && U.chance(0.5)) UZ.Media.zap(mae.id, 'Vi um vídeo seu brigando. Não te criei pra isso.', false, true, { k: 'briga' });
       UZ.Attr.recalc();
       return { ok: true, msg: out.join(' ') };
     },

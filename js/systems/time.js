@@ -110,7 +110,7 @@
         case 'role':
           ((e.data && e.data.with) || []).forEach((id) => {
             UZ.Rel.change(id, cancelled && e.day - S.time.day >= 2 ? -0.2 : -0.8, cancelled ? 'Desmarcou o rolê' : 'Deu bolo no rolê');
-            UZ.Media.zap(id, cancelled ? 'Ah, desmarcou? Beleza então...' : U.pick(UZ.DATA.conv.bolo), false, true, { k: 'oi' });
+            UZ.Media.zap(id, UZ.Media.zapLine(cancelled ? 'desmarcou' : 'bolo', UZ.Chars.get(id)), false, true, { k: cancelled ? 'desmarcou' : 'bolo' });
           });
           break;
         default: break;

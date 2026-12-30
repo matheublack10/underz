@@ -13,6 +13,7 @@
   const PAGES = ['Cena Paulista', 'Rap na Veia', 'Hype SP', 'Underground Diário', 'Fofoca da Cena'];
 
   const CV = () => UZ.DATA.conv;
+  let banco = null; // mensagens dos NPCs viradas em padrões, montado na primeira consulta
   // apelido de fã gerado (variedade grande sem lista fixa)
   const fanNick = () => (U.chance(0.35) ? U.pick(FAN_NICKS) : '@' + U.pick(CV().nickA) + U.pick(CV().nickB));
   // como o jogador chama/é chamado pela família
@@ -66,23 +67,38 @@
     /** contexto de placeholders para um NPC */
     ctx(c, more) {
       const S = UZ.S(), p = S.player;
-      const arts = UZ.Chars.activeArtists ? UZ.Chars.activeArtists() : [];
-      const a = arts.length ? U.pick(arts).nome : 'alguém', b = arts.length ? U.pick(arts).nome : 'outro alguém';
+      const arts = (UZ.Chars.activeArtists ? UZ.Chars.activeArtists() : []).filter((x) => !c || x.id !== c.id);
+      const xa = arts.length ? U.pick(arts) : null, xb = arts.length > 1 ? U.pick(arts.filter((x) => x !== xa)) : null;
+      const a = xa ? xa.nome : 'alguém', b = xb ? xb.nome : 'outra pessoa';
       return Object.assign({ p: p.artName, pn: (p.nome || p.artName).split(' ')[0], n: c ? c.nome : '', f: c ? famWord(c) : '', a, b, z: UZ.DATA.zones[p.zone] ? UZ.DATA.zones[p.zone].nome : 'quebrada' }, more || {});
     },
+    /** a frase cabe agora? regras separadas por espaço: longe/mora (família), som, show, post, sumiu, anonimo, antigo, trampo, c1..c5 (corações); 'nunca' = só o sistema manda */
+    vale(se, c, mais) {
+      if (!se) return true;
+      const S = UZ.S(), p = S.player, dia = S.time.day, u = p.last || {}, th = (c && S.zap[c.id]) || [];
+      const mora = !!c && c.role === 'familia' && p.homeId === 'h_familia';
+      const tem = Object.assign({
+        nunca: false, longe: !mora, mora, som: UZ.Music.playerSongs().length > 0, show: u.show != null, post: u.post > 0 && dia - u.post <= 5,
+        sumiu: !th.length || dia - th[th.length - 1].d >= 7, anonimo: p.attrs.pop < 50, antigo: !!c && (c.role === 'amigo' || c.role === 'familia'),
+        trampo: !!c && !c.art && (c.role === 'amigo' || c.sub === 'fã da cena'), estuda: !!c && c.sub === 'estudante', artista: !!c && !!c.art,
+        comum: !!c && !(c.art && c.art.fans > 50000),
+      }, mais);
+      return se.split(' ').every((k) => (/^c\d$/.test(k) ? !!c && UZ.Rel.level(c.id) >= +k[1] : tem[k]));
+    },
     zapLine(kind, c) {
-      const L = CV().npc[kind] || CV().npc.oi;
+      const L = (CV().npc[kind] || CV().npc.oi).filter((x) => Media.vale(x.se, c));
       // não repete o que essa pessoa mandou nas últimas mensagens
       const recent = c ? (UZ.S().zap[c.id] || []).slice(-8).map((x) => x.t) : [];
-      const cx = Media.ctx(c);
-      const opts = L.map((t) => U.tpl(t, cx)).filter((t) => !recent.includes(t));
-      return opts.length ? U.pick(opts) : U.tpl(L, cx);
+      const cx = Media.ctx(c), opts = L.map((x) => U.tpl(x.t, cx)).filter((t) => !recent.includes(t));
+      return opts.length ? U.pick(opts) : U.tpl((L[0] || CV().npc.oi[2]).t, cx);
     },
-    /** tempero de personalidade: quem tem humor ri, quem é esquentado é seco */
-    flavor(c, text, mood) {
+    /** tempero de personalidade: riso só em conversa leve (leve = true), coração só com quem é próximo */
+    flavor(c, text, mood, leve) {
       const t = (c && c.traits) || {};
-      if (mood !== 'f' && t.humor > 0.62 && !/k{3,}|😂|\?$/i.test(text) && U.chance(0.45)) text += U.pick([' kkkk', ' KKKKK', ' 😂', ' kkkkkkk']);
-      if (mood === 'q' && t.generosity > 0.7 && !/❤|\?$/.test(text) && U.chance(0.25)) text += ' ❤';
+      if (/\?$/.test(text)) return text;
+      if (leve && mood !== 'f' && t.humor > 0.62 && !/k{3,}|haha|[😂❤]/iu.test(text) && U.chance(0.45)) return text + U.pick([' kkkk', ' KKKKK', ' 😂', ' kkkkkkk']);
+      const r = c && rel(c.id);
+      if (mood === 'q' && c && (c.role === 'familia' || (r && r.dating)) && t.generosity > 0.7 && !/❤|k{3,}/i.test(text) && U.chance(0.25)) text += ' ❤';
       return text;
     },
     /** clima da conversa: q (próximo), n (neutro), f (frio) */
@@ -95,33 +111,32 @@
     topic(id, tone) {
       const S = UZ.S(), p = S.player, c = UZ.Chars.get(id), r = rel(id) || {};
       const C = CV(), pool = [];
-      const add = (list, w = 1) => (list || []).forEach((t) => pool.push({ t, w }));
+      const add = (list, w = 1) => (list || []).forEach((t) => { if (Media.vale(C.quando[t.me], c)) pool.push({ t, w }); });
       const parent = c.role === 'familia' && (c.sub === 'mãe' || c.sub === 'pai');
       const sibling = c.role === 'familia' && !parent;
       if (r.dating) add(C.partner[tone], 3);
       if (parent) add(C.family[tone], 3);
-      if (sibling) { add(C.sibling[tone], 2); add(C.family[tone] && tone !== 'zoeira' ? C.family[tone].slice(0, 1) : []); }
+      if (sibling) { add(C.sibling[tone], 2);  }
       if (c.pro && tone === 'musica') add(C.pro.musica, 3);
       if (c.art && tone === 'musica') add(C.artist.musica, 3);
       if (c.battleFriend && tone === 'musica') add(C.battle.musica, 3);
       if (!parent) add(C.topics[tone], r.dating || c.pro ? 0.4 : 1);
       // contexto real da carreira/vida
-      const ctx = {};
       const mine = UZ.Music.playerSongs()[0];
-      if (tone === 'musica' && mine && S.time.day - mine.r <= 21) { pool.push({ t: mine.q < 42 && UZ.Rel.level(id) >= 3 ? C.ctx.meuLancamentoFraco : C.ctx.meuLancamento, w: 4 }); ctx.s = mine.t; }
+      if (tone === 'musica' && mine && S.time.day - mine.r <= 21) { pool.push({ t: mine.q < 42 && UZ.Rel.level(id) >= 3 ? C.ctx.meuLancamentoFraco : C.ctx.meuLancamento, w: 4, ctx: { s: mine.t } }); }
       if (tone === 'musica' && c.art) {
         const theirs = Object.values(S.songs).filter((s) => s.a === id && S.time.day - s.r <= 21).sort((x, y) => y.r - x.r)[0];
-        if (theirs) { pool.push({ t: C.ctx.lancamentoDele, w: 4 }); ctx.s = ctx.s || theirs.t; if (!mine || S.time.day - mine.r > 21) ctx.s = theirs.t; }
+        if (theirs) pool.push({ t: C.ctx.lancamentoDele, w: 4, ctx: { s: theirs.t } });
       }
       if (tone === 'papo' && p.last && p.last.show != null && S.time.day - p.last.show <= 5) pool.push({ t: C.ctx.showRecente, w: 2 });
       if ((tone === 'apoio' || tone === 'papo') && p.money < 0 && (c.role === 'familia' || UZ.Rel.level(id) >= 3)) pool.push({ t: C.ctx.dividas, w: 2 });
       if (tone === 'papo' && S.flags.lastBattleWin != null && S.time.day - S.flags.lastBattleWin <= 3) pool.push({ t: C.ctx.batalhaVenceu, w: 3 });
       // evita repetir o mesmo assunto recente com a mesma pessoa
       const recent = (S.zap[id] || []).filter((m) => m.me).slice(-4).map((m) => m.t);
-      let cand = pool.filter((x) => !recent.includes(U.tpl(x.t.me, Media.ctx(c, ctx)).replace(/{w+}/g, '')));
+      let cand = pool.filter((x) => !recent.some((t) => t.endsWith(U.tpl(x.t.me, Media.ctx(c, x.ctx)))));
       if (!cand.length) cand = pool;
       const pick = U.pickW(cand, (x) => x.w) || { t: C.topics.papo[0] };
-      return { t: pick.t, ctx };
+      return { t: pick.t, ctx: pick.ctx };
     },
     /** monta a troca de mensagens: sua fala + resposta coerente com o assunto */
     convo(id, tone, gain) {
@@ -130,23 +145,33 @@
       const { t, ctx } = Media.topic(id, tone);
       const cx = Media.ctx(c, ctx);
       const me = U.tpl(t.me, cx);
-      const reply = Media.flavor(c, U.tpl(t[md] && t[md].length ? t[md] : t.n, cx), md);
+      const reply = Media.flavor(c, U.tpl(t[md] && t[md].length ? t[md] : t.n, cx), md, tone === 'zoeira');
       return { me, reply, mood: md };
     },
-    /** resposta a uma mensagem que o NPC mandou */
-    replyTo(id, k, gain) {
-      const c = UZ.Chars.get(id), md = Media.mood(id, gain);
-      const R = CV().reply[k] || CV().reply.oi;
-      const cx = Media.ctx(c);
-      return { me: U.tpl(R.me, cx), reply: Media.flavor(c, U.tpl(R[md] && R[md].length ? R[md] : R.n, cx), md), mood: md };
+    /** acha no banco a mensagem que a pessoa mandou: { ops: suas respostas, cx, segue } (null = não pede resposta) */
+    achaFala(m) {
+      const C = CV();
+      if (!banco) {
+        const re = (t) => new RegExp('^' + t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, '(.+?)') + '$'), nomes = (t) => (t.match(/\{\w+\}/g) || []).map((x) => x.slice(1, -1));
+        banco = Object.values(C.npc).flat().map((x) => ({ re: re(x.t), nomes: nomes(x.t), ops: x.ops }));
+        Object.entries(C.segue).forEach(([t, ops]) => banco.push({ re: re(t), nomes: nomes(t), ops, segue: true }));
+      }
+      for (const x of banco) { const r = x.re.exec(m.t); if (r) { const cx = {}; x.nomes.forEach((n, i) => { cx[n] = r[i + 1]; }); return { ops: x.ops, segue: !!x.segue, cx }; } }
+      return m.k && (C.npc[m.k] || C.geral) && m.k !== 'convite' ? { ops: C.geral, cx: {} } : null;
     },
-    /** mensagem do NPC ainda sem resposta (últimos 4 dias) */
+    /** última mensagem da pessoa ainda sem resposta (até 4 dias; pergunta no fim da conversa, só no mesmo dia) */
     pendingFrom(id) {
-      const S = UZ.S(), th = S.zap[id] || [];
-      const last = th[th.length - 1];
-      if (!last || last.me || !last.k || last.inv || last.answered) return null;
-      if (S.time.day - last.d > 4) return null;
-      return last;
+      const S = UZ.S(), th = S.zap[id] || [], last = th[th.length - 1];
+      if (!last || last.me || last.inv || last.answered || S.time.day - last.d > 4) return null;
+      const f = Media.achaFala(last);
+      return f && !(f.segue && last.d !== S.time.day) ? Object.assign(f, { msg: last }) : null;
+    },
+    /** o que você pode responder à mensagem pendente */
+    respostas(id) { const c = UZ.Chars.get(id), p = Media.pendingFrom(id); return p ? p.ops.map((o) => U.tpl(o.me, Media.ctx(c, p.cx))) : []; },
+    /** você escolhe a resposta i (sem i, sorteia) e a pessoa reage a ela */
+    replyTo(id, pend, i, gain) {
+      const c = UZ.Chars.get(id), md = Media.mood(id, gain), o = pend.ops[i] || U.pick(pend.ops), cx = Media.ctx(c, pend.cx);
+      return { me: U.tpl(o.me, cx), reply: md === 'f' ? U.pick(['Ok.', 'Tá.', 'Sei.']) : Media.flavor(c, U.tpl(o.re, cx), md), mood: md };
     },
 
     // ---------- Socialgram ----------

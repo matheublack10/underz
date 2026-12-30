@@ -166,7 +166,7 @@
         const pool = C.flerte.filter((t) => !recent.includes(U.tpl(t.me, cx)));
         const t = U.pick(pool.length ? pool : C.flerte);
         UZ.Media.zap(id, U.tpl(t.me, cx), true);
-        UZ.Media.zap(id, UZ.Media.flavor(c, U.tpl(t[md], cx), md), false);
+        UZ.Media.zap(id, UZ.Media.flavor(c, U.tpl(t[md], cx), md, true), false);
         r.flags = r.flags || {};
         let gain = 0;
         if (md === 'q') { gain = 0.16; Rel.rolouClima(id); Rel.change(id, gain, 'Rolou um clima'); UZ.Attr.change('well', 1.5, 'Flerte correspondido'); }
@@ -178,7 +178,7 @@
       if (partner && partner.id !== id && U.chance(0.2)) {
         Rel.change(partner.id, -1.2, 'Viu você flertando com outra pessoa', { hostile: true });
         UZ.Attr.change('well', -4, 'Ciúmes');
-        UZ.Media.zap(partner.id, U.pick(['Quem é essa pessoa que você tá de papinho?', 'Vi a conversa. Sério mesmo?', 'Achei que a gente tinha algo sério...']), false, true, { k: 'amor' });
+        UZ.Media.zap(partner.id, UZ.Media.zapLine('flagra', partner.c), false, true, { k: 'flagra' });
         out.msg += ` ${partner.c.nome} descobriu o flerte.`;
       }
       Rel.touch(id);
@@ -191,30 +191,37 @@
       if (!c.art || c.role === 'familia' || lv >= 4 || r.dating) return 0;
       return U.clamp(0.16 + (UZ.Chars.artistPop(c) - UZ.S().player.attrs.pop) / 65 - Math.max(0, lv) * 0.1 + (lv < 0 ? 0.25 : 0), 0, 0.88);
     },
-    message(id, tone = 'papo') {
+    message(id, tone = 'papo', i) {
       const S = UZ.S(), c = UZ.Chars.get(id);
       Rel.ensure(id);
       const d = S.daily;
       d.msg = d.msg || {}; d.msgCount = d.msgCount || 0;
+      const pend = UZ.Media.pendingFrom(id), resp = tone === 'responder';
+      if (resp && !pend) return { ok: false, msg: 'Não tem mensagem pendente.' };
+      // responder de novo no mesmo dia continua a conversa, sem render de novo
+      if (resp && d.msg[id]) {
+        const ex = UZ.Media.replyTo(id, pend, i, 0); pend.msg.answered = true;
+        UZ.Media.zap(id, ex.me, true); UZ.Media.zap(id, ex.reply, false);
+        return { ok: true, gain: 0, segue: true, reply: ex.reply };
+      }
       if (d.msg[id]) return { ok: false, msg: `Vocês já conversaram hoje. Amanhã tem mais assunto com ${c.nome}.` };
       if (d.msgCount >= UZ.CFG.ENERGY.freeLimits.mensagens) return { ok: false, msg: 'Chega de celular por hoje. Amanhã você responde o resto.' };
       if (tone === 'flerte') return Rel.flirt(id);
-      const pend = tone === 'responder' ? UZ.Media.pendingFrom(id) : null;
-      if (tone === 'responder' && !pend) return { ok: false, msg: 'Não tem mensagem pendente.' };
       const lv = Rel.level(id);
       let gain;
       // artista grande nem sempre responde quem está começando
-      if (!pend && U.chance(Rel.ignora(id))) {
+      const muda = pend && !resp ? 'Mudando de assunto... ' : ''; // deixou a pergunta da pessoa no ar
+      if (!resp && U.chance(Rel.ignora(id))) {
         d.msg[id] = true; d.msgCount++;
-        UZ.Media.zap(id, UZ.Media.convo(id, tone, 0).me, true, false, { visto: 1 });
+        UZ.Media.zap(id, muda + UZ.Media.convo(id, tone, 0).me, true, false, { visto: 1 });
         return { ok: true, gain: 0, ignorou: true };
       }
-      if (lv >= 0) gain = R().msgGain * (pend ? 1.25 : Rel.match(c, tone)) * (lv >= 4 ? 0.6 : 1);
+      if (lv >= 0) gain = R().msgGain * (resp ? 1.25 : Rel.match(c, tone)) * (lv >= 4 ? 0.6 : 1);
       else gain = tone === 'apoio' ? 0.05 : -0.1;
       d.msg[id] = true; d.msgCount++;
-      const ex = pend ? UZ.Media.replyTo(id, pend.k, gain) : UZ.Media.convo(id, tone, gain);
-      if (pend) pend.answered = true;
-      UZ.Media.zap(id, ex.me, true);
+      const ex = resp ? UZ.Media.replyTo(id, pend, i, gain) : UZ.Media.convo(id, tone, gain);
+      if (pend) pend.msg.answered = true;
+      UZ.Media.zap(id, muda + ex.me, true);
       UZ.Media.zap(id, ex.reply, false);
       if (gain) Rel.change(id, gain, null, { silent: gain > 0 });
       Rel.touch(id);
@@ -248,8 +255,8 @@
       if (U.chance(Rel.ignora(id) * 0.8)) { const th = S.zap[id]; th[th.length - 1].visto = 1; return { ok: true, yes: false, ignorou: true, text: '', nome: c.nome }; }
       const yes = performer || U.chance(Rel.inviteChance(id, ev));
       const parent = c.role === 'familia' && (c.sub === 'mãe' || c.sub === 'pai');
-      const ans = performer ? U.pick(C.yesPerformer) : yes ? U.pick(C.yes) : Rel.level(id) < 0 ? U.pick(C.noCold) : parent ? U.pick(C.noParent) : U.pick(C.no);
-      UZ.Media.zap(id, UZ.Media.flavor(c, ans, yes ? 'q' : 'n'), false);
+      const ans = performer ? U.pick(C.yesPerformer) : yes ? U.pick(C.yes) : Rel.level(id) < 0 ? U.pick(C.noCold) : parent ? U.pick(C.noParent) : U.tpl(U.pick(C.no.filter((x) => UZ.Media.vale(x[1], c, { hoje: ev.day === S.time.day, pago: ev.price > 0 })))[0], cx);
+      UZ.Media.zap(id, UZ.Media.flavor(c, ans, yes ? 'q' : 'n', yes), false);
       Rel.touch(id);
       return { ok: true, yes, performer, text: ans, nome: c.nome };
     },
@@ -280,7 +287,7 @@
       }
       msg.inv.st = 'aceito';
       UZ.Media.zap(id, U.pick(C.acceptMe), true);
-      UZ.Media.zap(id, UZ.Media.flavor(c, U.pick(C.acceptNpc), 'q'), false);
+      UZ.Media.zap(id, UZ.Media.flavor(c, U.pick(C.acceptNpc), 'q', true), false);
       Rel.touch(id);
       return { ok: true, msg: `Combinado: ${ev.nome} com ${c.nome}, ${U.fmtDate(ev.day, { short: true })}. Está na sua agenda.` };
     },
@@ -440,8 +447,9 @@
         const S = UZ.S(), p = S.player;
         if (Rel.pendingInvite(id)) return;
         const parent = c.role === 'familia' && (c.sub === 'mãe' || c.sub === 'pai');
-        const kinds = [['oi', 2]];
+        const kinds = [['oi', 2]], mora = parent && p.homeId === 'h_familia';
         if (parent) kinds.push(['familia', 4]);
+        if (mora) kinds.push(['mora', 3]);
         if (c.role === 'familia' && !parent) kinds.push(['irmao', 3]);
         if (parent && p.money < 0) kinds.push(['conselho', 3]);
         if (r.dating) kinds.push(['amor', 5]);
