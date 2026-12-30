@@ -58,6 +58,7 @@
       eventLog: {},
       charts: { week: [], artists: [], lastWeek: -1, history: {} },
       awards: [],
+      canal: UZ.YouClip ? UZ.YouClip.vazio() : {}, // seu canal no YouClip
       trends: { genre: {}, theme: {}, label: '' },
       history: [],
       stats: {},

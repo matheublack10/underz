@@ -173,3 +173,9 @@ Referência em 3 anos: equilibrado no nível 9 e 4º lugar; vídeo no nível 6 e
 - **Valores dos acontecimentos**: `valor()` no evento fixa `ctx.v`. `EX.fama(v, força)` acompanha a influência, `EX.bolso(v)` acompanha o dinheiro.
 - **Repetição**: `EVENTS.cansa` reduz o peso de quem já apareceu; eventos de rua descansam 65 dias.
 - **Produtora**: começa com R$ 15 mil em caixa, `PROD.carencia` 90 dias sem aluguel, `PROD.reserva` é a quantia sugerida na tela.
+
+## v51: YouClip (`YOUCLIP`)
+- Todo clipe pronto entra sozinho (`Music.makeSong`, `clipDelivered`). Vive em `song.yc`; o canal do jogador em `S.canal`. Artistas da cena gravam conforme `npc`.
+- Visualizações do dia: streams do dia × `segue` × qualidade, mais a estreia (`fas`, `pico`, `cai`) e a recomendação de clipes antigos (`cauda`).
+- Anúncios: pedido com 1.000 inscritos e 1.500 horas, 5 dias de análise. Paga `rpm` por mil visualizações conforme qualidade, tema, mês e quantidade de anúncios, nunca abaixo de `rpmMin` (Musicton: R$ 18 por mil). Cai dia 21, a partir de R$ 100. Gravadora leva a mesma fatia e abate adiantamento.
+- Clipe do elenco da produtora rende para a casa pela mesma fatia do contrato.

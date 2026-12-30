@@ -95,7 +95,7 @@
       if (pd.caixa > 9000 && U.chance(0.1 + t.com * 0.14)) { const c = U.pickW(el, (x) => 1 + x.art.buzz), v = Math.min(pd.caixa * 0.06, 14000); pd.caixa -= v; c.art.buzz = Math.min(20, (c.art.buzz || 0) + 2.5); c.art.fans += Math.pow(v, 0.74) * 1.6 * UZ.Attr.fanSat(c.art.fans, true); }
       if (el.length >= 2 && day - (pd.set || -999) > 110 && U.chance(0.05 + t.art * 0.03)) IA.fazSet(o, el, day);
       if (pd.caixa > 15000 && U.chance(0.02 + t.risco * 0.03)) IA.evento(o, el, day);
-      if (U.chance(0.06)) { const c = U.pick(el), m = Object.values(s.songs).filter((x) => x.a === c.id && day - x.r < 60 && !x.clip).sort((a, b) => b.r - a.r)[0]; if (m && pd.caixa > 6000) { pd.caixa -= 3500; m.clip = Math.round(U.clamp(pd.equip + U.rf(-8, 8), 10, 97)); m.pk *= 1 + m.clip / 260; IA.xp(o, 10); UZ.Media.post({ author: c.id, text: `Clipe de "${m.t}" no ar!`, kind: 'divulgacao', song: m.id }); } }
+      if (U.chance(0.06)) { const c = U.pick(el), m = Object.values(s.songs).filter((x) => x.a === c.id && day - x.r < 60 && !x.clip && !x.yc).sort((a, b) => b.r - a.r)[0]; if (m && pd.caixa > 6000) { pd.caixa -= 3500; m.clip = Math.round(U.clamp(pd.equip + U.rf(-8, 8), 10, 97)); m.pk *= 1 + m.clip / 260; UZ.YouClip.publica(m, m.clip); IA.xp(o, 10); UZ.Media.post({ author: c.id, text: `Clipe de "${m.t}" no ar!`, kind: 'divulgacao', song: m.id }); } }
     },
     xp: (o, v) => P().ganhaXp(v, o),
     fazSet(o, el, day) {

@@ -628,6 +628,11 @@
       pd.areceber += v; if (k) k.rec += v;
       if (pj) { pj.tot = (pj.tot || 0) + tot; pj.rec += v; while (pj.mk < K().marcos.length && pj.tot >= K().marcos[pj.mk][0]) { Prod.ganhaXp(K().marcos[pj.mk][1]); pj.mk++; } }
     },
+    /** anúncios do YouClip em clipe do elenco: a casa fica com a mesma fatia que tem na música */
+    clipe(s, v) {
+      const pd = Prod.pd(), k = pd.contratos[s.a], pe = s.pe != null ? s.pe : k ? k.fatia * (s.r >= k.ini - 1 ? 1 : 0.5) : 0, pj = s.p && S().prodProjects[s.p];
+      pd.areceber += v * pe; if (k) k.rec += v * pe; if (pj) pj.rec += v * pe;
+    },
     /** lançamentos e compromissos que vêm pela frente */
     calendario() {
       const pd = Prod.pd(), d = hoje(), l = [];
@@ -708,7 +713,7 @@
       if (wd === 1) Prod.semanal(day);
       if (dom === 1) { if (Prod.aluguel(day)) Prod.tx(-Prod.aluguel(day), 'aluguel', 'Aluguel e contas', 'alu_' + day); const m = Prod.custos().l.find((x) => x[0] === 'Manutenção'); if (m) Prod.tx(-m[1], 'manutencao', 'Manutenção', 'man_' + day); Prod.mensal(day); }
       if (dom === 5) pd.func.slice().forEach((f) => Prod.tx(-f.sal, 'salarios', `Salário de ${f.nome}`, 'sal_' + f.id + '_' + day));
-      if (dom === 15 && pd.areceber >= 1) { const v = Math.floor(pd.areceber); pd.areceber -= v; Prod.tx(v, 'streaming', 'Parte da produtora nos streams', 'str_' + day); }
+      if (dom === 15 && pd.areceber >= 1) { const v = Math.floor(pd.areceber); pd.areceber -= v; Prod.tx(v, 'streaming', 'Parte da produtora em streams e clipes', 'str_' + day); }
       // aperto no caixa
       if (pd.caixa < 0) {
         pd.vermelho++;

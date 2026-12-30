@@ -398,8 +398,8 @@
       // clipe entregue após o lançamento: dá um novo impulso
       if (pj.status === 'lancado') {
         const s = UZ.S().songs[pj.songIds[0]];
-        if (s) { s.pk *= 1 + pj.clip.q / 260; s.clip = pj.clip.q; s.r2 = UZ.S().time.day; }
-        UZ.Media.post({ author: pj.org ? pj.artista : 'player', text: `Clipe de "${pj.title}" no ar!`, kind: 'divulgacao' });
+        if (s) { s.pk *= 1 + pj.clip.q / 260; s.clip = pj.clip.q; s.r2 = UZ.S().time.day; UZ.YouClip.publica(s, pj.clip.q); }
+        UZ.Media.post({ author: pj.org ? pj.artista : 'player', text: `Clipe de "${pj.title}" no ar no YouClip!`, kind: 'divulgacao' });
       }
       UZ.Media.note('carreira', `Clipe de "${pj.title}" pronto (qualidade ${pj.clip.q}).`, { tone: 'good' });
     },
@@ -543,6 +543,7 @@
         s.rad = { s: o.r + U.ri(1, 5), u: o.r + 20, a: Math.round(U.rf(1500, 6000) * Math.pow(o.q / 80, 2)) };
       }
       S.songs[id] = s;
+      if (s.clip) UZ.YouClip.publica(s, s.clip); // com clipe pronto, ele entra sozinho no YouClip
       return s;
     },
 
@@ -564,8 +565,10 @@
         const age = S.time.day - day;
         s.tot = Math.round(s.pk * Music.appeal(s) * U.rf(5, 9) + a.fans * 0.03 * Math.max(0, age));
         s.rad = null;
+        UZ.YouClip.npc(s, c, true);
         return s;
       }
+      UZ.YouClip.npc(s, c);
       // recepção
       a.resp = U.clamp(a.resp + U.clamp((q - (30 + a.resp * 0.45)) / 15, -2, 2.5), 0, 99);
       a.buzz = (a.buzz || 0) + (alb ? 5 : 2);

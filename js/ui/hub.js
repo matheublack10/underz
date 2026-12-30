@@ -11,7 +11,7 @@
   let root = null, reg = {}, chaves = {};
   let grana = null, granaAnim = 0, energia = null, vistas = null, base = 0, vigia = null;
   const LOCAL = { familia: 'Casa da família', republica: 'República', kitnet: 'Kitnet', apto: 'Apartamento', apto_bom: 'Apartamento', loft: 'Loft', cobertura: 'Cobertura', casa: 'Casa', sobrado: 'Sobrado', mansao: 'Mansão' };
-  const ICONE = { zap: 'chat', agenda: 'cal', sistema: 'star', carreira: 'mic', noticias: 'news', musicton: 'music', socialgram: 'camera' };
+  const ICONE = { zap: 'chat', agenda: 'cal', sistema: 'star', carreira: 'mic', noticias: 'news', musicton: 'music', youclip: 'play', socialgram: 'camera' };
 
   // ---------- glifos do HUD: sólidos, com partes que se mexem no hover (.vz = vazado, pega a cor do fundo) ----------
   const engrenagem = (() => {

@@ -125,6 +125,8 @@
       if (T.persona) UZ.Attr.persona(T.persona, 1.6);
       let plays = 0;
       if (T.empurra) (al ? al.songIds.map((x) => s.songs[x]) : [som]).filter(Boolean).forEach((x) => { if (s.daily['promo_' + x.id]) return; s.daily['promo_' + x.id] = 1; x.pk = Math.round(x.pk * T.empurra + 12); plays += Social.empurra(x, dim); });
+      const vistos = clipado ? UZ.YouClip.divulga(clipado, dim) : 0;
+      if (vistos) diz.push(`Uns ${U.num(vistos)} seguidores foram ver o clipe.`);
       if (plays) diz.push(`Seus seguidores deram ${U.num(plays)} plays.`);
 
       if (id === 'amigo') {

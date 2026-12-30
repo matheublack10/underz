@@ -93,7 +93,7 @@
           h('div', h('h3.car-tit', 'Saldo'), h('b.car-num', U.money(p.money))),
           neg ? h('div.car-divida', h('div.car-uso', { role: 'img', 'aria-label': `${Math.round(uso * 100)}% do limite usado` }, h('i', { style: { transform: `scaleX(${uso})` } })),
             h('div.car-uso-leg.mono', h('span', Math.round(uso * 100) + '% do cheque especial'), h('span', `juros no dia 1: ${U.money(Math.abs(Math.round(Math.max(p.money, E.interestCap) * E.overdraftInterest)))}`))) : null,
-          UI.nums([['Patrimônio', U.money(UZ.Econ.netWorth())], ['Royalties, dia 15', U.money(Math.round(p.royaltyPending || 0))], ['Limite do cheque especial', U.money(Math.abs(E.creditLimit))],
+          UI.nums([['Patrimônio', U.money(UZ.Econ.netWorth())], ['Royalties, dia 15', U.money(Math.round(p.royaltyPending || 0))], UZ.YouClip.canal().estado === 'ativo' ? ['YouClip, dia ' + UZ.CFG.YOUCLIP.dia, U.money(Math.floor(UZ.YouClip.canal().pend))] : null, ['Limite do cheque especial', U.money(Math.abs(E.creditLimit))],
             p.labelDeal && p.labelDeal.recoup > 0 ? ['Falta à gravadora', U.money(Math.round(p.labelDeal.recoup))] : null])),
         UI.abas('financas', [{ id: 'mes', t: 'Mês a mês', render: meses }, { id: 'custos', t: 'Custos fixos', render: custos }, { id: 'extrato', t: 'Extrato', render: extrato }])));
     },

@@ -186,6 +186,7 @@
         data.pending = (data.pending || []).filter((x) => x.id !== 'produtora_aumento');
         data.meta.version = 4;
       }
+      if (data.meta.version < 5) { UZ.YouClip.migra(data); data.meta.version = 5; } // v5: YouClip
       const blank = UZ.blankState();
       for (const k of Object.keys(blank)) if (data[k] === undefined) data[k] = blank[k];
       return data;

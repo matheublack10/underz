@@ -140,6 +140,7 @@
       S.daily = {};
       UZ.Econ.tick(day);
       UZ.Music.tick(day);
+      UZ.YouClip.tick(day);
       UZ.Chars.tick(day);
       UZ.Rel.tick(day);
       UZ.World.tick(day);

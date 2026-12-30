@@ -9,7 +9,7 @@
 
   UZ.CFG = {
     VERSION: '1.0.0',
-    SAVE_VERSION: 4,
+    SAVE_VERSION: 5,
 
     START: {
       date: '2027-01-04', // segunda-feira
@@ -51,7 +51,7 @@
 
     // ---------- Notificações (dias) ----------
     NOTAS: {
-      expira: { zap: 4, musicton: 7, noticias: 7, carreira: 10, padrao: 6 }, // depois disso, a não lida sai da contagem
+      expira: { zap: 4, musicton: 7, youclip: 7, noticias: 7, carreira: 10, padrao: 6 }, // depois disso, a não lida sai da contagem
       importante: 30, // propostas, faltas, sistema, fim de namoro
       guarda: 20, // lidas somem da lista
     },
@@ -134,6 +134,23 @@
       ritmoDe: 5, ritmoPor: -1.7, ritmoTeto: -14, ritmoCai: 0.93, // agenda cheia: compromissos recentes acima de ritmoDe pesam
       fatiguePer: -2.2, fatigueCap: -12,
       famaDe: 40, famaPor: -0.4, famaTeto: -20, // pressão da fama: por ponto de popularidade acima de famaDe
+    },
+
+    // ---------- YouClip: clipes e anúncios ----------
+    YOUCLIP: {
+      segue: 0.5, // de cada stream do dia, quanto vira visualização (vezes a qualidade do clipe)
+      fas: 0.1, pico: 0.15, cai: 0.9, // estreia: parte dos fãs e do pico da música, caindo por dia
+      cauda: 0.25, // clipe já visto continua sendo recomendado
+      post: 0.05, // fração dos seguidores que assiste quando você divulga
+      npc: [0.8, 0.7, 0.5, 0.3, 0.15], // chance de a música da cena ter clipe, pelo tamanho do artista
+      inscreve: 0.03, teto: 0.85, // inscritos por visualização; o canal não passa muito dos seus fãs
+      req: { subs: 1000, horas: 1500 }, analise: 5,
+      rpm: 44, rpmMin: 24, // R$ por mil visualizações (o Musicton paga R$ 18 por mil)
+      tema: { diss: 0.7, rua: 0.88, festa: 1.1, amor: 1.1, ostentacao: 1.05 },
+      mes: [0.8, 0.86, 0.94, 0.97, 1, 1, 0.97, 1, 1.03, 1.08, 1.2, 1.3],
+      anuncios: [{ nome: 'Poucos', paga: 0.75, alcance: 1.06, txt: 'Paga menos, mais gente assiste' }, { nome: 'Normal', paga: 1, alcance: 1, txt: 'Equilibrado' }, { nome: 'Muitos', paga: 1.3, alcance: 0.85, txt: 'Paga mais, menos gente assiste' }],
+      dia: 21, minimo: 100,
+      placas: [{ n: 1e5, nome: 'prata' }, { n: 1e6, nome: 'ouro' }, { n: 1e7, nome: 'diamante' }],
     },
 
     // ---------- Música ----------

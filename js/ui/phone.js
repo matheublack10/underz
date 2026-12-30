@@ -1,4 +1,4 @@
-/* UNDERZ — Celular virtual com 8 aplicativos que leem o mesmo universo:
+/* UNDERZ — Celular virtual com aplicativos que leem o mesmo universo:
  * Socialgram, Zap, Musicton, Notícias, Rolê10, PicadilhaStore, Quarto Andar
  * e MyCar (cada um em js/ui/apps/). Aqui moram a casca, a tela de bloqueio e a tela inicial.
  *
@@ -25,7 +25,7 @@
   let nota = null;       // assinatura das novidades, para vibrar quando chega uma
   let pilha = 0, saindo = 0, tVibra = 0;
 
-  const subDe = () => st.opt.chat || st.opt.artist || null;
+  const subDe = () => st.opt.chat || st.opt.artist || st.opt.clip || null;
   const arte = (id) => UZ.Art.APPS[id];
 
   function glifo(id) {
@@ -155,7 +155,7 @@
 
     contadores(s) {
       const n = (a) => s.notes.filter((x) => !x.read && x.app === a).length;
-      return { socialgram: n('socialgram'), zap: Object.keys(s.zap).reduce((a, id) => a + UZ.Media.zapUnread(id), 0), musicton: n('musicton'), noticias: n('noticias') };
+      return { socialgram: n('socialgram'), zap: Object.keys(s.zap).reduce((a, id) => a + UZ.Media.zapUnread(id), 0), musicton: n('musicton'), youclip: n('youclip'), noticias: n('noticias') };
     },
     grade(s) {
       const b = Phone.contadores(s);

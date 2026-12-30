@@ -211,6 +211,7 @@
     socialgram: { nome: 'Socialgram', bg: '#6a2bd1', fg: '#ffffff', claro: '#b99aff', icon: 'eye', glifo: 'M3 24 24 8l21 16-21 16zM24 14a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z' },
     zap: { nome: 'Zap', bg: '#0f7a4a', fg: '#ffffff', claro: '#4fd598', icon: 'chat', glifo: 'M4 7h40v27H23L12 44V34H4zM27 11 14 23h8l-3 8 14-12h-9z' },
     musicton: { nome: 'Musicton', bg: '#ee5a1c', fg: '#050407', claro: '#ff8148', icon: 'music', glifo: 'M4 8h7v32H4zM13 16h7v24h-7zM22 25h5v15h-5zM29 16h7v24h-7zM38 8h7v32h-7z' },
+    youclip: { nome: 'YouClip', bg: '#c6f035', fg: '#050407', claro: '#d3f55e', icon: 'play', glifo: 'M4 18h40v25H4zM19 23v15l14-7.5zM3 9l39-6 1.4 8L4.4 17z' },
     noticias: { nome: 'Notícias', bg: '#f7f7f2', fg: '#050407', claro: '#f7f7f2', icon: 'news', glifo: 'M4 7h33v34H4zM39 15h6v26h-6zM9 12v7h23v-7zM9 24v3h11v-3zM9 31v3h11v-3zM24 24v10h8V24z' },
     role10: { nome: 'Rolê10', bg: '#aa1b85', fg: '#ffffff', claro: '#f04cc4', icon: 'ticket', glifo: 'M3 11h42v8a5 5 0 0 0 0 10v8H3v-8a5 5 0 0 0 0-10zM14 17v14h4V17zM22 17v14h12V17zM26 21h4v6h-4z' },
     picadilha: { nome: 'Picadilha', bg: '#ffb0df', fg: '#050407', claro: '#ffb0df', icon: 'shirt', glifo: 'M16 5 3 12l4 13 6-2v20h22V23l6 2 4-13-13-7c-1 4-4 6-8 6s-7-2-8-6zM19 26v4h10v-4z' },

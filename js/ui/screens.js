@@ -281,9 +281,9 @@
       ['grana', 'Trampos', 'Emprego, vagas e bicos do dia.'],
       ['casa', 'Casa', 'Descansar, praticar ou tirar folga.'],
       ['cidade', 'Cidade', 'O mapa e o que rola hoje. Os próximos dias ficam no Rolê10.']]],
-    ['Celular e ambiente', 'phone', 'O celular mostra o mesmo universo do jogo, visto por oito apps.', [
+    ['Celular e ambiente', 'phone', 'O celular mostra o mesmo universo do jogo, visto por vários apps.', [
       ['phone', 'Toque no celular', 'Ele cresce e ocupa o lado direito. Em tela pequena, ocupa tudo.'],
-      ['chat', 'Os apps', 'Socialgram, Zap, Musicton, Notícias, Rolê10, PicadilhaStore, Quarto Andar e MyCar.'],
+      ['chat', 'Os apps', 'Socialgram, Zap, Musicton, YouClip, Notícias, Rolê10, PicadilhaStore, Quarto Andar e MyCar.'],
       ['sino', 'Notificações', 'Saem do celular. Toque em uma para abrir o assunto.'],
       ['lupa', 'Toque no ambiente', 'O lugar onde você está amplia e pode ser arrastado. Os botões somem até você fechar.']]],
     ['Energia e bem-estar', 'bolt', 'O bem-estar define quantas barras de energia você tem por dia.', [

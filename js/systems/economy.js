@@ -11,7 +11,7 @@
   const E = () => UZ.CFG.ECON;
 
   const CAT = {
-    salario: 'Salário', bico: 'Bicos', batalha: 'Batalhas', show: 'Shows', royalties: 'Royalties', publicidade: 'Publicidade',
+    salario: 'Salário', bico: 'Bicos', batalha: 'Batalhas', show: 'Shows', royalties: 'Royalties', youclip: 'YouClip', publicidade: 'Publicidade',
     marca: 'Marca própria', produtora: 'Produtora', evento: 'Eventos', familia: 'Família', venda: 'Vendas', adiantamento: 'Adiantamentos',
     ilicito: 'Corres', moradia: 'Moradia', custo_vida: 'Custo de vida', transporte: 'Transporte', roupas: 'Roupas', imoveis: 'Imóveis',
     veiculos: 'Veículos', producao: 'Produção musical', profissionais: 'Profissionais', clipe: 'Videoclipes', divulgacao: 'Divulgação',

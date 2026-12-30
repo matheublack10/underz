@@ -1,0 +1,52 @@
+/* YouClip — dentro do aparelho (container `tela`). Números, perfil e busca reaproveitam as peças do Musicton. */
+.app-youclip .abody { --pad: 16px; }
+.app-youclip .yc-lista { display: grid; margin-inline: calc(var(--pad) * -1); }
+.app-youclip .sua { --c-sub: #fff; background: var(--mag); color: #fff; }
+
+/* o quadro do vídeo */
+.yc-quadro { position: relative; display: block; flex: none; width: 128px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--preto); isolation: isolate; }
+.yc-luz { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(5 4 7 / .7)), radial-gradient(circle at 70% 20%, var(--luz) 0 34%, transparent 70%), color-mix(in srgb, var(--luz) 38%, #050407); }
+.yc-e1 .yc-luz { background: repeating-linear-gradient(100deg, var(--luz) 0 9%, color-mix(in srgb, var(--luz) 45%, #050407) 9% 22%); }
+.yc-e2 .yc-luz { background: linear-gradient(0deg, #050407 22%, transparent 22%), radial-gradient(circle at 50% 60%, #f7f7f2 0 24%, var(--luz) 25% 100%); }
+.yc-e3 .yc-luz { background: url(../assets/ui/respingos_brancos.webp) 50% 40% / 150% no-repeat, linear-gradient(115deg, #050407 40%, var(--luz) 40%); }
+.yc-gente { position: absolute; left: 50%; bottom: -34%; width: 58%; transform: translateX(-50%); } .yc-gente svg { display: block; width: 100%; height: auto; }
+.yc-e1 .yc-gente { left: 34%; width: 68%; bottom: -52%; } .yc-e2 .yc-gente { width: 48%; bottom: -20%; } .yc-e3 .yc-gente { left: 66%; }
+.yc-feat { z-index: -1; } .yc-gente.yc-feat { left: 20%; width: 46%; bottom: -22%; } .yc-e1 .yc-gente.yc-feat { left: 80%; } .yc-luz { z-index: -2; }
+.yc-dur { position: absolute; right: 4px; bottom: 4px; padding: 1px 5px; font-size: 13px; font-weight: 700; background: var(--preto); color: var(--tinta); }
+
+.yc-linha { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px var(--pad); text-align: left; border-bottom: 1px solid var(--muro-2); transition: background var(--rapido), color var(--rapido); }
+.yc-n { flex: none; width: 30px; text-align: center; font: 900 19px/1 var(--f-titulo); letter-spacing: -.05em; } .yc-linha.podio .yc-n { font-size: 34px; }
+.yc-txt { display: grid; gap: 2px; flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; color: var(--c-sub, var(--tinta-3)); }
+.yc-txt b { font-size: 16px; font-weight: 800; line-height: 1.15; color: var(--tinta); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.yc-extra { color: var(--c-sub, var(--app-claro)); }
+
+/* assistir */
+.yc-player { position: relative; display: block; width: calc(100% + var(--pad) * 2); margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 0; overflow: hidden; }
+.yc-quadro.grande { width: 100%; } .yc-quadro.grande .yc-dur { right: 10px; bottom: 14px; font-size: 15px; }
+.yc-play { position: absolute; left: 50%; top: 50%; width: 76px; height: 56px; margin: -28px 0 0 -38px; background: var(--app); clip-path: polygon(6% 0, 100% 8%, 95% 100%, 0 92%); transition: opacity var(--rapido), transform var(--rapido); }
+.yc-play::after { content: ''; position: absolute; inset: 15px 24px 15px 28px; background: var(--app-tinta); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.yc-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgb(247 247 242 / .3); } .yc-barra i { display: block; height: 100%; background: var(--app); transform: scaleX(0); transform-origin: left; }
+.tocando .yc-play { opacity: 0; transform: scale(1.4); } .tocando .yc-barra i { animation: yc-corre var(--dur) linear forwards; }
+.tocando .yc-gente { animation: yc-balanca .62s ease-in-out infinite alternate; } .tocando .yc-luz { animation: yc-luz 2.5s ease-in-out infinite alternate; }
+@keyframes yc-corre { to { transform: scaleX(1); } }
+@keyframes yc-balanca { from { transform: translateX(-52%) rotate(-1.5deg); } to { transform: translateX(-48%) translateY(-4%) rotate(1.5deg); } }
+@keyframes yc-luz { to { transform: scale(1.18); filter: brightness(1.3); } }
+.yc-info { padding: 14px 0; } .yc-info h3 { font-size: clamp(23px, 7cqw, 40px); line-height: 1; overflow-wrap: anywhere; } .yc-info p { margin: 6px 0 10px; color: var(--tinta-2); } .yc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.yc-dono { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 6px 12px; text-align: left; background: var(--muro); }
+.yc-lista > .yc-dono, .yc-lista .pag-c .yc-dono { padding-inline: var(--pad); background: none; border-bottom: 1px solid var(--muro-2); }
+.yc-falas { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; } .yc-falas b { display: block; font-size: 14px; color: var(--tinta-3); }
+.yc-acoes { padding: 14px 0; }
+
+/* anúncios */
+.yc-ads { display: grid; gap: 12px; padding: 16px; background: var(--muro); } .yc-ads h4 { font-size: 19px; } .yc-ads .mus-numeros { padding: 0; }
+.yc-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; } .yc-meta i { flex: 0 0 100%; height: 8px; background: var(--muro-2); } .yc-meta u { display: block; height: 100%; background: var(--app); }
+.yc-op { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .yc-op button { display: grid; gap: 3px; align-content: start; min-height: 64px; padding: 10px; text-align: left; font-size: 13px; line-height: 1.25; background: var(--muro-2); color: var(--tinta-2); } .yc-op b { font-size: 15px; color: var(--tinta); }
+.yc-op .on { background: var(--app); color: var(--app-tinta); } .yc-op .on b { color: inherit; }
+
+@container tela (min-width: 560px) { .app-youclip .abody { --pad: 24px; } .yc-quadro { width: 190px; } .yc-quadro.grande { width: 100%; aspect-ratio: 21 / 9; } .yc-quadro.grande .yc-gente { width: 40%; } .yc-n { width: 48px; font-size: 26px; } .yc-linha.podio .yc-n { font-size: 48px; } .yc-txt b { font-size: 18px; } }
+@media (hover: hover) { .yc-linha:not(.sua):hover, .yc-dono:hover { background: var(--muro-2); } .yc-linha.sua:hover { filter: brightness(1.15); } .yc-player:hover .yc-play { transform: scale(1.08); } }
+:is(.yc-linha, .yc-dono, .yc-player):focus-visible { outline-offset: -3px; }
+.app-youclip.troca .yc-linha { animation: mid-entra var(--medio) var(--sai) backwards; }
+.app-youclip .mus-voce-n { font-size: clamp(42px, 16cqw, 116px); }
+.app-youclip .mus-perfil h3 { font-size: clamp(19px, 6.4cqw, 48px); }
+.app-youclip .yc-lista .mus-tit { padding-inline: var(--pad); } .yc-ads + .mus-nota { margin-top: 16px; }

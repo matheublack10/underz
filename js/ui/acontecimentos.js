@@ -277,7 +277,7 @@
       if (n.go === 'bem') { UI.vaiAba('evolucao', 'bem'); return UZ.EvolucaoUI.open(); }
       if (n.offer) return UZ.CareerUI.open('propostas');
       if (n.char) return UZ.Phone.open('zap', { chat: n.char });
-      const map = { musicton: 'musicton', noticias: 'noticias', zap: 'zap', socialgram: 'socialgram' };
+      const map = { musicton: 'musicton', youclip: 'youclip', noticias: 'noticias', zap: 'zap', socialgram: 'socialgram' };
       if (map[n.app]) return UZ.Phone.open(map[n.app]);
       if (n.app === 'sistema') return UZ.ConquistasUI.open();
       if (n.app === 'carreira') return UZ.CareerUI.open();
