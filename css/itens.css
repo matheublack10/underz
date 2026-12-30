@@ -82,3 +82,13 @@
 .cas-custo > span:first-child { margin-left: 0; } .cas-ac { align-self: stretch; height: auto; }
 @media (min-width: 900px) { .cas-ac > b { grid-column: 1 / -1; } .cas-ac .cas-ef { grid-row: 2; align-self: end; max-width: none; } .cas-ef span { max-width: clamp(108px, 11vw, 150px); line-height: 1.25; text-wrap: balance; } }
 @media (max-width: 899px) { .guarda-ov .pbody { overflow: hidden auto; } .guarda-ov .inner { height: auto; } .overlay .inner > .grd-lista { flex: none; } .grd-lista > .pic-prats { position: sticky; top: calc(-1 * clamp(12px, 2.6vh, 24px)); z-index: 3; background: var(--preto); } }
+
+/* ---------- balão do MyLarica (js/ui/dica.js) ---------- */
+.dica { position: fixed; z-index: 75; left: 50%; bottom: calc(34px + var(--sb)); width: min(430px, calc(100vw - 28px)); translate: -50% 0; padding: 20px 22px 22px; background: var(--tinta); color: var(--preto); border-top: 10px solid #ffc21a; box-shadow: 0 0 0 4px var(--preto), 0 18px 50px #000a; animation: cola var(--medio) var(--sai); }
+.dica::after { content: ''; position: absolute; top: 100%; right: 54px; border: solid transparent; border-width: 22px 0 0 30px; border-top-color: var(--tinta); }
+.dica h2 { margin: 0 44px 10px 0; font-size: 21px; line-height: 1.1; } .dica p { margin-bottom: 8px; font-size: 16px; line-height: 1.35; } .dica .dica-como { margin: 10px 0 12px; font-size: 14px; }
+.dica-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--preto); } .dica-x svg { width: 20px; height: 20px; }
+.dica-itens { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; } .dica-itens li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; background: var(--muro); color: var(--tinta); font-size: 14px; line-height: 1.15; } .dica-itens span:not(.lar-arte) { flex: 1; min-width: 0; } .dica-itens .lar-arte { flex: none; width: 30px; height: 30px; } .dica-itens b { white-space: nowrap; }
+.dica.lado { left: auto; right: var(--dir); bottom: 60px; translate: none; } .dica.lado::after { top: auto; bottom: 90px; right: auto; left: 100%; border-width: 0 0 24px 26px; border-color: transparent transparent transparent var(--tinta); }
+@media (max-width: 480px) { .dica-itens li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 1px 10px; } .dica-itens .lar-arte { grid-row: span 2; } }
+@media (max-height: 540px) { .dica { bottom: 10px; padding: 12px 16px; } .dica::after, .dica .dica-como { display: none; } }

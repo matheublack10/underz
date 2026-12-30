@@ -100,7 +100,7 @@
         h('div.age-info', h('b', icon(K.icon), e.title), h('span', det), e.kind === 'show' ? UZ.PalcoUI.pede(e) : null));
       if (isToday && !e.auto) {
         const chk = UZ.Game.canDo(e.id);
-        it.append(h('button.btn.sm.red' + (chk.ok ? '' : '.off'), { onclick: () => { if (!chk.ok) return UI.toast(chk.msg, 'bad'); ao(); Hub.runCommitment(e.id); } }, 'Ir agora'));
+        it.append(h('button.btn.sm.red' + (chk.ok ? '' : '.off'), { onclick: () => { if (!chk.ok) { UI.toast(chk.msg, 'bad'); return Hub.checkPending(); } ao(); Hub.runCommitment(e.id); } }, 'Ir agora'));
         if (!chk.ok) it.append(h('p.age-aviso', chk.msg));
       } else if (!e.auto && e.kind !== 'premiacao') {
         it.append(h('button.age-x', { 'aria-label': 'Desmarcar ' + e.title, title: 'Desmarcar', onclick: () => UI.ask('Desmarcar compromisso?', `"${e.title}". Desmarcar com menos de 3 dias de antecedência tem consequências maiores.`, () => { UI.res(UZ.Time.cancel(e.id)); ao(); }, { danger: true, yes: 'Desmarcar', no: 'Manter' }) }, icon('close'), h('span', 'Desmarcar')));
@@ -233,6 +233,7 @@
       if (!S || inMinigame || eventOpen || resultOpen || passando || Hub.hold) return;
       if (S.pending.length) return Hub.eventModal(S.pending[0]);
       if (resumoGuardado) { UI.toast(resumoGuardado, 'good'); resumoGuardado = null; }
+      UZ.Dica.confere();
     },
     eventModal(inst) {
       eventOpen = true;
@@ -289,5 +290,5 @@
   // peças do kit que aparecem de repente: já ficam no cache
   setTimeout(() => ['fala_branco', 'grito', 'modal_alerta', 'cartao_info', 'claro', 'moldura_retrato', 'quadrado', 'halftone_roxo', 'bordas_pichadas', 'cartaz_rasgado', 'nevoa_magenta', 'interruptor_on', 'interruptor_off', 'seta_esquerda', 'seta_direita', 'respingos_brancos'].forEach((n) => { new Image().src = `assets/ui/${n}.webp`; }), 1500);
 
-  UZ.bus.on('pending', () => setTimeout(Hub.checkPending, 200));
+  ['pending', 'energy', 'cal'].forEach((e) => UZ.bus.on(e, () => setTimeout(Hub.checkPending, e === 'pending' ? 200 : 600)));
 })(typeof window !== 'undefined' ? window : globalThis);

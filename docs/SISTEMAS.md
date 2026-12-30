@@ -160,3 +160,6 @@ Os projetos da produtora ficam em `S.prodProjects` com `pj.org` e usam o mesmo `
 - `Palco.exige(entry)` diz as funções e níveis que a casa pede, igual no convite e no dia. Faltar tira 4 pontos da nota, nível abaixo tira 1,5 por nível, cumprir tudo dá 3.
 - Onde se conhece: rolês (`Equipe.noRole`, mostrado na ficha), circulando (`makeStranger`), bastidores (`Equipe.depois`).
 - Teste: `node tools/equipe.js`.
+
+## Balão do MyLarica (v60)
+- `js/ui/dica.js`: na primeira vez em que há compromisso hoje e a energia não basta, um balão apresenta o MyLarica e abre o app. Uma vez por campanha (`S.flags.dicaLarica`). Conferido em `Hub.checkPending`, então nunca aparece por cima de decisão, resultado ou minigame.
