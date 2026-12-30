@@ -242,6 +242,21 @@
 
     // ---------- Eventos ----------
     EVENTS: {
+      famaMin: 50000, // seguidores para ser famoso(a): abaixo disso nenhum acontecimento da lista sai, e as tretas usam texto de desconhecido
+      // acontecimentos que supõem fama; som = precisa ter música lançada; plateia = público mínimo do show
+      fama: {
+        // no show e na batalha
+        sh_cartaz: { som: 1, plateia: 150 }, sh_invasao: { plateia: 150 }, sh_fa_chora: { som: 1 }, sh_exagero: {}, bt_jurado: {},
+        // no rolê
+        rl_palco: {}, rl_dj: { som: 1 }, rl_foto: {}, rl_vendedor: {}, rl_crianca: { som: 1 }, mb_conversa: {},
+        // no dia a dia
+        dd_busao: { som: 1 }, dd_mural: {}, dd_hater_rua: { som: 1 }, fa_tatuagem: { som: 1 }, ansiedade_fama: {}, fa_obsessivo: {},
+        // redes, imprensa e convites
+        hater: {}, meme: {}, podcast: {}, convite_cypher: {}, artista_compartilha: {}, musica_vazou: {}, critico_detona: {}, critico_elogia: {}, ranking_injusto: {},
+        live_influencer: {}, fofoca: {}, foto_vazada: {}, cancelamento: {}, entrevista_tv: {}, substituir_festival: {}, publi_aposta: {}, acusacao_plagio: {}, trend_desafio: {}, musica_sem_credito: {},
+        // gente próxima reagindo ao seu sucesso
+        pais_orgulhosos: {}, amigo_inveja: {}, amigo_quer_empresariar: {}, ciume_fas: {}, boato_traicao: {}, namoro_exposto: {},
+      },
       dailyChance: 0.5,
       tagChance: 0.55, // chance de algo acontecer em show, batalha, festa ou rolê
       minGapDays: 1,

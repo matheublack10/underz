@@ -148,7 +148,7 @@
   });
   E({
     id: 'diss_repercussao', cat: 'rival', title: 'A diss chegou nele(a)', trigger: true, cooldown: 0,
-    text: (S, c) => `Sua diss contra ${X.n(c.npc)} está rodando. Todo mundo espera a resposta.`,
+    text: (S, c) => `Sua diss contra ${X.n(c.npc)} está rodando${X.conhecido() ? '. Todo mundo espera a resposta.' : ' entre quem acompanha vocês. Falta a resposta.'}`,
     choices: [
       { t: 'Ver o que acontece', passive: true, fx: (S, c) => {
         const pj = S.projects[c.pid], rv = UZ.Chars.get(c.npc);
@@ -165,7 +165,7 @@
   });
   E({
     id: 'lancamento_sucesso', cat: 'carreira', title: 'Semana de estreia acima do esperado', trigger: true, cooldown: 0,
-    text: (S, c) => `"${c.title}" fez ${U.num(c.streams)} streams na primeira semana. Produtores e casas de show estão de olho.`,
+    text: (S, c) => `"${c.title}" fez ${U.num(c.streams)} streams na primeira semana. ${X.conhecido() ? 'Produtores e casas de show estão de olho.' : 'Para o seu tamanho, é muita coisa. Uns bares já perguntaram de você.'}`,
     choices: [
       { t: 'Marcar uma turnê de shows', fx: () => { UZ.Career.generateShowInvites(UZ.S().time.day, 2.2); return 'Novos convites de show na aba Carreira.'; } },
       { t: 'Voltar ao estúdio enquanto o ferro tá quente', fx: () => X.fx({ skill: 0.4, buzz: 2 }) + ' · A inspiração tá em alta.' },
@@ -326,8 +326,8 @@
     ],
   });
   E({
-    id: 'polemica_repercute', cat: 'midia', title: 'Seu post explodiu', trigger: true, cooldown: 20,
-    text: () => 'Aquele post sem filtro virou assunto. Uns te chamam de corajoso(a), outros de arrogante.',
+    id: 'polemica_repercute', cat: 'midia', title: () => X.conhecido() ? 'Seu post explodiu' : 'Seu post deu o que falar', trigger: true, cooldown: 20,
+    text: () => X.conhecido() ? 'Aquele post sem filtro virou assunto. Uns te chamam de corajoso(a), outros de arrogante.' : 'Aquele post sem filtro dividiu quem te segue. Uns te chamam de corajoso(a), outros de arrogante.',
     choices: [
       { t: 'Pedir desculpas', fx: () => X.fx({ resp: 0.5, buzz: -2, persona: { polemico: -2 } }) },
       { t: 'Dobrar a aposta', fx: () => X.roll(0.4 + X.a().resp / 250) ? X.fx({ resp: 1.5, buzz: 5, pop: 2, persona: { polemico: 3 } }) : X.fx({ resp: -3, buzz: 6, pop: 2, persona: { polemico: 3 } }) },
@@ -406,7 +406,7 @@
   // ======================= RIVALIDADE (níveis de capetinhas) =======================
   E({
     id: 'rival_lv1', cat: 'rival', title: 'Indireta', trigger: true, cooldown: 12,
-    text: (S, c) => `${X.n(c.npc)} postou: "${pk(['Tem gente que só sabe pedir atenção.', 'Engraçado quem fala de rua e nunca pisou.', 'Copiou até meu corte de cabelo kkkk'])}" Todo mundo sabe que é pra você.`,
+    text: (S, c) => `${X.n(c.npc)} postou: "${pk(['Tem gente que só sabe pedir atenção.', 'Engraçado quem fala de rua e nunca pisou.', 'Copiou até meu corte de cabelo kkkk'])}" ${X.conhecido() ? 'Todo mundo sabe' : 'Quem conhece vocês sabe'} que é pra você.`,
     choices: [
       { t: 'Ignorar', passive: true, fx: (S, c) => X.fx({ well: 2, persona: { reservado: 1 } }) },
       { t: 'Responder com outra indireta', fx: (S, c) => X.fx({ buzz: 2, rel: [[c.npc, -0.6, true]], persona: { polemico: 1 }, resp: 0.2 }) },
@@ -415,7 +415,7 @@
   });
   E({
     id: 'rival_lv2', cat: 'rival', title: 'Provocação pública', trigger: true, cooldown: 15,
-    text: (S, c) => `${X.n(c.npc)} te marcou num vídeo te zoando. Os comentários estão pegando fogo.`,
+    text: (S, c) => `${X.n(c.npc)} te marcou num vídeo te zoando. ${X.conhecido() ? 'Os comentários estão pegando fogo.' : 'Quem conhece vocês dois já viu.'}`,
     choices: [
       { t: 'Ignorar', passive: true, fx: (S, c) => X.fx({ resp: X.p().persona.reservado > 25 ? -0.5 : -1.5, well: 3 }) },
       { t: 'Responder com humor', fx: (S, c) => X.roll(0.5 + X.a().skill / 250) ? X.fx({ resp: 2, buzz: 3, rel: [[c.npc, -0.5, true]] }) + ' · Você venceu a troca.' : X.fx({ resp: -0.5, buzz: 2, rel: [[c.npc, -0.5, true]] }) },
@@ -427,7 +427,7 @@
   E({
     id: 'rival_lv3', cat: 'rival', title: 'Diss track contra você', trigger: true, cooldown: 30,
     bind: (S, c) => { const rv = UZ.Chars.get(c.npc); if (rv && rv.art) UZ.Music.npcRelease(rv, { day: S.time.day, theme: 'diss', target: 'player' }); return {}; },
-    text: (S, c) => `${X.n(c.npc)} lançou uma diss com seu nome no refrão. A cena inteira está esperando sua resposta.`,
+    text: (S, c) => `${X.n(c.npc)} lançou uma diss com seu nome no refrão. ${X.conhecido() ? 'A cena inteira está esperando sua resposta.' : 'Quem cola com você já perguntou se vai ter resposta.'}`,
     choices: [
       { t: 'Ignorar a provocação', passive: true, fx: (S, c) => { const k = X.p().persona.reservado > 30 ? 0.5 : 1; return X.fx({ resp: -3 * k, pop: -1, well: 4 }); } },
       { t: 'Responder no Socialgram', fx: (S, c) => { const rv = UZ.Chars.get(c.npc); const bigger = rv.art && UZ.Chars.artistPop(rv) > X.a().pop; return X.fx({ resp: bigger ? 2.5 : 1.5, pop: 3, well: -4, rel: [[c.npc, -0.5, true]], persona: { polemico: 2 } }); } },

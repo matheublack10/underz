@@ -308,7 +308,7 @@
   // ======================= AMIZADE =======================
   E({
     id: 'amigo_negligenciado', cat: 'amizade', title: 'Amizade esfriando', trigger: true, cooldown: 45,
-    text: (S, c) => `${X.n(c.npc)}: "${pk(['Aí, virou estrela e esqueceu dos amigos?', 'Faz tempo que você não aparece, hein.', 'Mandei mensagem semana passada e nada...'])}"`,
+    text: (S, c) => `${X.n(c.npc)}: "${pk([X.conhecido() ? 'Aí, virou estrela e esqueceu dos amigos?' : 'Aí, sumiu e esqueceu dos amigos?', 'Faz tempo que você não aparece, hein.', 'Mandei mensagem semana passada e nada...'])}"`,
     choices: [
       { t: 'Chamar pra comer algo hoje (R$ 50)', req: () => UZ.Econ.canAfford(50) || 'Sem grana', fx: (S, c) => X.fx({ money: [-50, 'lazer', 'Rolê com amigo'], rel: [[c.npc, 1]], well: 2 }) },
       { t: 'Pedir desculpas pela ausência', fx: (S, c) => X.fx({ rel: [[c.npc, 0.5]] }) },

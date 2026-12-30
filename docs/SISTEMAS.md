@@ -148,3 +148,8 @@ Os projetos da produtora ficam em `S.prodProjects` com `pj.org` e usam o mesmo `
 - `Media.pendingFrom(id)` acha a mensagem pelo texto (`achaFala`), então saves antigos também funcionam. `Media.respostas(id)` = opções na tela; `Rel.message(id, 'responder', i)` responde com a opção i. Responder de novo no mesmo dia continua o papo sem render relação.
 - Mensagem nova do sistema: crie uma entrada em `npc` com respostas e mande com `Media.zapLine(tipo, c)`.
 - Teste: `node tools/conversas.js` (`--mostra` imprime amostras).
+
+## Acontecimentos e fama (v57)
+- `CFG.EVENTS.fama` lista os acontecimentos que supõem fama; todos exigem `CFG.EVENTS.famaMin` (50 mil seguidores) (`som`: precisa ter música lançada; `plateia`: público mínimo do show). `Events.famaOk` confere antes do sorteio. Acontecimento novo com fã, foto, imprensa ou rede: ponha uma linha na tabela.
+- Os que podem acontecer com qualquer um (tretas, post polêmico, estreia boa) usam `X.conhecido()` para trocar o texto.
+- Teste: `node tools/fama.js`.

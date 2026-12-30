@@ -19,6 +19,8 @@
 
   // ---------- helpers de efeitos usados pelos eventos ----------
   const X = {
+    /** já é conhecido(a) fora da própria bolha? muda o texto de tretas e repercussões */
+    conhecido: () => UZ.S().player.fans >= UZ.CFG.EVENTS.famaMin,
     /** aplica efeitos e devolve resumo legível */
     /** valor de um acontecimento acompanhando a sua fama (forca 1 = cresce como o cachê) */
     fama(v, forca = 1) { const k = UZ.CFG.SHOWS.feeBase, x = Math.pow(k(UZ.S().player.attrs.inf) / k(35), forca); return U.arred(v * U.clamp(x, 1, 12)); },
@@ -71,7 +73,16 @@
       const cd = t.cooldown == null ? UZ.CFG.EVENTS.defaultCooldown : t.cooldown;
       if (S.time.day - Events.lastFired(t.id) < cd) return false;
       if (S.pending.some((p) => p.id === t.id)) return false;
+      if (!Events.famaOk(t.id, S, ctx)) return false;
       try { return !t.cond || !!t.cond(S, ctx); } catch (e) { console.error('cond', t.id, e); return false; }
+    },
+    /** acontecimento que supõe gente te conhecendo só sai com público de verdade (tabela em CFG.EVENTS.fama) */
+    famaOk(id, S, ctx) {
+      const o = UZ.CFG.EVENTS.fama[id];
+      if (!o) return true;
+      if (S.player.fans < UZ.CFG.EVENTS.famaMin) return false;
+      if (o.som && !UZ.Music.playerSongs().length) return false;
+      return !o.plateia || !ctx || ctx.crowd == null || ctx.crowd >= o.plateia;
     },
     /** dispara um evento por id (gatilho sistêmico) */
     trigger(id, ctx = {}, force) {

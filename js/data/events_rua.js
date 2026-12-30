@@ -301,7 +301,7 @@
       { t: 'Sumir uns dias', passive: true, fx: () => X.fx({ well: -4, buzz: -2 }) } ] });
 
   // ======================= TRETA =======================
-  E({ id: 'treta_escala', cat: 'rival', title: 'A treta cresceu', trigger: true, cooldown: 4, text: (S, c) => `${X.n(c.npc)} soltou um vídeo de três minutos falando de você. Os comentários estão pegando fogo.`,
+  E({ id: 'treta_escala', cat: 'rival', title: 'A treta cresceu', trigger: true, cooldown: 4, text: (S, c) => `${X.n(c.npc)} soltou um vídeo de três minutos falando de você. ${X.conhecido() ? 'Os comentários estão pegando fogo.' : 'O vídeo já caiu nos grupos da galera.'}`,
     choices: [
       { t: 'Responder com música', fx: (S, c) => X.roll(0.25 + X.a().skill / 110) ? X.fx({ resp: 2, buzz: 4, fans: 60, rel: [[c.npc, -0.5, true]] }) + '. Seu verso encerrou o assunto.' : X.fx({ resp: -1.5, buzz: 2 }) + '. A resposta saiu fraca.' },
       { t: 'Ligar e resolver', fx: (S, c) => X.roll(0.5) ? X.fx({ rel: [[c.npc, 1.8]], well: 2 }) + '. Os dois apagaram os posts.' : X.fx({ rel: [[c.npc, -0.3]] }) + '. Desligou na sua cara.' },
