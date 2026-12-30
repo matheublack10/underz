@@ -132,8 +132,8 @@
       if (e.where) UZ.Econ.payFare(e.title);
       let setup = null;
       if (e.kind === 'batalha') setup = { opponents: UZ.Career.battleOpponents(e.data.tier || 0), tier: e.data.tier || 0 };
-      if (e.kind === 'show') setup = { tier: e.data.tier, crowd: e.data.crowd, venue: UZ.World.poi(e.where).nome, songs: (e.data.prep || {}).set };
-      if (e.kind === 'evento') { const ev = UZ.S().ownEvents.find((x) => x.id === e.ref); setup = { tier: 2, crowd: ev ? ev.expected : 100, venue: UZ.World.poi(e.where).nome, songs: ev && ev.set }; }
+      if (e.kind === 'show') setup = { tier: e.data.tier, crowd: e.data.crowd, venue: UZ.World.poi(e.where).nome, songs: (e.data.prep || {}).set, eq: (e.data.prep || {}).eq };
+      if (e.kind === 'evento') { const ev = UZ.S().ownEvents.find((x) => x.id === e.ref); setup = { tier: 2, crowd: ev ? ev.expected : 100, venue: UZ.World.poi(e.where).nome, songs: ev && ev.set, eq: ev && ev.eq }; }
       if (e.kind === 'confronto') setup = Object.assign({}, e.data);
       return { ok: true, mg: chk.mg, e, setup };
     },

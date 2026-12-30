@@ -50,6 +50,8 @@
     tamanho(eq) { return U.sum(Object.keys(eq || {}).filter((k) => eq[k]), (k) => EQUIPE[k].g * eq[k]); },
     preco(k, lv, tier) { return lv ? Math.round(EQUIPE[k].rs * NIVEL[lv - 1] * CASA[tier || 0] / 10) * 10 : 0; },
     custo(eq, tier) { return U.sum(Object.keys(eq || {}), (k) => Palco.preco(k, eq[k], tier)); },
+    /** nomes de quem sobe ou trabalha com você */
+    nomes(eq) { return Object.keys(eq || {}).filter((k) => eq[k]).map((k) => EQUIPE[k].n[eq[k] - 1]); },
     qualidade(eq) { return U.sum(Object.keys(eq || {}).filter((k) => eq[k]), (k) => EQUIPE[k].q[eq[k] - 1]); },
 
     /** músicas de outros artistas que o público canta junto */

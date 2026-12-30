@@ -21,23 +21,26 @@
       });
     },
 
-    /** o: { titulo, entry (com data.tier), crowd, fee, soMusica }. vai(prep) sobe no palco */
+    /** o: { titulo, entry (com data.tier), crowd, fee, cargos (quais cargos da equipe; sem isso, todos), soMusica (equipe já escolhida, caso do evento próprio) }. vai(prep) sobe no palco */
     preparar(o, vai) {
       const tier = o.entry.data.tier || 0, n = P.quantas(tier), pede = P.pede(o.entry), [lo, hi] = P.faixa(pede, tier);
       const prep = { set: P.padrao(tier), eq: {} };
-      const so = o.soMusica, TOPO = Math.max(24, hi > 30 ? lo + 16 : hi + 8);
+      const cargos = o.cargos || Object.keys(P.EQUIPE); const so = o.soMusica; let viu = !!so; // a equipe sempre passa pela tela antes de subir
+      const TOPO = Math.max(24, hi > 30 ? lo + 16 : hi + 8);
       UI.vaiAba('palco', 'musicas');
       const panel = UI.open({
         title: o.titulo, cls: 'palco-ov', static: true,
         meta: () => [h('span', `~${U.num(o.crowd)} pessoas`), o.fee ? h('span.pal-cache', `cachê ${U.money(o.fee)}`) : null],
         render(el) {
           const zona = h('div.pal-regua'), marca = h('b'), total = h('div.pal-total'), conta = h('span.mono');
+          const rotulo = () => ir.replaceChildren(icon(viu ? 'mic' : 'users'), viu ? 'Subir no palco' : 'Escolher a equipe');
           const ir = h('button.btn.red.big', { onclick: () => {
+            if (!viu && prep.set.length) return el.querySelectorAll('.sub-aba')[1].click();
             const custo = P.custo(prep.eq, tier);
             if (!prep.set.length) return UI.toast('Escolha pelo menos uma música.', 'bad');
             if (custo > S().player.money + (o.fee || 0)) return UI.toast('A equipe custa mais do que você consegue pagar hoje.', 'bad');
             UI.close(panel); vai(prep);
-          } }, icon('mic'), 'Subir no palco');
+          } });
           const resumo = () => {
             const t = P.tamanho(prep.eq), c = P.custo(prep.eq, tier), falta = n - prep.set.length;
             if (!so) {
@@ -65,7 +68,8 @@
             h('div.pal-duas',
               h('section', h('h3', 'Suas músicas'), h('p.pal-diz', 'Rendem plays e respeito'), meus.length ? UI.paginas('pal-meus', meus, { cls: 'pal-lista' }) : h('p.pal-vazio', 'Você ainda não lançou nada. Cante as de fora por enquanto.')),
               h('section', h('h3', 'Músicas não autorais'), h('p.pal-diz', 'O público canta junto: mais seguidores e hype'), UI.paginas('pal-covers', covers, { cls: 'pal-lista' })))]; };
-          const equipe = () => [UI.paginas('pal-equipe', PalcoUI.equipe(prep.eq, Object.keys(P.EQUIPE), tier, resumo), { cls: 'pal-equipe' })];
+          const equipe = () => { viu = true; rotulo(); return [UI.paginas('pal-equipe', PalcoUI.equipe(prep.eq, cargos, tier, resumo), { cls: 'pal-equipe' })]; };
+          rotulo();
           if (!so) {
             zona.append(h('i'), marca); zona.setAttribute('role', 'img');
             zona.style.setProperty('--de', lo / TOPO); zona.style.setProperty('--ate', Math.min(1, hi / TOPO));

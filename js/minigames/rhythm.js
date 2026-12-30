@@ -276,6 +276,7 @@
         h('h2.disp', setup.venue || 'Palco'),
         h('div.mg-meta', h('span', setup.openmic ? 'Open mic' : UZ.CFG.SHOWS.tiers[tier].nome), h('span', `Público de ~${U.num(setup.crowd || 50)}`), h('span', `${sDef.nome}, ${bpm} bpm`)),
         h('div.sh-cond', h('h3', cond.nome), h('p', cond.desc), Math.abs(UZ.Itens.setas() - 1) > 0.02 ? h('p.sh-brisa', UZ.Itens.setas() > 1 ? 'Você está sem ansiedade: as setas vêm mais lentas.' : 'Você está ansioso(a): as setas vêm mais rápidas.') : null),
+        UZ.Palco.nomes(setup.eq).length ? h('p.sh-equipe', h('b', 'Com você: '), UZ.Palco.nomes(setup.eq).join(', ')) : null,
         h('div.sh-dif', h('span', 'Dificuldade'), h('span.sh-riscos', { 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map((i) => h('i' + (i <= dif.n ? '.on' : '')))), h('b', dif.nome)),
         h('div.sh-como',
           h('div.sh-teclas', { 'aria-hidden': 'true' }, h('kbd.k0'), h('kbd.k3'), h('kbd.k2'), h('kbd.k1')),

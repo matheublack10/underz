@@ -129,10 +129,11 @@
     // apresentação em open mic (sem cachê)
     openMic(poiId, perf, auto, prep) {
       UZ.Itens.fimShow();
+      const eqc = prep ? UZ.Palco.custo(prep.eq, 0) : 0; if (eqc) UZ.Econ.tx(-eqc, 'show', 'Equipe contratada para o open mic', U.uid('eqom'));
       const S = UZ.S(), p = S.player;
       if (auto) perf = U.clamp(p.attrs.skill * 0.85 + U.rf(-12, 10), 5, 70);
       const av = UZ.Palco.avalia({ id: 'om' + poiId, day: S.time.day, data: { tier: 0 } }, prep || { set: UZ.Palco.padrao(0), eq: null });
-      const final = U.clamp(perf * 0.6 + p.attrs.skill * 0.4 + (prep ? U.clamp(av.mod - 5, -6, 6) : 0), 0, 100);
+      const final = U.clamp(perf * 0.6 + p.attrs.skill * 0.4 + (prep ? U.clamp(av.mod - 5, -6, 8) : 0), 0, 100);
       const fans = Math.round(U.rf(4, 14) * (final / 50));
       const extra = UZ.Palco.efeitos(av, final >= 70 ? 'curtiu' : final >= 46 ? 'morno' : 'vaiou', 45, 0);
       UZ.Attr.change('fans', fans, 'Open mic');

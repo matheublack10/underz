@@ -51,3 +51,11 @@
   .fes-op { grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 14px; } .fes-op button { padding: 12px; } .fes-lota b { font-size: 24px; } .fes-porta > div button { width: 50px; }
 }
 .app-calendario .rol-lista .ev-c > :first-child { display: none; } .app-calendario .rol-lista .ev-c { grid-template-columns: minmax(0, 1fr) auto; } .app-calendario .rol-lista .ev-acoes { grid-column: 2; }
+/* celular em pé: as setas de cada lista vão para a linha do título, e as duas listas cabem inteiras */
+@media (max-width: 899px) and (min-height: 541px) {
+  .palco-ov .inner > .sub { min-height: 370px; } .pal-duas > section { position: relative; min-height: 150px; } .pal-duas .pal-diz { display: none; }
+  .pal-duas h3 { display: flex; align-items: center; min-height: 44px; padding-right: 98px; font-size: 14px; } .pal-duas .pag { --min: 104px; }
+  .pal-duas .pag-n { position: absolute; top: 0; right: 0; height: 44px; padding: 0; } .pal-duas .pag-n > span { display: none; }
+  .palco-ov .pal-pe { position: sticky; bottom: 0; z-index: 3; background: var(--preto); box-shadow: 0 40px 0 var(--preto); } .pal-total b { font-size: 22px; white-space: nowrap; } .pal-pe .btn.big { min-width: 0; padding-inline: 10px; font-size: 15px; white-space: nowrap; }
+}
+.sh-equipe { font-size: 16px; }

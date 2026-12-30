@@ -238,7 +238,7 @@
       if (!W || !H || !itens.length || (k === visto && !forca)) return;
       visto = k;
       lista.classList.remove('alta'); itens.forEach((x) => x.classList.remove('pag-fora'));
-      pgs = corta(H); if (pgs.length > 1) pgs = corta(H - NAV);
+      pgs = corta(H); if (pgs.length > 1 && getComputedStyle(nav).position !== 'absolute') pgs = corta(H - NAV); // setas na linha do título não ocupam a lista
       const quer = memo.pag.get(chave) || 0;
       at = Math.max(0, pgs.findLastIndex((x) => x <= quer));
       pinta();
