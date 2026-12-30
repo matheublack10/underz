@@ -212,3 +212,21 @@
 }
 /* aviso de navegador embutido */
 .av-nav .av-passos { display: grid; gap: 10px; margin: 16px 0; padding-left: 22px; line-height: 1.35; list-style: decimal; } .av-nav input { width: 100%; font: 500 15px var(--f-dado); } .av-nav .tl-botoes { display: flex; flex-wrap: wrap; }
+
+/* avatares novos: vulto enquanto a imagem não chega, cor livre, peças de roupa */
+.avt-vulto { fill: currentColor; opacity: .14; }
+.cr-mini img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 6px; transition: transform var(--medio) var(--mola); }
+.cr-pecas .cr-mini { display: grid; place-items: center; margin: 0 4px; background: var(--tinta); color: var(--tinta-3); } .cr-pecas .cr-mini svg { width: 30px; height: 30px; }
+.cr-livre { position: relative; cursor: pointer; } .cr-livre:not(.on) i { background: conic-gradient(red, #ff0, #0f0, #0ff, #00f, #f0f, red); } .cr-livre input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .cr-livre:focus-within { outline: 3px solid var(--tinta); outline-offset: -4px; }
+.cr-igual { min-height: 48px; padding: 0 16px; background: var(--muro); font-weight: 700; } .cr-igual.on { background: var(--mag); } .cr-igual:focus-visible { outline: 3px solid var(--tinta); outline-offset: -4px; }
+@media (max-width: 720px) { .cr[data-passo='r'] { grid-template-rows: 40dvh minmax(0, 1fr); } .cr[data-passo='r'] .cr-figura { height: auto; min-height: 0; inset: 8px 0 14px 30%; } .cr[data-passo='r'] .cr-nome { max-width: 46%; font-size: clamp(14px, calc(48vw / var(--letras, 8)), 22px); } }
+
+/* criação, passo Roupas: tipo de peça e peças da loja com cadeado */
+.cr-lugares { position: sticky; top: calc(-1 * var(--e4)); z-index: 3; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin-bottom: 18px; padding: 6px 0; background: var(--chao); }
+.cr-lugar { min-height: 44px; padding: 4px 2px; background: var(--muro-2); font-weight: 700; font-size: 15px; transition: background var(--rapido), color var(--rapido); } .cr-lugar.on { background: var(--mag); color: #fff; }
+@media (hover: hover) { .cr-lugar:hover:not(.on) { background: var(--tinta); color: var(--preto); } }
+.cr-loja { display: flex; align-items: center; gap: 8px; } .cr-loja svg { width: 18px; height: 18px; color: var(--mag-claro); }
+.cr-tranca { position: relative; align-content: start; grid-template-rows: auto 1fr auto auto; color: var(--tinta-2); line-height: 1.15; } .cr-tranca .cr-mini { background: var(--tinta-3); } .cr-tranca .cr-mini img { opacity: .62; }
+.cr-tranca small { font-size: 13px; font-weight: 500; color: var(--tinta-3); overflow-wrap: anywhere; } .cr-tranca b { font-size: 15px; color: var(--tinta); }
+.cr-cadeado { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 30px; height: 30px; background: var(--preto); color: var(--tinta); } .cr-cadeado svg { width: 17px; height: 17px; }
+@media (max-width: 720px) { .cr[data-passo='r'] { grid-template-rows: 33dvh minmax(0, 1fr); } .cr-lugares { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; top: -12px; } }

@@ -159,3 +159,6 @@
 @container tela (min-width: 560px) { .not-capa .not-foto { min-height: 180px; } }
 .app-noticias .pag-n > span { color: var(--preto); } .app-noticias .pag-s:disabled { opacity: .3; }
 .app-musicton .mus-rank > .mus-topo { width: 100%; margin-inline: 0; }
+/* avatares novos: mais claros no preto e branco do jornal e com o rosto dentro da foto da capa */
+.not-foto svg { filter: grayscale(1) brightness(1.55) contrast(1.05); } .not-capa .not-foto svg { width: 46%; margin-top: -4cqw; }
+@container tela (min-width: 560px) { .not-capa .not-foto svg { width: 100%; margin-top: 0; } }

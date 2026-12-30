@@ -40,15 +40,16 @@
     },
 
     acoes() {
-      const W = UZ.World, st = S(), p = st.player, C = UZ.CFG.ENERGY.cost, max = UZ.CFG.ENERGY.freeLimits.praticarComBeneficio, fez = st.daily.practice || 0;
+      const W = UZ.World, st = S(), p = st.player, C = UZ.CFG.ENERGY.cost, max = UZ.CFG.ENERGY.freeLimits.praticarComBeneficio, fez = st.daily.practice || 0, g = UZ.Econ.guarda();
       const acima = p.attrs.well - Math.round(UZ.Attr.wellBaseline().total) > 6, bem = acima ? 'bem-estar, no máximo' : 'bem-estar';
       const ac = (cls, t, custo, efeito, fn) => { const sem = p.energy < custo; return h('button.cas-ac.' + cls + (sem ? '.sem' : ''), { onclick: fn }, h('b.disp', t),
-        h('span.cas-ef', h('b.mono', efeito[0]), h('span', efeito[1])), h('span.cas-custo', Array.from({ length: Math.min(custo, 6) }, () => icon('bolt')), h('span', sem ? 'Falta energia' : barras(custo)))); };
+        h('span.cas-ef', h('b.mono', efeito[0]), h('span', efeito[1])), h('span.cas-custo', Array.from({ length: Math.min(custo, 6) }, () => icon('bolt')), h('span', sem ? 'Falta energia' : custo ? barras(custo) : 'Não gasta energia'))); };
       return [ac('a', 'Descansar', C.descansar, W.ganhoDescanso() ? ['+' + W.ganhoDescanso(), bem] : ['0', 'já descansou hoje'], () => act(W.rest(false))),
         ac('b', 'Folga no resto do dia', Math.max(1, p.energy), ['+' + U.round(W.ganhoFolga(), 0), acima ? bem : 'bem-estar e zera o cansaço'], () => act(W.rest(true))),
         ac('c', 'Praticar', C.praticar, fez >= max ? ['0', 'já rendeu o que dava hoje'] : ['+' + W.ganhoTreino().toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), `habilidade (${fez + 1} de ${max})`], () => act(W.practice())),
         ac('d', 'Dar uma festa', UZ.Festa.energia, [String(UZ.Festa.cabe()), 'convidados no máximo'], Casa.festa),
-        ac('e', 'Chamar alguém', C.visitar, [String(UZ.ItensUI.pessoas().length), 'pessoas no seu Zap'], () => UZ.ItensUI.chamar())];
+        ac('e', 'Chamar alguém', C.visitar, [String(UZ.ItensUI.pessoas().length), 'pessoas no seu Zap'], () => UZ.ItensUI.chamar()),
+        ac('r' + (g.cheio ? '.cheio' : ''), 'Guarda-roupa', 0, [String(g.tem), `de ${g.cabe} peças` + (g.cheio ? ', cheio' : '')], () => UZ.GuardaUI.open())];
     },
 
     moradia() {

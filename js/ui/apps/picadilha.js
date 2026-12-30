@@ -90,6 +90,8 @@
   const CORRENTE = (w, d) => LN('M26 10Q20 84 60 92 100 84 94 10', w, `stroke-dasharray="${d}"`);
   const RELOGIO = B('M44 8H76L80 38H40ZM40 82H80L76 112H44Z') + `<circle cx="60" cy="60" r="29" fill="var(--c)"/><circle cx="60" cy="60" r="21" fill="var(--d)"/>`;
   const PONTEIRO = '<path d="M60 46V60L70 66" fill="none" stroke="var(--c)" stroke-width="4"/><path d="M89 56h6v8h-6z" fill="var(--c)"/>';
+  const TOP = B('M38 10L44 40Q60 54 76 40L82 10 88 12 90 44Q100 70 60 78 20 70 30 44L32 12Z') + R('M60 48V76M36 52Q60 66 84 52', 3);
+  const SAIA = B('M34 22H86L108 98Q60 112 12 98Z') + R('M33 34H87M48 36L38 102M72 36L82 102', 3);
   const DENTES = B('M14 40Q60 28 106 40L102 74Q60 90 18 74Z') + R('M32 36V80M46 33V83M60 32V84M74 33V83M88 36V80', 3);
 
   const PECAS = {
@@ -149,8 +151,11 @@
     c46: DENTES + PONTOS([[25, 50], [39, 48], [53, 46], [67, 46], [81, 48], [95, 50], [25, 64], [39, 66], [53, 68], [67, 68], [81, 66], [95, 64]]),
   };
   // peça nova sem desenho próprio usa a primeira da categoria
-  const MODELO = { camiseta: 'c01', moletom: 'c07', jaqueta: 'c11', calca: 'c16', tenis: 'c20', bone: 'c25', corrente: 'c30', relogio: 'c34', oculos: 'c39', bolsa: 'c40', anel: 'c44' };
+  Object.assign(PECAS, { praia: TOP, saia: SAIA });
+  const MODELO = { praia: 'praia', saia: 'saia', camiseta: 'c01', moletom: 'c07', jaqueta: 'c11', calca: 'c16', tenis: 'c20', bone: 'c25', corrente: 'c30', relogio: 'c34', oculos: 'c39', bolsa: 'c40', anel: 'c44' };
   function peca(it) {
+    const id = UZ.Visual.peca(it.id, UZ.Visual.normal(S().player.look).g); // a mesma peça que aparece no corpo
+    if (id) return h('span.pic-peca.pic-foto', { 'aria-hidden': 'true' }, h('img', { src: `avatar/mini/${id}.png`, alt: '', loading: 'lazy' }));
     const el = L.svg('0 0 120 120', PECAS[it.id] || PECAS[MODELO[it.cat]] || CAMISETA, 'pic-peca');
     el.style.setProperty('--c', it.cor);
     el.style.setProperty('--d', luz(it.cor) > 0.45 ? '#050407' : '#c9c3d1');
@@ -161,22 +166,18 @@
   // ======================================================================
   // PICADILHASTORE
   // ======================================================================
+  const visual = () => UZ.Visual.normal(S().player.look);
   const TAG = { rua: 'Rua', esporte: 'Esporte', vintage: 'Vintage', luxo: 'Luxo' };
 
-  function prateleiras(atual, comTudo) {
-    const p = S().player, conta = {};
-    p.wardrobe.forEach((w) => { const it = UZ.DATA.clothes.find((c) => c.id === w.itemId); if (it) conta[it.cat] = (conta[it.cat] || 0) + 1; });
-    const b = (k, l, n, arte) => h('button.pic-prat' + (atual === k ? '.on' : ''), { 'aria-pressed': atual === k ? 'true' : 'false', onclick: () => L.trocar('cat', k) }, arte, h('span', l, n ? h('small', n) : null));
-    return h('nav.pic-prats', { 'data-rola': 'pic-prats', 'aria-label': 'Tipos de peça' },
-      comTudo ? b('tudo', 'Tudo', p.wardrobe.length, h('span.pic-peca', icon('shirt'))) : null,
-      Object.entries(UZ.DATA.clothingCats).filter(([k]) => !comTudo || conta[k]).map(([k, l]) => {
-        const arte = L.svg('0 0 120 120', PECAS[MODELO[k]] || CAMISETA, 'pic-peca');
-        return b(k, l, comTudo ? conta[k] : 0, arte);
-      }));
+  function prateleiras(atual, vitrine) {
+    const vende = new Set(vitrine.map((c) => c.cat));
+    return h('nav.pic-prats', { 'data-rola': 'pic-prats', 'aria-label': 'Tipos de peça' }, Object.entries(UZ.DATA.clothingCats).filter(([k]) => vende.has(k)).map(([k, l]) =>
+      h('button.pic-prat' + (atual === k ? '.on' : ''), { 'aria-pressed': String(atual === k), onclick: () => L.trocar('cat', k) }, L.desenho(k), h('span', l))));
   }
 
   function comprar(it, preco) {
     const E = UZ.Econ, p = S().player;
+    if (E.guarda().cheio) return act(E.buyClothes(it.id));
     if (!E.canAfford(preco)) return act({ ok: false, msg: `Saldo insuficiente para ${it.nome}: faltam ${U.money(preco - p.money - -UZ.CFG.ECON.creditLimit)}, já contando o cheque especial.` });
     if (p.money - preco >= 0) return act(E.buyClothes(it.id));
     const sim = simula((x) => { x.wardrobe.push({ uid: '_', itemId: it.id, day: S().time.day }); x.money -= preco; });
@@ -188,11 +189,13 @@
   }
 
   function loja(b, p, E) {
-    const cat = st.opt.cat || 'camiseta', hoje = S().time.day;
-    b.append(prateleiras(cat));
-    const itens = UZ.DATA.clothes.filter((c) => c.cat === cat).sort((x, y) => x.price - y.price);
+    const vitrine = UZ.Visual.vitrine(visual()), hoje = S().time.day;
+    const cat = vitrine.some((c) => c.cat === st.opt.cat) ? st.opt.cat : 'camiseta';
+    const g = E.guarda(), cheio = g.cheio;
+    b.append(h('button.pic-vagas' + (cheio ? '.cheio' : ''), { onclick: () => { Phone.close(); UZ.GuardaUI.open(); } }, h('span', 'Seu guarda-roupa'), h('b.mono', `${g.tem} de ${g.cabe}`)), prateleiras(cat, vitrine));
+    const itens = vitrine.filter((c) => c.cat === cat).sort((x, y) => x.price - y.price);
     const grade = UI.paginas('fone-pic-' + cat, itens.map((it) => {
-      const tem = p.wardrobe.filter((w) => w.itemId === it.id).length, preco = E.clothesPrice(it);
+      const tem = p.wardrobe.filter((w) => w.itemId === it.id || (it.peca && UZ.Visual.peca(w.itemId, visual().g) === it.peca)).length, preco = E.clothesPrice(it);
       const sim = simula((x) => x.wardrobe.push({ uid: '_', itemId: it.id, day: hoje })), ganho = sim.depois.life - sim.antes.life;
       const falta = preco - (p.money - UZ.CFG.ECON.creditLimit), pode = E.canAfford(preco);
       return h('article.pic-prod',
@@ -202,50 +205,17 @@
           h('p.pic-marca', `${it.marca} · ${TAG[it.tag] || it.tag}`),
           h('p.pic-preco', U.money(preco), preco < it.price ? h('s', U.money(it.price)) : null),
           h('p.pic-ganho', h('b', s1(ganho)), ' de Life Style'),
-          h('button.btn.sm' + (pode ? '' : '.off'), { 'aria-label': `${pode ? 'Comprar' : L.falta(falta)}: ${it.nome}`, onclick: () => comprar(it, preco) },
-            !pode ? L.falta(falta) : preco > p.money ? h('span', 'Comprar', h('small', 'entra no vermelho')) : 'Comprar')));
+          h('button.btn.sm' + (pode && !cheio ? '' : '.off'), { 'aria-label': `${cheio ? 'Sem vaga' : pode ? 'Comprar' : L.falta(falta)}: ${it.nome}`, onclick: () => comprar(it, preco) },
+            cheio ? 'Sem vaga' : !pode ? L.falta(falta) : preco > p.money ? h('span', 'Comprar', h('small', 'entra no vermelho')) : 'Comprar')));
     }), { cls: 'pic-vitrine' });
     const j = E.job();
     b.append(j && j.discount ? h('p.pic-desc', `Desconto de funcionário: ${Math.round(j.discount * 100)}%`) : '', grade);
   }
 
-  function armario(b, p, E) {
-    if (!p.wardrobe.length) { b.append(UI.empty('Armário vazio.')); return; }
-    const cfg = UZ.CFG.LIFE, hoje = S().time.day;
-    const novo = (w) => Math.max(cfg.freshnessFloor, 1 - (hoje - w.day) / cfg.freshnessDays);
-    const pecas = p.wardrobe.map((w) => ({ w, it: UZ.DATA.clothes.find((c) => c.id === w.itemId), f: novo(w) })).filter((x) => x.it);
-    const cats = Object.keys(UZ.DATA.clothingCats).filter((k) => pecas.some((x) => x.it.cat === k));
-    let cat = st.opt.cat || 'tudo';
-    if (cat !== 'tudo' && !cats.includes(cat)) cat = 'tudo';
-    b.append(prateleiras(cat, true));
-    const linhas = [];
-    (cat === 'tudo' ? cats : [cat]).forEach((k) => {
-      const grupos = new Map();
-      pecas.filter((x) => x.it.cat === k).sort((x, y) => y.it.ls * y.f - x.it.ls * x.f).forEach((x, i) => {
-        if (!grupos.has(x.it.id)) grupos.set(x.it.id, { it: x.it, itens: [], pos: i });
-        grupos.get(x.it.id).itens.push(x);
-      });
-      linhas.push(cat === 'tudo' ? h('h3.pic-arara.pag-cola', UZ.DATA.clothingCats[k]) : null,
-        ...[...grupos.values()].map(({ it, itens, pos }) => {
-          const velha = itens[itens.length - 1], vale = UZ.Econ.clothesValue(velha.w);
-          const sim = simula((x) => { x.wardrobe = x.wardrobe.filter((w) => w.uid !== velha.w.uid); }), perde = sim.depois.life - sim.antes.life;
-          return h('div.pic-peca-linha' + (pos === 0 ? '.pic-usa' : ''),
-            h('div.pic-placa.' + fundo(it), peca(it)),
-            h('div.pic-quem',
-              h('b', it.nome, itens.length > 1 ? h('span.chip', `${itens.length} iguais`) : null),
-              h('span.pic-det', `${it.marca} · impacto ${Math.round(itens[0].f * 100)}%`),
-              h('span.pic-det', Math.abs(perde) < 0.05 ? 'Vender não muda seu estilo' : `Vender tira ${n1(-perde)} de Life Style`)),
-            h('button.btn.sm', { 'aria-label': `Vender ${it.nome} por ${U.money(vale)}`, onclick: () => act(E.sellClothes(velha.w.uid)) }, h('span', 'Vender', h('small', U.money(vale)))));
-        }));
-    });
-    b.append(UI.paginas('fone-pic-arm-' + cat, linhas, { cls: 'pic-armario' }));
-  }
-
   APPS.picadilha = {
-    tabs: () => [{ id: 'loja', label: 'Loja' }, { id: 'armario', label: 'Seu armário' }],
-    render(b) {
-      const p = S().player, E = UZ.Econ;
-      (st.tab === 'armario' ? armario : loja)(b, p, E);
-    },
+    render(b) { loja(b, S().player, UZ.Econ); },
   };
+  // usados também pelo guarda-roupa de CASA (js/ui/guarda.js)
+  L.placa = (it) => h('div.pic-placa.' + fundo(it), peca(it));
+  L.desenho = (k) => (k === 'tudo' ? h('span.pic-peca', icon('shirt')) : L.svg('0 0 120 120', PECAS[MODELO[k]] || CAMISETA, 'pic-peca'));
 })(typeof window !== 'undefined' ? window : globalThis);

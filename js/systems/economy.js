@@ -111,13 +111,18 @@
       const j = UZ.S().player.job && UZ.DATA.jobs.find((x) => x.id === UZ.S().player.job.id);
       return Math.round(item.price * (1 - (j && j.discount ? j.discount : 0)));
     },
+    /** guarda-roupa da moradia: peças que você tem e quantas cabem. Mudar para um lugar menor não tira peça, só trava compras */
+    guarda() { const tem = UZ.S().player.wardrobe.length, cabe = Econ.home().roupas; return { tem, cabe, cheio: tem >= cabe }; },
     buyClothes(itemId) {
       const S = UZ.S(), p = S.player, it = UZ.DATA.clothes.find((c) => c.id === itemId);
-      const price = Econ.clothesPrice(it);
+      const price = Econ.clothesPrice(it), g = Econ.guarda();
+      if (g.cheio) return { ok: false, msg: `Guarda-roupa cheio: ${g.tem} de ${g.cabe} peças. Venda uma em CASA ou mude para um lugar maior.` };
       if (!Econ.canAfford(price)) return { ok: false, msg: 'Saldo insuficiente.' };
       const before = p.attrs.life;
       Econ.tx(-price, 'roupas', it.nome, U.uid('buy'));
-      p.wardrobe.push({ uid: U.uid('w'), itemId, day: S.time.day, price });
+      const uid = U.uid('w'), lugar = UZ.Visual.lugar(itemId, p.look.g);
+      p.wardrobe.push({ uid, itemId, day: S.time.day, price });
+      if (lugar) (p.veste = p.veste || {})[lugar] = uid; // comprou, já sai vestindo
       if (it.tag === 'luxo') UZ.Attr.persona('extravagante', Math.min(6, price / 1500));
       UZ.Attr.recalc();
       S.stats.compras = (S.stats.compras || 0) + 1;

@@ -12,20 +12,11 @@
   const UZ = (G.UZ = G.UZ || {});
   const U = UZ.U;
 
-  const SKINS = ['#f1c7a5', '#e0a87e', '#c98b5e', '#a86b43', '#8a5232', '#6b3e24', '#4a2a18'];
-  const HAIRS = ['#111', '#2b1a10', '#4a2c17', '#7a4a22', '#c9a15a', '#b33', '#ddd', '#5bffb0', '#c45cff', '#ffd23f'];
-  const TOPS = ['#111', '#e8e8e8', '#ff6f3c', '#c6ff3d', '#4ad3ff', '#c45cff', '#ffd23f', '#7a1f2b', '#1d4fbf', '#3a3a3a', '#ff4d6d'];
   const VALUES = ['rua', 'comercial', 'consciente', 'festa', 'arte'];
 
   const Chars = {
-    SKINS, HAIRS, TOPS,
-
-    randLook(g) {
-      return {
-        skin: U.pick(SKINS), hair: U.pick(HAIRS.slice(0, g === 'f' ? 10 : 8)), hs: U.ri(0, g === 'f' ? 5 : 4),
-        top: U.pick(TOPS), acc: U.ri(0, 4), g,
-      };
-    },
+    /** visual sorteado (js/systems/visual.js) */
+    randLook: (g, c) => UZ.Visual.novo(g, U.r(), c),
     randTraits() {
       return { temper: U.r(), loyalty: U.r(), ambition: U.r(), humor: U.r(), jealousy: U.r(), generosity: U.r() };
     },
@@ -51,7 +42,7 @@
       }, o);
       if (['pessoa', 'contato', 'amigo', 'familia'].includes(c.role)) c.nome = Chars.nomeLivre(c.nome);
       if (c.age < 18) c.romanceable = false; // romance só entre adultos
-      if (!c.look) c.look = Chars.randLook(c.g);
+      if (!c.look) c.look = UZ.Visual.de(c, S.player);
       S.chars[id] = c;
       return c;
     },
@@ -344,6 +335,5 @@
     },
   };
 
-  Chars.LOOK = { SKINS, HAIRS, TOPS };
   UZ.Chars = Chars;
 })(typeof window !== 'undefined' ? window : globalThis);

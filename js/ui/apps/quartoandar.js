@@ -59,6 +59,8 @@
     });
   }
 
+  /** aviso quando as roupas não cabem no lugar novo */
+  const aperto = (hm) => { const n = UZ.Econ.guarda().tem; return n > hm.roupas && `No guarda-roupa cabem ${hm.roupas} peças e você tem ${n}. Nada se perde, mas você só compra roupa de novo quando abrir vaga.`; };
   function fechar(hm) {
     const E = UZ.Econ, cur = E.home(), alug = hm.kind === 'aluguel', dia = UZ.CFG.ECON.billsDay;
     L.confirma({
@@ -68,6 +70,7 @@
         alug ? `Entrada de ${U.money(hm.rent * 2)} agora (2 aluguéis). Ela não volta quando você sai.` : `${U.money(hm.price)} à vista. Na revenda, conte com cerca de ${Math.round(UZ.CFG.ECON.propertyResale * 100)}% disso.`,
         alug ? `Aluguel de ${U.money(hm.rent)} todo dia ${dia}.` : `IPTU, condomínio e manutenção: ${U.money(iptu(hm.price))} todo dia ${dia}.`,
         'A mudança é na hora.' + (cur.kind === 'aluguel' ? ` O aluguel de "${cur.nome}" acaba.` : ''),
+        aperto(hm),
         alug && `Com dívida maior que ${U.money(-UZ.CFG.ECON.evictionDebt)}, você corre risco de despejo.`,
       ],
       ok: () => act(alug ? E.rentHome(hm.id) : E.buyHome(hm.id)),
@@ -75,7 +78,7 @@
   }
   function morar(hm) {
     const cur = UZ.Econ.home();
-    L.confirma({ titulo: 'Morar aqui?', nome: hm.nome, arte: fachada(hm), sim: simMudar(hm.id), botao: 'Mudar para cá', notas: ['A mudança é na hora e não custa nada.', cur.kind === 'aluguel' && `O aluguel de "${cur.nome}" acaba.`], ok: () => act(UZ.Econ.moveTo(hm.id)) });
+    L.confirma({ titulo: 'Morar aqui?', nome: hm.nome, arte: fachada(hm), sim: simMudar(hm.id), botao: 'Mudar para cá', notas: ['A mudança é na hora e não custa nada.', cur.kind === 'aluguel' && `O aluguel de "${cur.nome}" acaba.`, aperto(hm)], ok: () => act(UZ.Econ.moveTo(hm.id)) });
   }
 
   function anuncio(hm) {
@@ -90,6 +93,7 @@
         h('p.qan-desc', hm.desc, hm.studio ? h('b', ` Estúdio nível ${hm.studio} incluso.`) : null),
         h('dl.qan-dados',
           dado('Conforto', conforto(hm.comfort), h('b', hm.comfort + '/10')),
+          dado('Roupas', h('b', hm.roupas), ' peças'),
           dado('Life Style', h('b' + (depois.life >= antes.life ? '.good' : '.bad'), L.s1(depois.life - antes.life)), ' para você'),
           alug ? dado('Entrada', h('b', U.money(hm.rent * 2)), ' (2 meses)') : dado('Custo fixo', h('b', U.money(iptu(hm.price))), ' por mês'),
           dado('Contas/mês', U.money(antes.mes), ' → ', h('b', U.money(depois.mes))))),
@@ -105,13 +109,13 @@
       const vender = () => L.confirma({
         titulo: 'Vender imóvel?', nome: hm.nome, arte: fachada(hm), aprox: true, botao: 'Vender',
         sim: L.simula((p) => { p.ownedHomes = p.ownedHomes.filter((x) => x.homeId !== hm.id); p.money += vale; if (aqui) mudar(p, 'h_familia'); }),
-        notas: [`Você pagou ${U.money(o.price)}. A venda sai por cerca de ${U.money(vale)}, conforme a oferta do dia.`, aqui && 'Você mora aqui: ao vender, volta para a casa da família.'],
+        notas: [`Você pagou ${U.money(o.price)}. A venda sai por cerca de ${U.money(vale)}, conforme a oferta do dia.`, aqui && 'Você mora aqui: ao vender, volta para a casa da família.', aqui && aperto(UZ.DATA.homes[0])],
         ok: () => act(E.sellHome(hm.id)),
       });
       return h('article.qan-anuncio',
         h('div.qan-foto', fachada(hm), h('span.qan-zona', zona(hm))),
         h('div.qan-info', h('h3', hm.nome),
-          h('dl.qan-dados', dado('Pago', h('b', U.money(o.price))), dado('Revenda', h('b', '~' + U.money(vale))), dado('Custo fixo', h('b', U.money(iptu(o.price))), ' por mês'), dado('Conforto', conforto(hm.comfort), h('b', hm.comfort + '/10')))),
+          h('dl.qan-dados', dado('Pago', h('b', U.money(o.price))), dado('Revenda', h('b', '~' + U.money(vale))), dado('Custo fixo', h('b', U.money(iptu(o.price))), ' por mês'), dado('Conforto', conforto(hm.comfort), h('b', hm.comfort + '/10')), dado('Roupas', h('b', hm.roupas), ' peças'))),
         h('div.qan-bts', aqui ? h('p.qan-selo', icon('casa'), 'Você mora aqui') : h('button.btn', { onclick: () => morar(hm) }, 'Morar aqui'), h('button.btn.ghost', { onclick: vender }, 'Vender')));
     });
     const poe = (extra) => b.append(...[lista.length ? null : UI.empty('Você ainda não tem imóvel próprio.'), lista.length || extra ? UI.paginas('fone-qan-meus', [lista, extra], { cls: 'qan-lista' }) : null].filter(Boolean));
@@ -120,7 +124,7 @@
     const aceita = UZ.Rel.contacts().some((x) => x.c.role === 'familia' && (x.c.sub === 'mãe' || x.c.sub === 'pai') && x.lv >= 2);
     const voltar = () => L.confirma({
       titulo: 'Voltar para a casa da família?', nome: 'Seu quarto de sempre', arte: fachada(fam), sim: simMudar('h_familia'), botao: 'Voltar para casa',
-      notas: ['Economiza muito, mas pesa na independência e no estilo.', cur.kind === 'aluguel' ? `O aluguel de "${cur.nome}" acaba.` : `"${cur.nome}" continua sendo seu.`],
+      notas: ['Economiza muito, mas pesa na independência e no estilo.', cur.kind === 'aluguel' ? `O aluguel de "${cur.nome}" acaba.` : `"${cur.nome}" continua sendo seu.`, aperto(fam)],
       ok: () => act(UZ.Econ.moveTo('h_familia')),
     });
     poe(h('section.qan-familia', fachada(fam), h('div', h('h3', 'Casa da família'), h('p', 'Sem aluguel, mas pesa na independência e no estilo.'),

@@ -146,3 +146,7 @@
 .myc-info > .myc-nome { grid-column: 1; } .myc-info > .myc-preco { grid-column: 2; grid-row: 1; margin: 0; } .myc-anuncio .myc-info > .myc-dados { grid-column: 1; } .myc-anuncio .myc-info > .btn { grid-column: 2; grid-row: 2; justify-self: end; margin: 0 4px 0 0; }
 .qan-dados > div { grid-template-columns: 84px minmax(0, 1fr); } .qan-dados dt { white-space: nowrap; }
 @container tela (max-width: 420px) { .pic-prat { font-size: 11.5px; letter-spacing: -.03em; } .myc-anuncio, .myc-meu { grid-template-columns: 27% minmax(0, 1fr); gap: 10px; } .myc-nome h3, .myc-principal h3 { font-size: 14px; } .myc-preco { font-size: 17px; } .myc-dados { gap: 4px 10px; } .myc-info > .btn { padding-inline: 10px; font-size: 14px; } .qan-dados { font-size: 13px; } .qan-anuncio { grid-template-columns: 34% minmax(0, 1fr); } }
+
+/* peça do avatar novo: a mesma imagem que aparece no corpo */
+.pic-foto img { display: block; width: 100%; height: 100%; object-fit: contain; } .pic-placa:has(.pic-foto) { background: var(--tinta); }
+.pic-acoes { display: grid; gap: 6px; }

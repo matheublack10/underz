@@ -13,7 +13,7 @@
   };
 
   E({ id: 'chapeleiro', cat: 'ilicito', title: 'Tá afim de comprar umas paradas?...',
-    bind: (S) => { if (!S.flags.chapNpc) S.flags.chapNpc = UZ.Chars.make({ nome: 'Chapeleiro', role: 'contato', sub: 'ninguém sabe o nome dele', g: 'm', age: 41, look: { skin: '#c98b5e', hair: '#111', hs: 0, top: '#222', acc: 2, g: 'm', cartola: true } }).id; return { npc: S.flags.chapNpc }; },
+    bind: (S) => { if (!S.flags.chapNpc) S.flags.chapNpc = UZ.Chars.make({ nome: 'Chapeleiro', role: 'contato', sub: 'ninguém sabe o nome dele', g: 'm', age: 41, look: { v: 2, g: 'm', pele: '#e48859', cabelo: { tipo: 6, cor: '#262223' }, barba: { tipo: 2, cor: '#262223' }, sobrancelha: '', olhos: '#4a2a17', roupas: { torso: 1202, pernas: 1055, calcados: 1074, cabeca: 1101, oculos: 1121, pescoco: 1148 } } }).id; return { npc: S.flags.chapNpc }; },
     text: () => 'Na saída do metrô, um cara de cartola encosta do seu lado sem olhar pra você. "Me chamam de Chapeleiro. Se um dia quiser sair um pouco daqui, eu tenho o caminho."',
     choices: [
       { t: 'Pegar o contato', fx: () => { I.conhecer(); return 'Ele some no meio da multidão. O contato do Chapeleiro apareceu no seu Zap. É só mandar mensagem.'; } },

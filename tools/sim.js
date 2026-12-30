@@ -143,7 +143,7 @@ function generic(UZ, S, o) {
   // convites: responde metade, conversa com quem mandou mensagem
   UZ.Rel.contacts().forEach((x) => { if (UZ.Rel.pendingInvite(x.id) && U.chance(0.5)) UZ.Rel.answerInvite(x.id, U.chance(0.6)); else if (UZ.Media.pendingFrom(x.id) && U.chance(0.5)) UZ.Rel.message(x.id, 'responder'); });
   // 8) compras e negócios
-  if (p.money > 4000 && U.chance(0.05)) { const c = UZ.DATA.clothes.filter((c) => c.price < p.money * 0.05); if (c.length) E.buyClothes(U.pick(c).id); }
+  if (p.money > 4000 && U.chance(0.05)) { const c = UZ.Visual.vitrine(UZ.Visual.normal(p.look)).filter((c) => c.price < p.money * 0.05); if (c.length) E.buyClothes(U.pick(c).id); }
   if (p.homeId === 'h_familia' && p.money > 6000 && U.chance(0.05)) { const h = UZ.DATA.homes.filter((h) => h.kind === 'aluguel' && h.rent * 6 < p.money); if (h.length) E.rentHome(h[0].id); }
   if (o.biz && !p.brand && UZ.Attr.meets(UZ.CFG.BIZ.brand.req).ok && p.money > UZ.CFG.BIZ.brand.cost * 1.5) E.createBrand('Marca ' + p.artName, 'rua');
   if (!p.mobId && p.attrs.resp > 25 && U.chance(0.02)) { const m = UZ.Mob.all().find((m) => UZ.Attr.meets(m.req).ok && m.owner !== 'player'); if (m) UZ.Mob.requestJoin(m.id); }

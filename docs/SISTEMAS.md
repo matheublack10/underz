@@ -133,3 +133,12 @@ flagrante, multa, processo, escândalo e reação da família). Nenhum procedime
 
 ## Produtora (v49)
 Os projetos da produtora ficam em `S.prodProjects` com `pj.org` e usam o mesmo `UZ.Music` e as mesmas janelas de `js/ui/carreira/projetos.js` dos projetos pessoais; `UZ.Music.proj(id)` acha os dois. Dados da casa em `org.pd`; relações e conflitos em `S.cena`. Dados em `js/data/produtora.js`, acontecimentos `pd_*` em `js/data/events_produtora.js`, tela em `js/ui/produtora.js`. Todo dinheiro passa por `Prod.tx`, que recusa a mesma origem duas vezes. O save v4 converte a produtora antiga sem tirar ninguém do elenco.
+
+## Avatares (v55)
+- `js/systems/visual.js` (`UZ.Visual`): dono do visual. `look` v2 = `{ g (corpo m/f), pele, cabelo, barba, sobrancelha, olhos, roupas }`. `Visual.de(c)` sorteia pela semente id+nome (sempre igual) combinando com idade, papel e família; `Visual.migra` converte saves anteriores ao v6; `Visual.normal` aceita look antigo em qualquer tela.
+- `Visual.INICIO`: peças livres na criação. Todas as 408 estão à venda, menos as que o jogador escolheu na criação: `js/data/roupas.js`, item `'p' + número`, com marca real e preço estipulado por pesquisa; `ls` sai do preço (`CURVA`). `Visual.vitrine(look)` = o que a PicadilhaStore vende; a criação mostra com cadeado as que não são livres. `Visual.LOJA` só serve às roupas antigas `cNN` de quem já comprou; delas, seguem à venda as sem peça (bolsas, anel, grillz, chinelo). `player.veste[lugar]` = uid vestido ou `'base'` (roupa da criação); comprar já veste.
+- `js/ui/avatar/pintura.js` e `motor.js`: cópia do painel de personalização; **não mudar ordem de camadas nem encaixes**. Pinta em Worker (sem ele, na página), um por vez, só o que está perto de aparecer; imagens prontas ficam no IndexedDB `underz-avatar`. Mudou a pintura ou uma peça? Suba `VERSAO` em motor.js.
+- `avatar/`: corpos, cabelos e 408 peças (`roupas/<id>.js`, carregadas sob demanda por `<script>`, funciona em file://) e `mini/` com as miniaturas usadas na loja e na criação.
+- `UZ.Art.avatar(look, peças, {full})` continua devolvendo texto SVG: um lugar reservado que se preenche sozinho.
+- Guarda-roupa (`js/ui/guarda.js`, aberto por CASA): mostra, veste e vende as peças; a PicadilhaStore só vende. `homes[].roupas` = quantas peças cabem; `Econ.guarda()` devolve `{ tem, cabe, cheio }` e `buyClothes` recusa quando está cheio. Mudar para um lugar menor não tira peça. As roupas da criação aparecem lá sem ocupar vaga e não se vendem.
+- Teste: `node tools/visual.js`.

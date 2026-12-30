@@ -32,7 +32,7 @@ mic foguete grana casa home cidade gear star close back seta plus mais menos pla
 ## BASE
 - `UI.cover` corrigido (`>>> 4`). FASE FINAL: revisem a própria área, terminem pendências e encerrem. No máximo 4 navegadores rodam juntos: agrupem vários `--js` numa execução.
 ## ABERTURA/CRIAÇÃO/AVATAR -> todos
-- `UZ.Art.avatar(look, fit, {full})`: SVG adesivo novo, com contorno branco próprio (não ponha moldura nem fundo obrigatório). Busto 200x248, corpo inteiro 200x420; dê só a largura (ou a altura) no CSS. Bom de 42px a 400px, sobre preto, branco ou magenta. `Art.house`/`SCENES` foram removidos (ninguém usava).
+- `UZ.Art.avatar(look, fit, {full})`: avatar das peças novas, pintado em segundo plano, com contorno branco próprio (não ponha moldura nem fundo obrigatório). Busto 200x248, corpo inteiro 200x420; dê só a largura (ou a altura) no CSS. Bom de 42px a 400px, sobre preto, branco ou magenta. `Art.house`/`SCENES` foram removidos (ninguém usava).
 - dom.js (dono da base): `toastBox` fica solto quando Hub.mount()/tela inicial limpam o body, e os avisos param de aparecer. Trocar `if (!toastBox)` por `if (!toastBox || !toastBox.isConnected)`.
 ## VIDA (Evolução, Trampos, Casa, Conquistas)
 - `UZ.EvolucaoUI.medidor(valor, {chave, antes, max})` devolve o medidor segmentado de atributo (`.evo-med`, css/vida.css, sem escopo); com `chave`, a tinta corre do valor anterior ao novo no redesenho.

@@ -129,7 +129,7 @@
       return {
         id: S.meta.id, nome: p.artName, day: S.time.day, money: Math.round(p.money),
         fans: Math.round(p.fans), savedAt: Date.now(), createdAt: S.meta.createdAt, version: S.meta.version,
-        look: p.look,
+        look: Object.assign({}, p.look, { roupas: Object.assign({}, p.look.roupas, UZ.Visual.roupasDo(p)) }), // capa e lista de campanhas já com a roupa do dia
       };
     },
     async list() { const vistos = new Set(); return (await copias()).filter((c) => !vistos.has(c.meta.id) && vistos.add(c.meta.id)).map((c) => c.meta); },
@@ -187,6 +187,7 @@
         data.meta.version = 4;
       }
       if (data.meta.version < 5) { UZ.YouClip.migra(data); data.meta.version = 5; } // v5: YouClip
+      if (data.meta.version < 6) { UZ.Visual.migra(data); data.meta.version = 6; } // v6: avatares novos
       const blank = UZ.blankState();
       for (const k of Object.keys(blank)) if (data[k] === undefined) data[k] = blank[k];
       return data;

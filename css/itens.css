@@ -61,3 +61,24 @@
 @media (min-width: 900px) { .casa-ov .sub-corpo[data-aba=itens] { overflow: hidden auto; } .casa-ov .sub-corpo[data-aba=itens] > * { flex: none; } }
 /* número de itens novos na aba */
 .casa-ov .sub-aba small { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--mag); color: #fff; font-size: 13px; font-weight: 700; }
+
+/* guarda-roupa: sexta ação de casa e a tela própria */
+.cas-ac.r { background: var(--tinta); color: var(--preto); } .cas-ac.r.cheio .cas-ef { color: var(--mag); }
+.guarda-ov .pbody { overflow: hidden; } .guarda-ov .inner { flex-direction: row; gap: clamp(20px, 3vw, 48px); max-width: 1360px; }
+.grd-lado { width: clamp(220px, 24vw, 320px); display: flex; flex-direction: column; gap: 14px; } .grd-corpo { flex: 1 1 0; min-height: 0; display: grid; place-items: center; background: var(--mag); clip-path: var(--corte); } .grd-corpo svg { display: block; width: 100%; height: 100%; min-height: 0; }
+.grd-vagas > .mono { font-size: 22px; font-weight: 700; line-height: 1; } .grd-vagas > .mono b { font-size: 46px; } .grd-vagas > p:not(.mono) { color: var(--tinta-2); } .grd-vagas > .grd-aviso { margin-top: 6px; color: var(--alerta) !important; font-weight: 700; font-size: 14px; line-height: 1.3; }
+.grd-barra { display: block; height: 10px; margin: 8px 0; background: var(--muro-2); overflow: hidden; } .grd-barra i { display: block; height: 100%; background: var(--mag); transform-origin: left; } .grd-vagas.cheio .grd-barra i { background: var(--alerta); }
+.overlay .inner > .grd-lista { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; } .grd-lista > .pic-prats { flex: none; margin: 0; } .grd-lista > .pag { flex: 1 1 0; min-height: 0; }
+.grd-pecas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-content: start; }
+.grd-l { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 104px; padding: 8px 6px 8px 0; border-top: 2px solid var(--muro-2); } .grd-l .pic-placa { width: 72px; height: 84px; } .grd-l .pic-peca { width: 62px; height: 62px; } .grd-l.usa .pic-placa { box-shadow: inset 0 0 0 4px var(--mag); }
+.grd-t > * { display: block; line-height: 1.25; } .grd-t > span { margin-top: 2px; font-size: 14px; color: var(--tinta-3); } .grd-t .chip { margin-left: 8px; } .grd-b { display: grid; gap: 6px; } .grd-b .btn:disabled { opacity: 1; }
+.pic-vagas { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 6px; padding: 0 12px; background: var(--muro-2); font-weight: 700; } .pic-vagas b { font-size: 17px; } .pic-vagas.cheio b { color: var(--alerta); }
+@media (min-width: 900px) { .grd-lista > .pic-prats { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+  .cas-acoes { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); } .cas-ac { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; } .cas-ac > b { font-size: clamp(20px, 1.9vw, 30px); } .cas-ac .cas-ef { grid-column: 2; grid-row: 1 / 3; justify-items: end; text-align: right; max-width: 150px; align-self: center; } .cas-ac .cas-ef b { font-size: clamp(44px, 4.8vw, 76px); } .cas-custo { align-self: end; } }
+@media (max-width: 899px) {
+  .guarda-ov .inner { flex-direction: column; gap: 12px; } .grd-lado { width: auto; flex-direction: row; align-items: center; } .grd-corpo { flex: none; width: 92px; height: 128px; } .grd-vagas { flex: 1; }
+  .grd-pecas { grid-template-columns: minmax(0, 1fr); } .grd-l { gap: 10px; } .grd-l .btn { padding-inline: 10px; }
+  .cas-ac { min-height: 74px; } }
+.cas-custo > span:first-child { margin-left: 0; } .cas-ac { align-self: stretch; height: auto; }
+@media (min-width: 900px) { .cas-ac > b { grid-column: 1 / -1; } .cas-ac .cas-ef { grid-row: 2; align-self: end; max-width: none; } .cas-ef span { max-width: clamp(108px, 11vw, 150px); line-height: 1.25; text-wrap: balance; } }
+@media (max-width: 899px) { .guarda-ov .pbody { overflow: hidden auto; } .guarda-ov .inner { height: auto; } .overlay .inner > .grd-lista { flex: none; } .grd-lista > .pic-prats { position: sticky; top: calc(-1 * clamp(12px, 2.6vh, 24px)); z-index: 3; background: var(--preto); } }

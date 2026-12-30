@@ -9,7 +9,7 @@
 
   UZ.CFG = {
     VERSION: '1.0.0',
-    SAVE_VERSION: 5,
+    SAVE_VERSION: 6,
 
     START: {
       date: '2027-01-04', // segunda-feira

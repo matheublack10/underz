@@ -6,7 +6,6 @@
   const UZ = (G.UZ = G.UZ || {});
   const U = UZ.U, UI = UZ.UI, h = UI.h, icon = UI.icon;
   const avatar = (look, fit, full) => UZ.Art.avatar(look || {}, fit || {}, { full });
-  const roupa = (look) => ({ camiseta: { cor: (look || {}).top } });
   /** troca a tela inteira, preservando a caixa de avisos */
   const limpar = () => [...document.body.children].forEach((c) => { if (!c.classList.contains('toasts')) c.remove(); });
   /** nome comprido encolhe: guarda em --letras o tamanho da maior palavra */
@@ -15,10 +14,10 @@
 
   // elenco da capa quando ainda não existe campanha
   const ELENCO = [
-    [{ skin: '#8a5232', hair: '#111', hs: 5, g: 'f' }, { moletom: { cor: '#f7f7f2' }, calca: { cor: '#2d3a55' } }],
-    [{ skin: '#c98b5e', hair: '#2b1a10', hs: 0, g: 'm' }, { bone: { cor: '#0c0a0f' }, jaqueta: { cor: '#1d1824' }, camiseta: { cor: '#f7f7f2' }, corrente: { cor: '#dddddd' }, calca: { cor: '#3a3a3a' } }],
-    [{ skin: '#4a2a18', hair: '#111', hs: 2, g: 'm' }, { camiseta: { cor: '#111', nome: 'pichação' }, oculos: { cor: '#111' }, calca: { cor: '#4a4a32' } }],
-  ];
+    ['f', '#833314', 10, 0, { torso: 203, pernas: 53, calcados: 95, brincos: 139, pescoco: 79 }],
+    ['m', '#be5e38', 4, 3, { torso: 1201, pernas: 1055, calcados: 1073, pescoco: 1139 }],
+    ['m', '#4a1a07', 1, 0, { torso: 1200, pernas: 1061, calcados: 1065, oculos: 1118 }],
+  ].map(([g, pele, tipo, barba, roupas]) => ({ v: 2, g, pele, cabelo: { tipo, cor: '#262223' }, barba: { tipo: barba, cor: '#262223' }, sobrancelha: '', olhos: '#4a2a17', roupas }));
 
   const Screens = {
     async title() {
@@ -41,26 +40,26 @@
 
       const palco = m
         ? h('section.tl-palco', { 'aria-label': 'Última campanha' },
-          h('div.tl-figura', { html: avatar(m.look, roupa(m.look), true) }),
+          h('div.tl-figura', { html: avatar(m.look, null, true) }),
           h('div.tl-ficha',
             medeNome(h('h2.tl-nome'), m.nome),
             h('p.tl-dados.mono', h('span', 'Dia ' + (m.day + 1)), h('span', U.money(m.money)), h('span', U.num(m.fans) + ' seguidores')),
             h('button.btn.ink.big.tl-continuar', { onclick: (e) => Screens.load(m.id, e.currentTarget) }, icon('play'), 'Continuar'),
             h('div.tl-salvo', h('span', 'Salvo em ' + dataHora(m.savedAt)), Screens.botaoExcluir(m))))
-        : h('section.tl-palco.tl-vazio', { 'aria-hidden': 'true' }, ELENCO.map(([l, f], i) => h('div.tl-figura.f' + i, { html: avatar(l, f, true) })));
+        : h('section.tl-palco.tl-vazio', { 'aria-hidden': 'true' }, ELENCO.map((l, i) => h('div.tl-figura.f' + i, { html: avatar(l, null, true) })));
 
       root.append(h('div.tl-capa' + (m ? '' : '.primeira') + (outras.length ? '.com-lista' : ''), marca, acoes, palco));
       if (outras.length) root.append(h('section.tl-camps',
         h('h2', 'Outras campanhas'),
         h('div.tl-lista', outras.map((c) => h('article.tl-camp',
-          h('div.tl-busto', { html: avatar(c.look, roupa(c.look)) }),
+          h('div.tl-busto', { html: avatar(c.look) }),
           h('h3', c.nome),
           h('p.tl-linha.mono', h('span', `Dia ${c.day + 1}`), h('span', U.money(c.money)), h('span', U.num(c.fans) + ' seguidores')),
           h('p.tl-quando', 'Salvo em ' + dataHora(c.savedAt)),
           h('button.btn.sm.ink', { 'aria-label': 'Continuar ' + c.nome, onclick: (e) => Screens.load(c.id, e.currentTarget) }, 'Continuar'),
           Screens.botaoExcluir(c))))));
       root.append(h('footer.tl-pe', h('p', UZ.Save.persistent ? 'O jogo salva sozinho neste navegador.' : 'Este navegador não permite salvar. Use o código de backup para não perder a campanha.'),
-        h('p', 'Artistas, marcas e histórias são fictícios. Alguns lugares existem de verdade, mas o que acontece neles no jogo é inventado, sem ligação com os estabelecimentos.')));
+        h('p', 'Artistas e histórias são fictícios. Alguns lugares e marcas de roupa existem de verdade, mas pertencem aos seus donos: o jogo é inventado e não tem ligação nem patrocínio de nenhum deles.')));
     },
     /** logo ao abrir: navegador de outro app, ou que não guarda nada, avisa antes de a pessoa jogar */
     avisoNavegador() {
@@ -92,16 +91,12 @@
 
     // ---------- criação ----------
     creator() {
-      const L = UZ.Chars.LOOK;
-      const f = { nome: '', artName: '', g: 'm', rom: 'f', look: UZ.Chars.randLook('m'), origin: 'batalha', style: 'boombap', zone: 'leste', step: 0 };
-      f.look.acc = 0;
+      const V = UZ.Visual;
+      const f = { nome: '', artName: '', g: 'm', rom: 'f', look: V.inicial('m', Math.random()), origin: 'batalha', style: 'boombap', zone: 'leste', step: 0 };
+      const looks = { m: f.look }; // cada corpo guarda as próprias escolhas
+      const corpo = (g) => { f.look = looks[g] || (looks[g] = V.trocaCorpo(f.look, g)); };
       limpar();
-      const PASSOS = ['Quem é você', 'Visual', 'Origem e som', 'Quebrada'];
-      const CORES = {
-        skin: L.SKINS.map((_, i) => `Tom ${i + 1} de ${L.SKINS.length}`),
-        hair: ['Preto', 'Castanho escuro', 'Castanho', 'Castanho claro', 'Loiro', 'Vermelho', 'Platinado', 'Verde neon', 'Roxo', 'Amarelo'],
-        top: ['Preto', 'Branco', 'Laranja', 'Verde limão', 'Azul claro', 'Roxo', 'Amarelo', 'Vinho', 'Azul', 'Grafite', 'Rosa'],
-      };
+      const PASSOS = ['Quem é você', 'Visual', 'Roupas', 'Origem e som', 'Quebrada'], ULT = PASSOS.length - 1;
 
       // casca fixa: só o miolo do formulário é refeito a cada escolha
       const figura = h('div.cr-figura'), nome = h('b.disp.cr-nome');
@@ -112,7 +107,7 @@
           h('header.cr-topo', h('button.btn.icon-btn.cr-sair', { 'aria-label': 'Voltar ao início', onclick: () => sair() }, icon('close')), titulo),
           barra, rola, pe));
       document.body.appendChild(root);
-      let pintado = '', passoPintado = -1;
+      let pintado = '', passoPintado = -1, lugar = 'torso';
 
       // lê o que está escrito nos campos (cobre preenchimento automático do navegador, que nem sempre avisa)
       const sync = () => {
@@ -145,26 +140,50 @@
             onkeydown: (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (k === 'nome') root.querySelector('input[data-k=artName]').focus(); else { e.target.blur(); ir(1); } } }),
           ruim ? h('small.errmsg', erro) : h('small.muted', dica));
       };
-      const cores = (key, arr) => h('div.cr-cores', arr.map((c, i) => escolha('cr-cor', key, i, f.look[key] === c, () => { f.look[key] = c; }, { 'aria-label': CORES[key][i] || c, title: CORES[key][i] || c }, h('i', { style: { background: c } }))));
-      const caras = (key, nomes) => h('div.cr-caras', nomes.map((l, i) => escolha('cr-cara', key, i, f.look[key] === i, () => { f.look[key] = i; }, null,
-        h('span.cr-mini', { html: avatar(Object.assign({}, f.look, { acc: 0 }, { [key]: i }), roupa(f.look)) }), h('span', l))));
+      /** paleta com "outra cor" no fim; primeira = botão extra antes das cores */
+      const cores = (key, lista, atual, grava, primeira) => {
+        const livre = !(primeira && primeira.on) && !lista.some(([, c]) => c === atual);
+        return h('div.cr-cores', primeira ? escolha('cr-igual', key, 'igual', primeira.on, primeira.usa, null, primeira.t) : null,
+          lista.map(([n, c], i) => escolha('cr-cor', key, i, !(primeira && primeira.on) && atual === c, () => grava(c), { 'aria-label': n, title: n }, h('i', { style: { background: c } }))),
+          key === 'pele' ? null : h('label.cr-cor.cr-livre' + (livre ? '.on' : ''), { title: 'Outra cor' }, h('i', { style: livre ? { background: atual } : {} }),
+            h('input', { type: 'color', value: atual, 'aria-label': 'Outra cor', 'data-f': key + ':livre', onchange: (e) => { grava(e.target.value); draw(); } })));
+      };
+      /** cabeças com cada modelo, nas cores escolhidas */
+      const cabecas = (key, nomes) => h('div.cr-caras', nomes.map((l, i) => escolha('cr-cara', key, i, f.look[key].tipo === i, () => { f.look[key].tipo = i; }, null,
+        h('span.cr-mini', { html: UZ.Avatar.svg(Object.assign({}, f.look, { roupas: {} }, { [key]: { tipo: i, cor: f.look[key].cor } }), 'cabeca') }), h('span', l))));
+      // roupas: um tipo por vez; primeiro as livres, depois as da PicadilhaStore com cadeado
+      const LUGARES = { torso: 'Cima', pernas: 'Baixo', calcados: 'Calçado', cabeca: 'Cabeça', oculos: 'Óculos', pescoco: 'Pescoço', brincos: 'Brincos', pulso: 'Pulso' };
+      const mini = (id) => h('span.cr-mini', id ? h('img', { src: `avatar/mini/${id}.png`, alt: '' }) : icon('close'));
+      const guarda = () => {
+        const g = f.look.g, k = lugar, livres = V.INICIO[g][k] || [[0, 'Nada']], gratis = livres.map(([id]) => id), loja = V.vitrine(f.look).filter((it) => it.peca && V.tipo(it.peca) === k && !gratis.includes(it.peca)).sort((a, b) => a.price - b.price);
+        return [
+          h('div.cr-lugares', { role: 'group', 'aria-label': 'Tipo de peça' }, Object.entries(LUGARES).map(([x, l]) => escolha('cr-lugar', 'lugar', x, k === x, () => { lugar = x; rola.scrollTop = 0; }, null, l))),
+          grupo('Para começar', h('div.cr-caras.cr-pecas', livres.map(([id, l]) => escolha('cr-cara', k, id, (f.look.roupas[k] || 0) === id, () => { if (id) f.look.roupas[k] = id; else delete f.look.roupas[k]; }, null, mini(id), h('span', l))))),
+          h('div.f', { role: 'group', 'aria-label': 'À venda na PicadilhaStore' }, h('span.cr-loja', icon('cadeado'), 'À venda na PicadilhaStore'),
+            h('div.cr-caras.cr-pecas', loja.map((it) => h('button.cr-cara.cr-tranca', { 'data-f': 'loja:' + it.id, 'aria-label': `Bloqueada: ${it.nome}, ${it.marca}, ${U.money(it.price)}`, onclick: () => UI.toast(`${it.nome}, ${it.marca}: compre na PicadilhaStore por ${U.money(it.price)}.`) },
+              mini(it.peca), h('i.cr-cadeado', icon('cadeado')), h('span', it.nome), h('small', it.marca), h('b.mono', U.money(it.price)))))),
+        ];
+      };
 
       const FORM = [
         () => [
           campo('nome', 'Nome civil', 40, 'Ex.: Janaína Rocha', 'Escreva o nome civil (pelo menos 2 letras).', 'O nome de registro do personagem.'),
           campo('artName', 'Nome artístico', 24, 'Ex.: Jana Concreto', 'Escreva o nome artístico (pelo menos 2 letras).', 'Como a cena vai te conhecer.'),
-          grupo('Gênero', h('div.cr-trio', [['m', 'Masculino'], ['f', 'Feminino'], ['n', 'Não binário']].map(([k, l]) => escolha('opt', 'g', k, f.g === k, () => { f.g = k; f.look.g = k === 'n' ? 'm' : k; if (!f.romTouched) f.rom = k === 'm' ? 'f' : k === 'f' ? 'm' : 'a'; }, null, l)))),
+          grupo('Gênero', h('div.cr-trio', [['m', 'Masculino'], ['f', 'Feminino'], ['n', 'Não binário']].map(([k, l]) => escolha('opt', 'g', k, f.g === k, () => { f.g = k; if (k !== 'n') corpo(k); if (!f.romTouched) f.rom = k === 'm' ? 'f' : k === 'f' ? 'm' : 'a'; }, null, l)))),
           grupo('Interesse romântico', h('div.cr-trio', [['f', 'Mulheres'], ['m', 'Homens'], ['a', 'Ambos']].map(([k, l]) => escolha('opt', 'rom', k, f.rom === k, () => { f.rom = k; f.romTouched = true; }, null, l))), h('small.muted', 'Define quem pode virar crush, flerte e namoro na sua história.')),
           h('p.small.muted', 'Todos os personagens do jogo são fictícios.'),
         ],
-        () => [
-          grupo('Tom de pele', cores('skin', L.SKINS)),
-          grupo('Penteado', caras('hs', ['Curto', 'Volumoso', 'Black', 'Comprido', 'Moicano', 'Tranças'])),
-          grupo('Cor do cabelo', cores('hair', L.HAIRS)),
-          grupo('Cor da roupa', cores('top', L.TOPS)),
-          grupo('Acessório', caras('acc', ['Nenhum', 'Boné', 'Óculos', 'Corrente', 'Brinco'])),
-          h('p.small.muted', 'O visual muda com as roupas que você comprar na PicadilhaStore.'),
-        ],
+        () => { const l = f.look; return [
+          f.g === 'n' ? grupo('Corpo', h('div.cr-trio', [['f', 'Feminino'], ['m', 'Masculino']].map(([k, t]) => escolha('opt', 'corpo', k, l.g === k, () => corpo(k), null, t)))) : null,
+          grupo('Tom de pele', cores('pele', V.PELES.map((c, i) => [`Tom ${i + 1} de ${V.PELES.length}`, c]), l.pele, (c) => { l.pele = c; })),
+          grupo('Cabelo', cabecas('cabelo', V.PENTEADOS[l.g])),
+          grupo('Cor do cabelo', cores('corCabelo', V.CABELOS, l.cabelo.cor, (c) => { l.cabelo.cor = c; })),
+          l.g === 'm' ? grupo('Barba', cabecas('barba', V.BARBAS)) : null,
+          l.g === 'm' && l.barba.tipo ? grupo('Cor da barba', cores('corBarba', V.PELOS, l.barba.cor, (c) => { l.barba.cor = c; })) : null,
+          grupo('Sobrancelha', cores('sobrancelha', V.CABELOS, l.sobrancelha || l.cabelo.cor, (c) => { l.sobrancelha = c; }, { t: 'Igual ao cabelo', on: !l.sobrancelha, usa: () => { l.sobrancelha = ''; } })),
+          grupo('Olhos', cores('olhos', V.OLHOS, l.olhos, (c) => { l.olhos = c; })),
+        ]; },
+        guarda,
         () => [
           grupo('Origem', h('div.cr-origens', Object.entries(UZ.DATA.origins).map(([k, o]) => escolha('cr-origem', 'origin', k, f.origin === k, () => { f.origin = k; }, null, h('b.disp', o.nome), h('span', o.desc))))),
           grupo('Estilo musical', h('div.cr-estilos', Object.entries(UZ.DATA.styles).map(([k, s]) => escolha('cr-estilo', 'style', k, f.style === k, () => { f.style = k; }, null, h('b', s.nome), h('span.mono', `${s.bpm[0]} a ${s.bpm[1]} BPM`))))),
@@ -186,10 +205,14 @@
         const novoPasso = passoPintado !== f.step, ativo = document.activeElement;
         const foco = !novoPasso && ativo && ativo.dataset ? ativo.dataset.f : null;
         // prévia: só repinta (com um estalo) quando o visual muda de fato
-        const svg = avatar(f.look, roupa(f.look), true);
-        if (svg !== pintado) { figura.replaceChildren(h('div.cr-adesivo' + (pintado ? '.mudou' : '.chegou'), { html: svg })); pintado = svg; }
+        const vis = JSON.stringify(f.look);
+        if (vis !== pintado) {
+          const primeira = !pintado; pintado = vis;
+          const poe = () => { if (pintado === vis) figura.replaceChildren(h('div.cr-adesivo' + (primeira ? '.chegou' : '.mudou'), { html: avatar(f.look, null, true) })); };
+          if (primeira) poe(); else UZ.Avatar.pronto(JSON.parse(vis), 'corpo').then(poe, () => UI.toast('Não consegui desenhar o personagem. Confira a conexão.', 'bad'));
+        }
         mostraNome();
-        root.dataset.passo = f.step;
+        root.dataset.passo = [0, 1, 'r', 2, 3][f.step];
         titulo.textContent = PASSOS[f.step];
         const y = novoPasso ? 0 : rola.scrollTop;
         rola.replaceChildren(h('div.creator-form' + (novoPasso ? '.entra' : ''), FORM[f.step]()));
@@ -198,8 +221,8 @@
           barra.replaceChildren(...PASSOS.map((p, i) => h('li' + (i < f.step ? '.feito' : i === f.step ? '.on' : ''),
             i < f.step ? h('button', { onclick: () => ir(i), 'aria-label': `Voltar ao passo ${i + 1}: ${p}` }, h('span', p)) : h('div', { 'aria-current': i === f.step ? 'step' : null }, h('span', p)))));
           pe.replaceChildren(
-            f.step > 0 ? h('button.btn', { onclick: () => ir(f.step - 1) }, 'Anterior') : h('span.cr-conta.mono', 'Passo 1 de 4'),
-            f.step < 3 ? h('button.btn.red.big', { onclick: () => ir(f.step + 1) }, 'Próximo', icon('seta'))
+            f.step > 0 ? h('button.btn', { onclick: () => ir(f.step - 1) }, 'Anterior') : h('span.cr-conta.mono', 'Passo 1 de 5'),
+            f.step < ULT ? h('button.btn.red.big', { onclick: () => ir(f.step + 1) }, 'Próximo', icon('seta'))
               : h('button.btn.red.big', { onclick: () => { sync(); if (!valido()) return ir(1); Screens.start(f); } }, icon('mic'), h('span', 'Começar', h('span.cr-extra', ' a carreira'))));
           passoPintado = f.step;
         }
@@ -209,7 +232,6 @@
       acompanhaTeclado(root, rola);
     },
     start(f) {
-      f.look.g = f.g === 'n' ? 'm' : f.g;
       UZ.Game.newCampaign({ nome: f.nome.trim(), artName: f.artName.trim(), g: f.g === 'n' ? 'n' : f.g, romPref: f.rom, look: f.look, origin: f.origin, style: f.style, zone: f.zone });
       UZ.Save.now();
       UZ.Hub.mount();

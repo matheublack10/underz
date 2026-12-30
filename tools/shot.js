@@ -11,7 +11,7 @@ for (let i = 0; i < a.length; i++) {
   else if (a[i] === '--mobile') { o.mobile = true; o.w = 390; o.h = 844; } else if (a[i] === '--full') o.full = true;
   else if (a[i].startsWith('--')) o[a[i].slice(2)] = +a[++i]; else pos.push(a[i]);
 }
-const url = /^https?:/.test(pos[0]) ? pos[0] : 'http://localhost:5177/' + pos[0].replace(/^\//, '');
+const url = /^(https?|file):/.test(pos[0]) ? pos[0] : 'http://localhost:5177/' + pos[0].replace(/^\//, '');
 const out = path.resolve(pos[1] || 'shot.png');
 const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((x) => fs.existsSync(x));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uzshot-'));

@@ -2,9 +2,10 @@
 
 Simulador de carreira musical no underground de São Paulo, para navegador. Você cria um(a) artista e
 vive anos de carreira: compõe, grava e lança músicas; encara batalhas de rima, shows e confrontos;
-administra dinheiro, relações, imagem pública e bem-estar. Os artistas, marcas e organizações
-são fictícios. Alguns lugares famosos de São Paulo aparecem com o nome real, sem ligação com os
-estabelecimentos: lotação, preço e agenda são do jogo.
+administra dinheiro, relações, imagem pública e bem-estar. Os artistas e organizações são
+fictícios. Alguns lugares famosos de São Paulo aparecem com o nome real, sem ligação com os
+estabelecimentos: lotação, preço e agenda são do jogo. As marcas de roupa pertencem aos seus donos; o
+jogo não tem ligação nem patrocínio de nenhuma delas.
 
 **Jogue agora:** https://matheublack10.github.io/underz/
 
