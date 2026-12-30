@@ -10,7 +10,7 @@
   const Casa = {
     open() { UI.open({ title: 'Casa', cls: 'casa-ov', meta: () => `${S().player.energy} de ${S().player.energyMax} de energia`, render: (el, panel) => Casa.render(el, panel) }); },
     render(el) {
-      const n = U.sum(UZ.Itens.lista(), UZ.Itens.qtd) + UZ.Larica.qtd();
+      const n = UZ.Itens.novos();
       el.append(UI.abas('casa', [{ id: 'fazer', t: 'O que fazer', render: () => [h('div.cas-acoes', Casa.acoes()), Casa.moradia()] }, { id: 'itens', t: 'Itens', n: n || null, render: () => UZ.ItensUI.aba() }]));
     },
 

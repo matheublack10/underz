@@ -51,7 +51,7 @@
       if (!x) return { ok: false, msg: 'Fora do cardápio.' };
       if (!UZ.Econ.canAfford(x.preco)) return { ok: false, msg: 'Saldo insuficiente.' };
       UZ.Econ.tx(-x.preco, 'comida', `MyLarica: ${x.nome}`, U.uid('lar'));
-      const v = S.time.day + x.dura; Larica.despensa().push({ id, v });
+      const v = S.time.day + x.dura; Larica.despensa().push({ id, v }); UZ.Itens.novo(id);
       return { ok: true, msg: `${x.nome} chegou. Está em Casa, na aba Itens. ${Larica.validade(v)}.` };
     },
     /** o que venceu vai para o lixo */

@@ -18,6 +18,7 @@
   const Tela = {
     // ---------- Casa > Itens ----------
     aba() {
+      if (I.novos()) { I.vistos(); UZ.Game.save(); setTimeout(UI.refresh, 0); } // visto: tira o número da aba e do botão Casa
       const l = I.lista(), at = I.ativos(), L = UZ.Larica, lotes = L.lotes(), S0 = S();
       const conta = (rot, v, max) => h('div', { 'aria-label': `${rot}: ${v} de ${max}` }, h('span', rot), h('span.lar-pts', { 'aria-hidden': 'true' }, Array.from({ length: max }, (_, i) => h('i' + (i < v ? '.on' : '')))));
       const comer = (x) => () => { const r = L.consumir(x.id, x.v); UZ.WorldUI.act(r); if (r.ok) UZ.Game.save(); };

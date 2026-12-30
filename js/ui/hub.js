@@ -105,7 +105,7 @@
       Hub.regiao('dir', [vagas], () => Hub.direita(vagas));
       Hub.energia(p, reserved);
       const of = UZ.Career.offers().length, ev = UZ.World.eventsOn(day).length;
-      Hub.regiao('nav', [of, ev], () => Hub.nav(of, ev));
+      Hub.regiao('nav', [of, ev, UZ.Itens.novos()], () => Hub.nav(of, ev));
       const list = S.notes.slice(0, 40), n = UZ.Media.unread();
       Hub.regiao('notas', [day, n, S.pending.length, hoje.map((e) => e.id), list.map((x) => [x.id, x.text, x.read])], () => Hub.notas(S, list, hoje, n));
       UZ.Ambiente.draw(S);
@@ -186,7 +186,7 @@
         b('q-carreira', 'mic', ['Sua', 'carreira'], () => UZ.CareerUI.open(), of, 'propostas'),
         b('q-evolucao', 'foguete', ['Evolução'], () => UZ.EvolucaoUI.open()),
         b('q-trampos', 'grana', ['Trampos'], () => UZ.TramposUI.open()),
-        b('q-casa', 'casa', ['Casa'], () => UZ.CasaUI.open()),
+        b('q-casa', 'casa', ['Casa'], () => UZ.CasaUI.open(), UZ.Itens.novos() || null, UZ.Itens.novos() === 1 ? 'item novo' : 'itens novos'),
         b('q-cidade', 'cidade', ['Cidade'], () => UZ.WorldUI.open(), ev, 'eventos hoje')];
     },
 

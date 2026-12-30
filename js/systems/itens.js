@@ -36,7 +36,7 @@
       if (!UZ.Econ.canSpendCash(x.preco)) return { ok: false, msg: 'Ele não vende fiado. Falta dinheiro.' };
       if (Itens.qtd(id) >= 9) return { ok: false, msg: 'Você já tem demais disso guardado.' };
       UZ.Econ.tx(-x.preco, 'paradas', x.nome, U.uid('par'));
-      p.itens = p.itens || {}; p.itens[id] = Itens.qtd(id) + 1;
+      p.itens = p.itens || {}; p.itens[id] = Itens.qtd(id) + 1; Itens.novo(id);
       return { ok: true, msg: `${x.nome}: agora você tem ${p.itens[id]}. Está em Casa, na aba Itens.` };
     },
     /** usa um item. reserva = energia que um compromisso ainda vai gastar (não é tirada) */
@@ -111,6 +111,12 @@
       const k = U.pickW(Object.keys(D), (x) => D[x][0]); pj.destino = k;
       return D[k][1]();
     },
+
+    // ---------- aviso de item novo (some ao abrir a aba Itens) ----------
+    novo(id) { const p = P(); p.itensNovos = p.itensNovos || {}; p.itensNovos[id] = (p.itensNovos[id] || 0) + 1; },
+    /** só conta o que ainda está guardado */
+    novos() { return U.sum(Object.entries(P().itensNovos || {}), ([id, n]) => Math.min(n, ITENS[id] ? Itens.qtd(id) : UZ.Larica.qtd(id))); },
+    vistos() { P().itensNovos = {}; },
 
     // ---------- efeitos que esperam a hora ----------
     setas: () => (P().brisa || {}).setas || 1,

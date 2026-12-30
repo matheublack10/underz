@@ -59,3 +59,5 @@
 .casa-ov .lar-conta { flex: none; grid-template-columns: repeat(3, minmax(0, 200px)); margin: 0; } .casa-ov .lar-cheio { flex: none; margin: 0; }
 @media (max-width: 899px) { .itn-l .lar-arte { width: 48px; height: 48px; } .casa-ov .lar-conta { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 13px; gap: 10px; } }
 @media (min-width: 900px) { .casa-ov .sub-corpo[data-aba=itens] { overflow: hidden auto; } .casa-ov .sub-corpo[data-aba=itens] > * { flex: none; } }
+/* número de itens novos na aba */
+.casa-ov .sub-aba small { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--mag); color: #fff; font-size: 13px; font-weight: 700; }
