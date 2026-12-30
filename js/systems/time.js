@@ -140,6 +140,7 @@
       UZ.Media.dailyFeed(day);
       UZ.Career.tick(day);
       UZ.Itens.tick(day);
+      UZ.Larica.tick(day);
       Time.runTimers(day);
       // lançamentos agendados para hoje saem automaticamente
       S.cal.filter((e) => e.day === day && e.status === 'pendente' && e.auto).forEach((e) => {

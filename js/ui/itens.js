@@ -18,12 +18,19 @@
   const Tela = {
     // ---------- Casa > Itens ----------
     aba() {
-      const l = I.lista(), at = I.ativos();
+      const l = I.lista(), at = I.ativos(), L = UZ.Larica, lotes = L.lotes(), S0 = S();
+      const conta = (rot, v, max) => h('div', { 'aria-label': `${rot}: ${v} de ${max}` }, h('span', rot), h('span.lar-pts', { 'aria-hidden': 'true' }, Array.from({ length: max }, (_, i) => h('i' + (i < v ? '.on' : '')))));
+      const comer = (x) => () => { const r = L.consumir(x.id, x.v); UZ.WorldUI.act(r); if (r.ok) UZ.Game.save(); };
+      const comida = lotes.length ? [h('div.lar-conta', conta('Comidas de hoje', L.hoje('comida'), L.max.comida), conta('Bebidas de hoje', L.hoje('bebida'), L.max.bebida), conta('Energia extra', L.extra(), L.maxEn)),
+        L.cheio('comida') && lotes.some((x) => L.get(x.id).tipo === 'comida') ? h('p.lar-cheio', { role: 'status' }, L.avisoCheio('comida')) : null,
+        h('div.itn-lista', lotes.map((x) => { const c = L.get(x.id), t = L.cheio(c.tipo); return h('div.itn-l', L.arte(x.id), h('div.itn-t', h('h3', c.nome, h('b.mono', ` x${x.n}`)), h('small.itn-val' + (x.v - S0.time.day <= 1 ? '.logo' : ''), L.validade(x.v)), L.efeitos(c, L.extra() >= L.maxEn)),
+          h('button.btn' + (t ? '.off' : '.red'), { onclick: comer(x) }, c.tipo === 'comida' ? 'Comer' : 'Beber')); }))] : [];
       const usar = (id) => () => { const r = I.usar(id); UZ.WorldUI.act(r); UZ.Game.save(); UZ.Hub.checkPending(); };
       return [at.length ? h('dl.itn-ativos', at.map(([k, v]) => h('div', h('dt', k), h('dd', v)))) : null,
+        ...comida,
         l.length ? h('div.itn-lista', l.map((id) => { const x = I.ITENS[id], t = I.trava(id); return h('div.itn-l', arte(id), h('div.itn-t', h('h3', x.nome, h('b.mono', ` x${I.qtd(id)}`)), efeitos(x)),
           h('button.btn' + (t ? '.off' : '.red'), { onclick: () => (t ? UI.toast(t, 'bad') : usar(id)()) }, t && I.usouHoje(id) ? 'Usado hoje' : 'Usar')); }))
-          : h('div.itn-vazio', h('h3.disp', 'Nada guardado'), I.contato() ? h('button.btn', { onclick: () => UZ.Phone.open('zap', { chat: I.contato() }) }, 'Falar com o Chapeleiro') : null)];
+          : lotes.length ? null : h('div.itn-vazio', h('h3.disp', 'Nada guardado'), h('button.btn', { onclick: () => UZ.Phone.open('mylarica') }, 'Pedir no MyLarica'), I.contato() ? h('button.btn', { onclick: () => UZ.Phone.open('zap', { chat: I.contato() }) }, 'Falar com o Chapeleiro') : null)];
     },
 
     // ---------- Zap do Chapeleiro ----------

@@ -1,4 +1,4 @@
-/* UNDERZ — app do celular: MyLarica (comida e bebida; tocou, pagou, comeu) */
+/* UNDERZ — app do celular: MyLarica (comida e bebida; o que você compra vai para Casa > Itens) */
 (function (G) {
   'use strict';
   const UZ = (G.UZ = G.UZ || {});
@@ -25,20 +25,17 @@
   };
   const sinais = (v) => (v > 0 ? '+' : '-').repeat(Math.abs(v) >= 4 ? 3 : Math.abs(v) >= 2 ? 2 : 1);
 
+  L.arte = (id) => h('span.lar-arte', { 'aria-hidden': 'true', html: `<svg viewBox="0 0 64 64">${ARTE[id] || ''}</svg>` });
+  L.efeitos = (x, exEn) => h('span.lar-fx', x.en ? h('span.en' + (exEn ? '.fora' : ''), icon('bolt'), exEn ? 'energia extra: limite de hoje' : '+1 energia') : null,
+    Object.entries(x.fx || {}).map(([k, v]) => h('span' + (v < 0 ? '.ruim' : ''), h('b.mono', sinais(v)), L.NOME[k])));
+
   APPS.mylarica = {
     tabs: () => [{ id: 'comida', label: 'Comidas' }, { id: 'bebida', label: 'Bebidas' }],
     render(b) {
-      const tipo = Phone.state.tab === 'bebida' ? 'bebida' : 'comida', cheio = L.cheio(tipo), exEn = L.extra() >= L.maxEn, n = L.hoje(tipo);
-      const conta = (rot, v, max) => h('div', { 'aria-label': `${rot}: ${v} de ${max}` }, h('span', rot), h('span.lar-pts', { 'aria-hidden': 'true' }, Array.from({ length: max }, (_, i) => h('i' + (i < v ? '.on' : '')))));
-      b.append(h('div.lar', h('div.lar-conta', conta(tipo === 'comida' ? 'Comidas de hoje' : 'Bebidas de hoje', n, L.max[tipo]), conta('Energia extra', L.extra(), L.maxEn)),
-        cheio ? h('p.lar-cheio', { role: 'status' }, L.avisoCheio(tipo)) : null,
-        h('div.lar-l' + (cheio ? '.cheio' : ''), L.CARDAPIO.filter((x) => x.tipo === tipo).map((x) => h('button.lar-x', { 'aria-disabled': cheio ? 'true' : null, onclick: () => {
-          const r = L.pedir(x.id);
-          Phone.act(r); Phone.redraw();
-        } }, h('span.lar-arte', { 'aria-hidden': 'true', html: `<svg viewBox="0 0 64 64">${ARTE[x.id] || ''}</svg>` }),
-        h('span.lar-t', h('b', x.nome), h('small', x.loja), h('span.lar-fx', x.en ? h('span.en' + (exEn ? '.fora' : ''), icon('bolt'), exEn ? 'limite de hoje' : '+1 energia') : null,
-          Object.entries(x.fx || {}).map(([k, v]) => h('span' + (v < 0 ? '.ruim' : ''), h('b.mono', sinais(v)), L.NOME[k])))),
-        h('b.lar-p.mono', U.money(x.preco)))))));
+      const tipo = Phone.state.tab === 'bebida' ? 'bebida' : 'comida';
+      b.append(h('div.lar', h('div.lar-l', L.CARDAPIO.filter((x) => x.tipo === tipo).map((x) => { const n = L.qtd(x.id); return h('button.lar-x', { onclick: () => { Phone.act(L.pedir(x.id)); Phone.redraw(); } },
+        L.arte(x.id), h('span.lar-t', h('b', x.nome, n ? h('span.lar-tem', `você tem ${n}`) : null), h('small', `${x.loja}, dura ${x.dura} ${x.dura === 1 ? 'dia' : 'dias'}`), L.efeitos(x)),
+        h('b.lar-p.mono', U.money(x.preco))); }))));
     },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

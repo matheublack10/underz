@@ -5,14 +5,14 @@
 
 /* ---------- MyLarica ---------- */
 .lar-conta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; font-weight: 700; font-size: 15px; } .lar-conta > div { display: grid; gap: 8px; }
-.lar-pts { display: flex; gap: 6px; } .lar-pts i { flex: 1; height: 12px; background: var(--muro-2); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); } .lar-pts i.on { background: var(--app); }
-.lar-cheio { margin: 0 0 14px; padding: 14px 16px; background: var(--app); color: var(--app-tinta); font-weight: 800; font-size: 18px; line-height: 1.25; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+.lar-pts { display: flex; gap: 6px; } .lar-pts i { flex: 1; height: 12px; background: var(--muro-2); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); } .lar-pts i.on { background: #ffc21a; }
+.lar-cheio { margin: 0 0 14px; padding: 14px 16px; background: #ffc21a; color: #050407; font-weight: 800; font-size: 18px; line-height: 1.25; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
 .lar-l { display: grid; } .lar-x { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 92px; padding: 12px 0; text-align: left; color: var(--tinta); border-bottom: 2px solid var(--risco); transition: transform var(--rapido) var(--sai); }
 .lar-x .lar-arte { width: 62px; height: 62px; } .lar-t { display: grid; gap: 3px; min-width: 0; } .lar-t > b { font-size: 18px; line-height: 1.15; } .lar-t small { font-size: 14px; color: var(--tinta-2); }
 .lar-fx { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 3px; font-size: 14px; font-weight: 600; } .lar-fx > span { display: inline-flex; align-items: center; gap: 4px; } .lar-fx b { color: var(--ok); } .lar-fx .ruim b { color: var(--ruim); }
-.lar-fx .en { color: var(--app-claro); } .lar-fx .en.fora { color: var(--tinta-3); } .lar-fx svg { width: 15px; height: 15px; }
-.lar-p { padding: 9px 12px; background: var(--tinta); color: var(--preto); font-size: 16px; white-space: nowrap; } .lar-l.cheio .lar-x { opacity: .5; }
-.lar-x:active { transform: scale(.98); } @media (hover: hover) { .lar-l:not(.cheio) .lar-x:hover .lar-p { background: var(--app); } }
+.lar-fx .en { color: #ffd45c; } .lar-fx .en.fora { color: var(--tinta-3); } .lar-fx svg { width: 15px; height: 15px; }
+.lar-p { padding: 9px 12px; background: var(--tinta); color: var(--preto); font-size: 16px; white-space: nowrap; }
+.lar-x:active { transform: scale(.98); } @media (hover: hover) { .lar-x:hover .lar-p { background: var(--app); } }
 @container tela (min-width: 640px) { .lar-l { grid-template-columns: 1fr 1fr; gap: 0 28px; } }
 
 /* ---------- efeitos de um item ---------- */
@@ -53,3 +53,9 @@
   .itn-l { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; } .itn-l .itn-arte { width: 48px; height: 48px; } .itn-ativos { gap: 4px 32px; }
 }
 .itn-modal > .btn.big { position: sticky; bottom: 0; z-index: 2; } .itn-modal > .itn-ops { margin-bottom: 14px; } .cas-custo span { white-space: nowrap; }
+/* comida guardada em casa */
+.lar-tem { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--app-claro); }
+.itn-val { font-size: 14px; color: var(--tinta-2); } .itn-val.logo { color: var(--alerta); font-weight: 700; } .itn-l .lar-arte { width: 64px; height: 64px; }
+.casa-ov .lar-conta { flex: none; grid-template-columns: repeat(3, minmax(0, 200px)); margin: 0; } .casa-ov .lar-cheio { flex: none; margin: 0; }
+@media (max-width: 899px) { .itn-l .lar-arte { width: 48px; height: 48px; } .casa-ov .lar-conta { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 13px; gap: 10px; } }
+@media (min-width: 900px) { .casa-ov .sub-corpo[data-aba=itens] { overflow: hidden auto; } .casa-ov .sub-corpo[data-aba=itens] > * { flex: none; } }
