@@ -44,7 +44,7 @@
       if (c.age < 18) c.romanceable = false; // romance só entre adultos
       if (!c.look) c.look = UZ.Visual.de(c, S.player);
       S.chars[id] = c;
-      return c;
+      return UZ.Equipe.batiza(c);
     },
     get: (id) => UZ.S().chars[id],
     name: (id) => (id === 'player' ? UZ.S().player.artName : (UZ.S().chars[id] || {}).nome || '???'),
@@ -140,6 +140,7 @@
       });
       // pessoas para conhecer em rolês (interesses românticos e contatos)
       for (let k = 0; k < 14; k++) Chars.makeRomancePool();
+      UZ.Equipe.garante(); // técnicos, músicos e dançarinos de palco
     },
 
     makeArtist(o) {
@@ -179,14 +180,15 @@
     makeRomancePool() {
       const per = Chars.randPerson(Chars.prefGender());
       return Chars.make({
-        nome: per.first, realName: per.first + ' ' + per.sur, g: per.g, role: 'pessoa', sub: U.pick(['fã da cena', 'fotógrafa(o)', 'estudante', 'produtora(o) de eventos', 'designer', 'dançarina(o)', 'tatuadora(o)', 'DJ iniciante']),
+        nome: per.first, realName: per.first + ' ' + per.sur, g: per.g, role: 'pessoa', sub: U.pickW(['fã da cena', 'fotógrafa(o)', 'estudante', 'produtora(o) de eventos', 'designer', 'tatuadora(o)', 'dançarina(o)', 'DJ iniciante'], (x) => (/^dan|^DJ/.test(x) ? 0.35 : 1)), // a maioria não tem função de palco
         age: U.ri(19, 33), romanceable: true, met: false,
       });
     },
 
     // pessoa aleatória conhecida em um rolê
     makeStranger(kind) {
-      kind = kind || U.pickW(['pessoa', 'artista', 'encrenca', 'contato'], (k) => ({ pessoa: 4, artista: 3, encrenca: 1, contato: 2 }[k]));
+      kind = kind || U.pickW(['pessoa', 'artista', 'encrenca', 'contato', 'equipe'], (k) => ({ pessoa: 4, artista: 3, encrenca: 1, contato: 1.5, equipe: 3 }[k]));
+      if (kind === 'equipe') return UZ.Equipe.alguem(UZ.Equipe.porAi());
       if (kind === 'artista') {
         const cand = Chars.activeArtists().filter((c) => !UZ.Rel.get(c.id) && Chars.artistPop(c) < UZ.S().player.attrs.pop + 25);
         if (cand.length) return U.pick(cand);
@@ -320,7 +322,7 @@
         const nick = U.chance(0.5) ? U.pick(UZ.DATA.names.apelidos.filter((a) => !Object.values(UZ.S().chars).some((c) => c.nome === a))) : per.first;
         const c = Chars.make({ nome: nick, realName: per.first + ' ' + per.sur, g: per.g, role: 'amigo', sub, zone: U.chance(0.7) ? UZ.S().player.zone : undefined, age: U.ri(18, 26) });
         if (sub === 'beatmaker de quarto') c.pro = { role: 'beatmaker', skill: U.ri(30, 42), price: 0, styles: [U.pick(Object.keys(UZ.DATA.styles))], trait: 'Seu amigo: faz beat de graça, mas no tempo dele.', minPop: 0, minResp: 0, busy: 0, friend: true };
-        if (sub === 'MC de batalha') c.battleFriend = true;
+        if (sub === 'MC de batalha') { c.battleFriend = true; UZ.Equipe.batiza(c); }
         UZ.Rel.ensure(c.id, R.startFriends, { silent: true });
         return c;
       });

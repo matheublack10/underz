@@ -31,7 +31,7 @@
     justo(o) {
       const S = UZ.S(), p = S.player, v = poi(o.poi), gente = (o.lineup || []).map((id) => S.chars[id]).filter(Boolean);
       const nome = Math.max(0, ...gente.filter((c) => c.art).map((c) => UZ.Chars.artistPop(c))), dj = Math.max(0, ...gente.filter((c) => !c.art && c.pro).map((c) => c.pro.skill));
-      return porte(v).justo * (0.8 + UZ.Palco.qualidade(o.eq) / 19 * 0.2 + p.attrs.pop / 100 * 0.3 + nome / 100 * 0.12 + dj / 100 * 0.04);
+      return porte(v).justo * (0.8 + Math.min(1, UZ.Palco.qualidade(o.eq) / 19) * 0.2 + p.attrs.pop / 100 * 0.3 + nome / 100 * 0.12 + dj / 100 * 0.04);
     },
     previsao(o) {
       const S = UZ.S(), p = S.player, v = poi(o.poi);

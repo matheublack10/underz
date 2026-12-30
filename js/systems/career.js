@@ -121,6 +121,7 @@
       // bons shows geram novos convites
       if (final >= 70) Career.generateShowInvites(S.time.day, 0.8);
       const extra = UZ.Palco.efeitos(av, reac, d.crowd || 50, d.tier);
+      const novo = UZ.Equipe.depois(d.prep && d.prep.eq, d.tier, reac); if (novo) extra.push(novo);
       const notas = d.prep ? av.notas.map((n) => n[0] + '.') : [];
       S.stats.maiorPublico = Math.max(S.stats.maiorPublico || 0, d.crowd || 0);
       UZ.Events.maybe('show', { reac, casa: av.casa, tier: d.tier, crowd: d.crowd || 50, autoral: av.autoral, poi: entry.where });
@@ -136,6 +137,7 @@
       const final = U.clamp(perf * 0.6 + p.attrs.skill * 0.4 + (prep ? U.clamp(av.mod - 5, -6, 8) : 0), 0, 100);
       const fans = Math.round(U.rf(4, 14) * (final / 50));
       const extra = UZ.Palco.efeitos(av, final >= 70 ? 'curtiu' : final >= 46 ? 'morno' : 'vaiou', 45, 0);
+      UZ.Equipe.depois(prep && prep.eq, 0, 'curtiu', true);
       UZ.Attr.change('fans', fans, 'Open mic');
       const og = (final - 45) / 25;
       UZ.Attr.change('resp', og > 0 ? og * Math.max(0.05, 1 - p.attrs.resp / 28) : og * 0.5, 'Open mic');
@@ -491,6 +493,7 @@
       UZ.Attr.change('buzz', fill * 5, 'Seu evento');
       UZ.Attr.change('well', profit >= 0 ? 4 : -6, 'Resultado do evento');
       e.lineup.forEach((x) => UZ.Rel.change(x.id, 0.5, 'Tocou no seu evento'));
+      UZ.Equipe.depois(e.eq, 2, 'curtiu', true);
       if (p.mobId) { const m = S.orgs[p.mobId]; if (m.owner === 'player') m.rep = Math.min(100, m.rep + fill * 4); }
       S.stats.eventos = (S.stats.eventos || 0) + 1;
       p.last.show = S.time.day;

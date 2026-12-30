@@ -6,26 +6,49 @@
   const S = () => UZ.S(), P = UZ.Palco;
 
   const PalcoUI = {
-    /** linhas de equipe. eq = {som: nível}; ks = quais cargos; tier = porte; mudou() */
-    equipe(eq, ks, tier, mudou) {
-      return ks.map((k) => {
-        const E = P.EQUIPE[k], desc = h('small'), preco = h('span.pal-preco.mono');
-        const bts = [0, 1, 2, 3].map((n) => h('button', { type: 'button', 'aria-label': n ? `${E.n[n - 1]}, ${U.money(P.preco(k, n, tier))}` : `Sem ${E.nome.toLowerCase()}`, onclick: () => { eq[k] = n; pinta(); mudou(); } }, n ? Array.from({ length: n }, () => h('i')) : 'Sem'));
-        const pinta = () => {
-          const n = eq[k] || 0;
-          desc.textContent = n ? E.n[n - 1] : 'Ninguém'; preco.textContent = n ? U.money(P.preco(k, n, tier)) : '';
-          bts.forEach((b, i) => { b.classList.toggle('on', i === n); b.setAttribute('aria-pressed', String(i === n)); });
-        };
-        pinta();
-        return h('div.pal-cargo', icon(E.icon), h('div.grow', h('b', E.nome), desc), preco, h('div.pal-niveis', { role: 'group', 'aria-label': E.nome }, bts));
-      });
+    /** nível em três barras */
+    nv: (n) => h('span.pal-nv', { role: 'img', 'aria-label': `Nível ${n} de 3` }, [1, 2, 3].map((k) => h('i' + (k <= n ? '.on' : '')))),
+    /** o que a casa exige, com quem você já tem para cobrir. entry = compromisso ou convite ({ data }) */
+    pede(entry) {
+      const l = P.exige(entry);
+      return l.length ? h('div.pal-pede', h('span', 'A casa pede'), l.map((x) => { const ok = UZ.Equipe.melhor(x.f) >= x.n; return h('span.pal-ped' + (ok ? '.tem' : ''), { title: ok ? 'Você conhece alguém para isso' : 'Você ainda não conhece ninguém nesse nível' }, icon(ok ? 'check' : 'lupa'), `${P.EQUIPE[x.f].nome} nível ${x.n}`); })) : null;
+    },
+    rosto: (c) => h('span.aco-rosto.mini', { 'aria-hidden': 'true', html: UZ.Art.avatar(c.look) }),
+    /** escolha da equipe: uma linha por função; tocar abre as pessoas que você conhece. eq = {som: id}; pede = [{f, n}] */
+    equipe(eq, ks, tier, mudou, pede = []) {
+      const box = h('div.pal-box'), precisa = (k) => (pede.find((x) => x.f === k) || {}).n || 0;
+      const ordem = ks.slice().sort((a, b) => !!precisa(b) - !!precisa(a));
+      ks.forEach((k) => { if (typeof eq[k] === 'string' && !P.nivel(eq[k])) delete eq[k]; });
+      const lista = (foco) => {
+        const linhas = ordem.map((k) => {
+          const E = P.EQUIPE[k], n = precisa(k), lv = P.nivel(eq[k]), c = typeof eq[k] === 'string' ? S().chars[eq[k]] : null, qtd = UZ.Equipe.conhecidos(k).length;
+          const b = h('button.pal-cargo' + (lv ? '.on' : ''), { type: 'button', onclick: () => pessoas(k) }, c ? PalcoUI.rosto(c) : h('span.pal-ic', icon(E.icon)),
+            h('span.grow', h('b', E.nome), h('small', c ? c.nome : lv ? E.n[lv - 1] : qtd ? `Você conhece ${qtd}` : 'Você não conhece ninguém'), n ? h('small.pal-quer' + (lv >= n ? '.ok' : ''), icon(lv >= n ? 'check' : 'close'), `A casa pede nível ${n}`) : null),
+            lv ? h('span.pal-lado', PalcoUI.nv(lv), h('span.pal-preco.mono', U.money(P.preco(k, eq[k], tier)))) : h('span.pal-vai', qtd ? 'Escolher' : 'Ver'));
+          b._k = k; return b;
+        });
+        box.replaceChildren(UI.paginas('pal-equipe', linhas, { cls: 'pal-equipe' }));
+        if (foco) { const x = linhas.find((l) => l._k === foco); if (x) x.focus({ preventScroll: true }); }
+      };
+      const pessoas = (k) => {
+        const E = P.EQUIPE[k], n = precisa(k), l = UZ.Equipe.conhecidos(k), volta = () => lista(k);
+        const pega = (v) => { if (v) eq[k] = v; else delete eq[k]; mudou(); volta(); };
+        const vt = h('button.pal-volta', { type: 'button', 'aria-label': 'Voltar para a equipe', onclick: volta }, icon('back'));
+        box.replaceChildren(...[h('header.pal-cab', vt, h('h3', E.nome), n ? h('span.pal-quer' + (UZ.Equipe.melhor(k) >= n ? '.ok' : ''), `A casa pede nível ${n}`) : null, eq[k] ? h('button.btn.sm.ghost', { type: 'button', onclick: () => pega(null) }, 'Ir sem') : null),
+          l.length ? UI.paginas('pal-gente-' + k, l.map((c) => h('button.pal-cargo' + (eq[k] === c.id ? '.on' : ''), { type: 'button', 'aria-pressed': String(eq[k] === c.id), onclick: () => pega(c.id) }, PalcoUI.rosto(c),
+            h('span.grow', h('b', c.nome), h('small', E.n[c.palco.n - 1])), h('span.pal-lado', PalcoUI.nv(c.palco.n), h('span.pal-preco.mono', U.money(P.preco(k, c.id, tier)))))), { cls: 'pal-equipe' }) : null,
+          !l.length || UZ.Equipe.melhor(k) < Math.max(n, 1) ? h('div.pal-falta', icon('lupa'), h('p', h('b', l.length ? 'Ninguém nesse nível ainda. ' : 'Você ainda não conhece ninguém dessa função. '), 'Na CIDADE, cada rolê mostra quem da equipe técnica vai estar lá. Também dá para conhecer gente circulando e nos bastidores dos seus shows.')) : null].filter(Boolean));
+        vt.focus({ preventScroll: true });
+      };
+      lista();
+      return box;
     },
 
     /** o: { titulo, entry (com data.tier), crowd, fee, cargos (quais cargos da equipe; sem isso, todos), soMusica (equipe já escolhida, caso do evento próprio) }. vai(prep) sobe no palco */
     preparar(o, vai) {
       const tier = o.entry.data.tier || 0, n = P.quantas(tier), pede = P.pede(o.entry), [lo, hi] = P.faixa(pede, tier);
       const prep = { set: P.padrao(tier), eq: {} };
-      const cargos = o.cargos || Object.keys(P.EQUIPE); const so = o.soMusica; let viu = !!so; // a equipe sempre passa pela tela antes de subir
+      const pede1 = P.exige(o.entry), cargos = o.cargos || Object.keys(P.EQUIPE); const so = o.soMusica; let viu = !!so; // a equipe sempre passa pela tela antes de subir
       const TOPO = Math.max(24, hi > 30 ? lo + 16 : hi + 8);
       UI.vaiAba('palco', 'musicas');
       const panel = UI.open({
@@ -68,7 +91,7 @@
             h('div.pal-duas',
               h('section', h('h3', 'Suas músicas'), h('p.pal-diz', 'Rendem plays e respeito'), meus.length ? UI.paginas('pal-meus', meus, { cls: 'pal-lista' }) : h('p.pal-vazio', 'Você ainda não lançou nada. Cante as de fora por enquanto.')),
               h('section', h('h3', 'Músicas não autorais'), h('p.pal-diz', 'O público canta junto: mais seguidores e hype'), UI.paginas('pal-covers', covers, { cls: 'pal-lista' })))]; };
-          const equipe = () => { viu = true; rotulo(); return [UI.paginas('pal-equipe', PalcoUI.equipe(prep.eq, cargos, tier, resumo), { cls: 'pal-equipe' })]; };
+          const equipe = () => { viu = true; rotulo(); return [PalcoUI.equipe(prep.eq, cargos, tier, resumo, pede1)]; };
           rotulo();
           if (!so) {
             zona.append(h('i'), marca); zona.setAttribute('role', 'img');

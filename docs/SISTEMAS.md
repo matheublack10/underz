@@ -153,3 +153,10 @@ Os projetos da produtora ficam em `S.prodProjects` com `pj.org` e usam o mesmo `
 - `CFG.EVENTS.fama` lista os acontecimentos que supõem fama; todos exigem `CFG.EVENTS.famaMin` (50 mil seguidores) (`som`: precisa ter música lançada; `plateia`: público mínimo do show). `Events.famaOk` confere antes do sorteio. Acontecimento novo com fã, foto, imprensa ou rede: ponha uma linha na tabela.
 - Os que podem acontecer com qualquer um (tretas, post polêmico, estreia boa) usam `X.conhecido()` para trocar o texto.
 - Teste: `node tools/fama.js`.
+
+## Equipe do show com gente de verdade (v59)
+- `js/systems/equipe.js`: toda pessoa de palco tem `c.palco = { f: função, n: nível 1 a 3 }`. Funções em `Palco.EQUIPE` (som, luz, piro, dj, apoio, backing, banda, danca). `Equipe.garante()` cria a turma da cidade uma vez por campanha, inclusive em saves antigos.
+- `prep.eq` guarda o id da pessoa em cada função; `Palco.nivel(v)` converte para nível (números de eventos antigos continuam valendo). Só dá para chamar contato sem treta (`Equipe.conhecidos`).
+- `Palco.exige(entry)` diz as funções e níveis que a casa pede, igual no convite e no dia. Faltar tira 4 pontos da nota, nível abaixo tira 1,5 por nível, cumprir tudo dá 3.
+- Onde se conhece: rolês (`Equipe.noRole`, mostrado na ficha), circulando (`makeStranger`), bastidores (`Equipe.depois`).
+- Teste: `node tools/equipe.js`.

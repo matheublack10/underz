@@ -109,6 +109,7 @@
         h('div.aco-corpo',
           h('header', typeof arte === 'string' ? h('span.aco-ic', icon(arte)) : arte, h('div', h('h3', titulo), h('p', h('b', tipo), ', ' + sub))),
           dados(...fatos.filter(Boolean).map(([k, v]) => dado(k, v))),
+          o.kind === 'show' ? UZ.PalcoUI.pede(o) : null,
           cheio ? aviso('Você já tem compromisso nesse dia.', 'ruim') : nota ? aviso(...nota) : null),
         h('div.aco-lado',
           h('div.aco-valor', h('b', valor), h('span', ganho)),
@@ -330,7 +331,7 @@
       const serv = () => h('div.evt-serv', Object.entries(P.SERVICOS).map(([k, s]) => h('button' + (f.serv.includes(k) ? '.on' : ''), { 'aria-pressed': String(f.serv.includes(k)), onclick: (e) => { const i = f.serv.indexOf(k); if (i >= 0) f.serv.splice(i, 1); else f.serv.push(k); e.currentTarget.classList.toggle('on', i < 0); e.currentTarget.setAttribute('aria-pressed', String(i < 0)); upd(); } }, icon(s.icon), h('b', s.nome), h('small', s.diz), h('em.mono', U.money(PR.monta({ poi: f.poi, serv: [k] }))))));
       upd();
       return h('div.evt', UI.abas('evento', [{ id: 'local', t: 'Local', render: local }, { id: 'cant', t: dois ? 'Cantores e MCs' : 'Artistas', render: () => gente('evt-art', at.art) }, { id: 'dj', t: 'DJs', render: () => gente('evt-dj', at.dj) },
-        { id: 'eq', t: 'Equipe', render: () => UI.paginas('evt-eq', UZ.PalcoUI.equipe(f.eq, ['som', 'luz', 'piro'], tier(), upd), { cls: 'pal-equipe' }) }, { id: 'serv', t: 'Serviços', render: serv }]), previa);
+        { id: 'eq', t: 'Equipe', render: () => UZ.PalcoUI.equipe(f.eq, ['som', 'luz', 'piro', 'danca'], tier(), upd) }, { id: 'serv', t: 'Serviços', render: serv }]), previa);
     },
 
     // ===================== EQUIPE =====================
@@ -344,7 +345,8 @@
         const tem = p.gear.includes(g.id), da = p.money >= g.price;
         return h('li' + (tem ? '.tem' : ''), h('div', h('b', g.nome), h('small', tem ? `+${g.lvl} de nível` : `+${g.lvl} de nível: ${ganho(g)}`)), tem ? h('span.aco-tem', icon('check'), 'Tem') : h('button.btn.sm' + (da ? '' : '.off'), { 'aria-label': `Comprar ${g.nome} por ${U.money(g.price)}`, onclick: () => act(E.buyGear(g.id)) }, U.money(g.price)));
       }), { tag: 'ul', cls: 'aco-estudio' })];
-      el.append(UI.abas('equipe', Object.entries(ROLES).map(([r, n]) => ({ id: r, t: n, render: () => pros(r) })).concat({ id: 'estudio', t: 'Home studio', render: estudio })));
+      const palco = () => { const P = UZ.Palco, Q = UZ.PalcoUI; return UI.paginas('pros-palco', Object.keys(P.EQUIPE).flatMap((k) => { const l = UZ.Equipe.conhecidos(k); return [h('h3.pal-func.pag-cola', icon(P.EQUIPE[k].icon), P.EQUIPE[k].nome)].concat(l.length ? l.map((c) => h('div.pal-cargo', Q.rosto(c), h('span.grow', h('b', c.nome), h('small', P.EQUIPE[k].n[c.palco.n - 1])), Q.nv(c.palco.n))) : [h('p.pal-diz', 'Você ainda não conhece ninguém.')]); }), { cls: 'pal-turma' }); };
+      el.append(UI.abas('equipe', [{ id: 'palco', t: 'Palco', render: palco }].concat(Object.entries(ROLES).filter(([r]) => r !== 'dj').map(([r, n]) => ({ id: r, t: n, render: () => pros(r) })), { id: 'estudio', t: 'Home studio', render: estudio })));
     },
     pro(c) {
       const p = S().player, r = c.pro.role, chefe = r === 'empresario', av = UZ.Music.proAvailable(c), lv = UZ.Rel.level(c.id), cheio = c.pro.price, preco = chefe ? cheio : UZ.Music.proPrice(c), seu = p.manager === c.id;

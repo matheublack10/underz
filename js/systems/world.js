@@ -218,12 +218,13 @@
     // primeira impressão: pode nascer amizade, indiferença ou antipatia
     firstImpression(c, bonus = 0) {
       const S = UZ.S(), p = S.player;
+      if (c.palco && c.role === 'contato') return UZ.Equipe.apresenta(c); // contato de trabalho não estranha ninguém
       let score = U.rf(-0.6, 1) + bonus + (p.attrs.life - 20) / 120 + (p.attrs.pop - 20) / 150;
       if (c.traits.temper > 0.8) score -= 0.6;
       if (c.values === 'rua' && p.persona.extravagante > 40) score -= 0.3;
       if (c.values === 'consciente' && p.persona.engajado > 30) score += 0.3;
       UZ.Rel.ensure(c.id, 0);
-      const desc = c.art ? `${c.nome} (artista, ${UZ.Chars.tierName(c)})` : `${c.nome} (${c.sub || 'pessoa da cena'})`;
+      const desc = c.art ? `${c.nome} (artista, ${UZ.Chars.tierName(c)})` : `${c.nome} (${UZ.Equipe.papel(c) || c.sub || 'pessoa da cena'})`;
       if (score > 0.25) { UZ.Rel.change(c.id, U.rf(0.7, 1.4), 'Conheceram-se num rolê'); return `Você trocou ideia com ${desc}. Bateu bem.`; }
       if (score > -0.45) { UZ.Rel.change(c.id, 0.3, 'Conheceram-se num rolê', { silent: true }); return `Você conheceu ${desc}.`; }
       UZ.Rel.change(c.id, -U.rf(0.8, 1.6), 'Estranhamento no rolê', { hostile: true });
@@ -289,6 +290,7 @@
           else { UZ.Rel.change(aid, 0.35, 'Encontrou no rolê'); out.push(`Trocou ideia com ${c.nome}.`); }
         }
       });
+      out.push(...UZ.Equipe.foiNoRole(ev));
       const brisa = UZ.Itens.noRole() || {}; // o que você usou antes muda quem aparece
       if (brisa.amor && U.chance(0.95)) out.push(World.firstImpression(UZ.Chars.makeRomancePool(), 0.4));
       else if (U.chance(brisa.gente ? 0.85 : 0.45)) out.push(World.firstImpression(UZ.Chars.makeStranger(), brisa.gente ? 0.2 : 0));
@@ -382,9 +384,10 @@
       S.daily.attended = (S.daily.attended || []).concat(evId);
       UZ.Econ.payFare('open mic');
       const r = UZ.Career.openMic(ev.poi, perf, perf == null, prep);
+      const novos = UZ.Equipe.foiNoRole(ev);
       S.stats.openmics = (S.stats.openmics || 0) + 1;
       ev.done = { kind: 'openmic', txt: `Você cantou • nota ${Math.round(r.final)} • +${r.fans} seguidores`, good: r.final >= 66, bad: r.final < 46 };
-      return { ok: true, msg: `Open mic no ${poi(ev.poi).nome}: nota ${r.final}. +${r.fans} seguidores. ${r.extra.join(' ')}`.trim(), r };
+      return { ok: true, msg: `Open mic no ${poi(ev.poi).nome}: nota ${r.final}. +${r.fans} seguidores. ${r.extra.concat(novos).join(' ')}`.trim(), r };
     },
   };
 

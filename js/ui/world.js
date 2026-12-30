@@ -160,6 +160,8 @@
     },
     custo(e) { const C = UZ.CFG.ENERGY.cost; return e.kind === 'batalha' ? C.batalha : e.kind === 'openmic' ? C.show : UZ.World.roleCost(e); },
     quem(e) { return (e.artists || []).filter((a) => a !== 'player').slice(0, 3).map(UZ.Chars.name); },
+    /** quem da equipe técnica vai estar no rolê e ainda não é seu contato */
+    tecnica(e) { const l = UZ.Equipe.noRole(e).filter((c) => !UZ.Rel.get(c.id)); return l.length ? h('span.ev-d.ev-tec', icon('user'), 'Vai estar lá: ' + lista(l.map((c) => UZ.Equipe.papel(c)))) : null; },
     /** linha de evento (.ev-linha): serve de 300 a 900px. opt.lugar mostra o nome do local; opt.mapa faz dele um botão (só dentro da Cidade) */
     eventRow(e, isToday, opt) {
       const s = WorldUI.situacao(e, isToday), quem = WorldUI.quem(e), T = e.kind === 'batalha' ? UZ.Career.battleTier(e) : null;
@@ -170,6 +172,7 @@
           !lugar ? null : opt.mapa ? h('button.ev-lugar', { onclick: () => WorldUI.go(e.poi, true), 'aria-label': 'Ver no mapa: ' + lugar.nome }, icon('map'), lugar.nome) : h('span.ev-d.ev-onde', lugar.nome),
           h('span.ev-d', [KIND[e.kind] || e.kind, e.price ? U.money(e.price) : 'grátis', T && T.nome !== e.nome && T.id ? 'exige ' + WorldUI.exige(T) : null].filter(Boolean).join(' • ')),
           quem.length ? h('span.ev-d', 'com ' + lista(quem)) : null,
+          s.feito ? null : WorldUI.tecnica(e),
           s.feito ? h('span.ev-res' + (s.feito.good ? '.good' : s.feito.bad ? '.bad' : ''), s.feito.txt) : null),
         h('div.ev-acoes', s.feito ? h('span.chip.done', '✓ Concluído') : null, s.selo ? h('span.chip' + s.selo[1], s.selo[0]) : null, s.botoes)));
     },
@@ -204,7 +207,7 @@
         const gente = UI.paginas('convite-' + e.id, cand.map((x) => {
           const n = nivel(x.id);
           const l = h('button.cid-pessoa', { type: 'button', 'aria-pressed': 'false', onclick: () => troca(x.id) }, WorldUI.av(x.id),
-            h('span.grow', h('b', x.c.nome), h('small', x.r.dating ? 'namorando' : x.c.sub || x.c.role), UI.hearts(x.lv)),
+            h('span.grow', h('b', x.c.nome), h('small', x.r.dating ? 'namorando' : UZ.Equipe.papel(x.c) || x.c.sub || x.c.role), UI.hearts(x.lv)),
             h('span.cid-topa.n' + n[0], h('span', h('i'), h('i'), h('i')), n[1]), h('span.cid-chk', icon('check')));
           linhas.set(x.id, l); return l;
         }), { cls: 'cid-gente', alt: () => Math.max(170, innerHeight * .92 - (innerWidth < 641 ? 460 : 430)) });
@@ -244,7 +247,7 @@
       if ((S().daily.attended || []).includes(e.id)) return UI.toast('Você já se apresentou aqui hoje.', 'bad');
       if (p.energy < UZ.CFG.ENERGY.cost.show) return UI.toast('Sem energia (precisa de ' + UZ.CFG.ENERGY.cost.show + ').', 'bad');
       const crowd = U.ri(25, 70), nome = UZ.World.poi(e.poi).nome;
-      UZ.PalcoUI.preparar({ titulo: 'Open mic: ' + nome, entry: { id: 'om' + e.poi, day: e.day, data: { tier: 0 } }, crowd, cargos: ['dj', 'apoio', 'som'] }, (prep) => UZ.ItensUI.antes('Open mic: ' + nome, UZ.CFG.ENERGY.cost.show, () => { UZ.Hub.hold = true; UZ.MG.rhythm({ tier: 0, crowd, venue: nome, openmic: true, songs: prep.set, eq: prep.eq }, (res) => {
+      UZ.PalcoUI.preparar({ titulo: 'Open mic: ' + nome, entry: { id: 'om' + e.poi, day: e.day, data: { tier: 0 } }, crowd, cargos: ['dj', 'apoio', 'som', 'danca'] }, (prep) => UZ.ItensUI.antes('Open mic: ' + nome, UZ.CFG.ENERGY.cost.show, () => { UZ.Hub.hold = true; UZ.MG.rhythm({ tier: 0, crowd, venue: nome, openmic: true, songs: prep.set, eq: prep.eq }, (res) => {
         UZ.Hub.hold = false;
         const r = UZ.World.doOpenMic(e.id, res ? res.perf : null, prep);
         UZ.Hub.resultModal('Open mic', r);

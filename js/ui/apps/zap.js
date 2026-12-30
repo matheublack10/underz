@@ -14,7 +14,7 @@
   const TONS = [['papo', 'Puxar papo', 'chat'], ['zoeira', 'Zoeira', 'festa'], ['apoio', 'Apoiar', 'feat'], ['musica', 'Falar de música', 'music']];
   const foto = (c, cls = '') => h('span.zap-foto' + cls, c.look ? { html: UZ.Art.avatar(c.look), 'aria-hidden': 'true' } : { 'aria-hidden': 'true' }, c.look ? null : c.nome.slice(0, 1));
   const quando = (d) => { const n = S().time.day - d; return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : n < 7 ? U.dname(d) : U.fmtDate(d, { short: true }); };
-  const papel = (c) => c.sub || ({ familia: 'família', amigo: 'amizade', artist: 'artista', contato: 'contato', pessoa: 'da cena', pro: 'profissional' }[c.role] || c.role);
+  const papel = (c) => UZ.Equipe.papel(c) || c.sub || ({ familia: 'família', amigo: 'amizade', artist: 'artista', contato: 'contato', pessoa: 'da cena', pro: 'profissional' }[c.role] || c.role);
 
   // ---------------- ZAP ----------------
   APPS.zap = {

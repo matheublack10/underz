@@ -1,5 +1,5 @@
 /* UNDERZ — PALCO: tudo que se decide antes de subir. Repertório (suas músicas e músicas de outros artistas),
- * equipe opcional em três níveis e o tamanho de show que cada casa espera. Serve para shows, open mic e eventos próprios.
+ * equipe (gente que você conhece, js/systems/equipe.js), o que a casa exige e o tamanho de show que cada casa espera. Serve para shows, open mic e eventos próprios.
  * Exagerar numa noite intimista pesa tanto quanto chegar sem nada num festival. Sem preparação (modo automático,
  * campanhas antigas) tudo funciona com um repertório padrão e a equipe da casa.
  */
@@ -10,13 +10,14 @@
 
   // q = qualidade, g = tamanho do show (o que o público percebe como produção), rs = custo base; tudo por nível
   const EQUIPE = {
-    som: { nome: 'Som', icon: 'sound', n: ['Técnico de som', 'Técnico e retorno de palco', 'Equipe de som completa'], q: [3, 5, 8], g: 1, rs: 120 },
-    luz: { nome: 'Iluminação', icon: 'bolt', n: ['Iluminador', 'Luz com movimento', 'Equipe de luz e telão'], q: [2, 4, 6], g: 2, rs: 100 },
+    som: { nome: 'Som', icon: 'sound', n: ['Mesa de som', 'Mesa e retorno de palco', 'Equipe de som completa'], q: [3, 5, 8], g: 1, rs: 120 },
+    luz: { nome: 'Iluminação', icon: 'bolt', n: ['Luz básica', 'Luz com movimento', 'Equipe de luz e telão'], q: [2, 4, 6], g: 2, rs: 100 },
     piro: { nome: 'Pirotecnia', icon: 'flame', n: ['Fumaça e papel picado', 'Faíscas e jatos de fumaça', 'Equipe de pirotecnia'], q: [1, 3, 5], g: 3, rs: 240 },
     dj: { nome: 'DJ', icon: 'disco', n: ['DJ da quebrada', 'DJ de scratch', 'DJ de festival'], q: [2, 4, 6], g: 1, rs: 90 },
-    apoio: { nome: 'Vocal de apoio', icon: 'mic', n: ['Parceiro de dobra', 'Vocal de apoio profissional', 'Dupla de apoio fixa'], q: [2, 3, 5], g: 1, rs: 70 },
+    apoio: { nome: 'Vocal de apoio', icon: 'mic', n: ['Dobra dos versos', 'Vocal de apoio profissional', 'Dupla de apoio fixa'], q: [2, 3, 5], g: 1, rs: 70 },
     backing: { nome: 'Backing vocals', icon: 'users', n: ['Uma voz de fundo', 'Trio de backing vocals', 'Coral com regente'], q: [1, 3, 5], g: 2, rs: 130 },
-    banda: { nome: 'Banda', icon: 'music', n: ['Baterista', 'Bateria, baixo e guitarra', 'Banda completa com sopros'], q: [2, 5, 8], g: 2, rs: 210 },
+    banda: { nome: 'Banda', icon: 'music', n: ['Só bateria', 'Bateria, baixo e guitarra', 'Banda completa com sopros'], q: [2, 5, 8], g: 2, rs: 210 },
+    danca: { nome: 'Dança', icon: 'festa', n: ['Dança solo', 'Trio com coreografia', 'Corpo de dança completo'], q: [2, 3, 5], g: 2, rs: 110 },
   };
   const NIVEL = [1, 3, 8], CASA = [0.5, 1, 1.9, 3.4, 6.5, 12];
   const MUSICAS = [2, 3, 5, 7, 9, 12];
@@ -35,24 +36,45 @@
     armarios: { nome: 'Armários', icon: 'cadeado', diz: 'Lucro baixo, público tranquilo', monta: 160, custo: 0.5, vende: 2.5, conf: 3 },
   };
 
+  // funções que cada tipo de noite costuma pedir, quantas por porte e o nível de cada porte
+  const EXIGE = {
+    simples: { l: ['som', 'dj', 'apoio'], n: [0, 1, 1, 2, 2, 2] },
+    medio: { l: ['som', 'dj', 'luz', 'banda', 'backing', 'danca'], n: [0, 1, 2, 2, 3, 3] },
+    grande: { l: ['luz', 'danca', 'som', 'banda', 'piro', 'dj', 'backing'], n: [0, 2, 3, 4, 4, 5] },
+  }, NIVEL_CASA = [0, 1, 1, 2, 2, 3];
+
   const semente = (t) => { let x = 7; for (const c of String(t)) x = (x * 31 + c.charCodeAt(0)) % 100003; return x; };
 
   const Palco = {
     EQUIPE, PEDE, SERVICOS, MUSICAS,
+    /** o convite e o compromisso do mesmo show dão a mesma resposta */
+    chave(entry) { const d = entry.data || {}; return d.poi && d.date != null ? d.poi + ':' + d.date : entry.id + ':' + entry.day; },
     /** o que a casa espera hoje. Não usa o sorteio do jogo: a mesma data dá sempre a mesma resposta */
     pede(entry) {
       const d = entry.data || {}, w = PESO[d.tier || 0], tot = U.sum(Object.values(w), (x) => x);
-      let r = semente(entry.id + ':' + entry.day) % tot;
+      let r = semente(Palco.chave(entry)) % tot;
       for (const k in w) { r -= w[k]; if (r < 0) return k; }
       return 'medio';
     },
-    faixa(k, tier) { const t = tier || 0; return k === 'simples' ? [0, 2 + t] : k === 'medio' ? [3 + t, 7 + t * 2] : [7 + t * 2, 40]; },
-    tamanho(eq) { return U.sum(Object.keys(eq || {}).filter((k) => eq[k]), (k) => EQUIPE[k].g * eq[k]); },
-    preco(k, lv, tier) { return lv ? Math.round(EQUIPE[k].rs * NIVEL[lv - 1] * CASA[tier || 0] / 10) * 10 : 0; },
+    faixa(k, tier) { const t = tier || 0; return k === 'simples' ? [0, 2 + t] : k === 'medio' ? [3 + t, 7 + t * 2] : [7 + t * 2, 60]; },
+    /** funções e níveis que o show exige: [{ f, n }]. Sempre cabe no tamanho que o público espera */
+    exige(entry) {
+      const t = (entry.data || {}).tier || 0, k = Palco.pede(entry), E = EXIGE[k], hi = Palco.faixa(k, t)[1], out = [];
+      let cabe = hi;
+      E.l.map((f) => [f, UZ.Equipe.mistura(Palco.chave(entry) + f)]).sort((a, b) => a[1] - b[1]).forEach(([f]) => {
+        const n = Math.min(3, NIVEL_CASA[t] + (k === 'grande' && t >= 2 && !out.length ? 1 : 0)), g = EQUIPE[f].g * n;
+        if (out.length < E.n[t] && g <= cabe) { out.push({ f, n }); cabe -= g; }
+      });
+      return out;
+    },
+    /** quem está na função: id de uma pessoa (ou número, em eventos marcados antes) vira nível */
+    nivel(v) { if (typeof v !== 'string') return v || 0; const c = UZ.S().chars[v]; return c && c.palco ? c.palco.n : 0; },
+    tamanho(eq) { return U.sum(Object.keys(eq || {}).filter((k) => eq[k]), (k) => EQUIPE[k].g * Palco.nivel(eq[k])); },
+    preco(k, v, tier) { const lv = Palco.nivel(v); return lv ? Math.round(EQUIPE[k].rs * NIVEL[lv - 1] * CASA[tier || 0] / 10) * 10 : 0; },
     custo(eq, tier) { return U.sum(Object.keys(eq || {}), (k) => Palco.preco(k, eq[k], tier)); },
     /** nomes de quem sobe ou trabalha com você */
-    nomes(eq) { return Object.keys(eq || {}).filter((k) => eq[k]).map((k) => EQUIPE[k].n[eq[k] - 1]); },
-    qualidade(eq) { return U.sum(Object.keys(eq || {}).filter((k) => eq[k]), (k) => EQUIPE[k].q[eq[k] - 1]); },
+    nomes(eq) { return Object.keys(eq || {}).filter((k) => eq[k]).map((k) => (typeof eq[k] === 'string' ? `${UZ.Chars.name(eq[k])} (${EQUIPE[k].nome.toLowerCase().replace('dj', 'DJ')})` : EQUIPE[k].n[eq[k] - 1])); },
+    qualidade(eq) { return U.sum(Object.keys(eq || {}).filter((k) => Palco.nivel(eq[k])), (k) => EQUIPE[k].q[Palco.nivel(eq[k]) - 1]); },
 
     /** músicas de outros artistas que o público canta junto */
     covers(n = 14) { return Object.values(UZ.S().songs).filter((s) => s.a !== 'player' && !(s.f || []).includes('player')).sort((a, b) => b.w - a.w).slice(0, n); },
@@ -75,6 +97,10 @@
       if (t > hi) { casa = 'exagero'; mod -= Math.min(20, 3 + (t - hi) * 1.7); notas.push(['O público achou exagerado pra essa casa', false]); }
       else if (t < lo) { casa = 'pouco'; mod -= Math.min(15, 1 + (lo - t) * 1.3); notas.push(['Esperavam mais produção', false]); }
       else { mod += 5; notas.push(['A produção caiu no tamanho certo', true]); }
+      const ex = Palco.exige(entry), falta1 = ex.filter((x) => Palco.nivel((prep.eq || {})[x.f]) < x.n);
+      falta1.forEach((x) => { const tem = Palco.nivel((prep.eq || {})[x.f]); mod -= tem ? 1.5 * (x.n - tem) : 4; });
+      if (falta1.length) notas.push([`A casa pedia ${falta1.map((x) => `${EQUIPE[x.f].nome} nível ${x.n}`).join(' e ')}`, false]);
+      else if (ex.length) { mod += 3; notas.push(['Você levou a equipe que a casa pediu', true]); }
       if (meus.length) { const q = U.sum(meus, (s) => s.q) / meus.length; mod += U.clamp((q - 48) / 9, -4, 5) * autoral; }
       if (songs.length > 1) {
         const forte = songs.slice().sort((a, b) => b.w - a.w)[0];

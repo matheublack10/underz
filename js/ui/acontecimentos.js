@@ -72,7 +72,7 @@
   function papel(c) {
     const r = UZ.Rel.get(c.id), nivel = r ? UZ.Rel.label(UZ.Rel.level(c.id)) : '';
     if (r && r.dating) return 'Seu par';
-    const quem = c.sub || (c.art ? 'artista' : '');
+    const quem = UZ.Equipe.papel(c) || c.sub || (c.art ? 'artista' : '');
     return [quem && quem[0].toUpperCase() + quem.slice(1), nivel].filter(Boolean).join(' • ');
   }
   function cena(gente, ic) {
@@ -97,7 +97,7 @@
       const det = [e.where ? UZ.World.poi(e.where).nome : '', com, e.energy ? `${e.energy} energia` : '', e.auto ? 'automático' : '', e.optional ? 'opcional' : ''].filter(Boolean).join(' • ');
       const it = h('div.age-comp' + (isToday ? '.hoje' : ''),
         h('div.age-data', isToday ? [h('b.disp', 'Hoje'), h('span', U.fmtDate(e.day, { short: true }))] : [h('b.mono', String(U.dom(e.day)).padStart(2, '0')), h('span', `${U.dname(e.day)}, ${U.mname(e.day)}`)]),
-        h('div.age-info', h('b', icon(K.icon), e.title), h('span', det)));
+        h('div.age-info', h('b', icon(K.icon), e.title), h('span', det), e.kind === 'show' ? UZ.PalcoUI.pede(e) : null));
       if (isToday && !e.auto) {
         const chk = UZ.Game.canDo(e.id);
         it.append(h('button.btn.sm.red' + (chk.ok ? '' : '.off'), { onclick: () => { if (!chk.ok) return UI.toast(chk.msg, 'bad'); ao(); Hub.runCommitment(e.id); } }, 'Ir agora'));
