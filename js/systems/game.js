@@ -48,6 +48,18 @@
     { id: 'g_negocio', t: 'Abrir uma marca ou produtora', chk: (S) => !!S.player.brand || !!UZ.Econ.myProdutora(), r: { resp: 1 } },
     { id: 'g_imovel', t: 'Comprar um imóvel', chk: (S) => (S.player.ownedHomes || []).length >= 1, r: { well: 6 } },
     { id: 'g_1m', t: 'Chegar a 1 milhão de seguidores', chk: (S) => S.player.fans >= 1e6, r: { well: 8 } },
+    // depois do milhão: o que separa quem estourou de quem fica na história
+    { id: 'g_numero1', t: 'Chegar ao #1 da parada', chk: (S) => (S.stats.numero1 || 0) >= 1, r: { resp: 2 } },
+    { id: 'g_20mil', t: 'Cantar para 20 mil pessoas numa noite', chk: (S) => (S.stats.maiorPublico || 0) >= 20000, r: { well: 6 } },
+    { id: 'g_nacional', t: 'Vencer a Final Nacional de batalha', chk: (S) => (S.stats.titulosNacionais || 0) >= 1, r: { resp: 4 } },
+    { id: 'g_classico', t: 'Lançar um EP ou álbum com média 90 de qualidade', chk: (S) => Object.values(S.projects).some((p) => p.status === 'lancado' && p.type !== 'single' && p.songIds.length && U.avg(p.songIds.map((k) => S.songs[k]).filter(Boolean), (s) => s.q) >= 90), r: { resp: 3 } },
+    { id: 'g_amor', t: 'Completar um ano de namoro', chk: (S) => { const x = UZ.Rel.partner(); return !!x && S.time.day - (x.r.since ?? S.time.day) >= 365; }, r: { well: 6 } },
+    { id: 'g_elenco', t: 'Ter 3 artistas na sua produtora', chk: () => { const x = UZ.Econ.myProdutora(); return !!x && x.roster.length >= 3; }, r: { resp: 2 } },
+    { id: 'g_200m', t: 'Somar 200 milhões de streams', chk: (S) => (S.stats.streams || 0) >= 2e8, r: { fans: 5000 } },
+    { id: 'g_10premios', t: 'Juntar 10 Prêmios Underz da Cena', chk: (S) => (S.stats.premios || 0) >= 10, r: { resp: 3 } },
+    { id: 'g_mansao', t: 'Comprar um imóvel de mais de R$ 2 milhões', chk: (S) => (S.player.ownedHomes || []).some((x) => x.price >= 2e6), r: { well: 6 } },
+    { id: 'g_3m', t: 'Chegar a 3 milhões de seguidores', chk: (S) => S.player.fans >= 3e6, r: { well: 8 } },
+    { id: 'g_topo', t: 'Ser o artista mais seguido da cena', chk: (S) => S.player.fans >= 1e6 && UZ.Chars.activeArtists().every((c) => c.art.fans < S.player.fans), r: { resp: 5 } },
   ];
 
   const Game = {
@@ -159,6 +171,7 @@
           e.res = Game.battleLabel(res);
           ((e.data && e.data.with) || []).forEach((cid) => { if (S.chars[cid]) { UZ.Rel.change(cid, UZ.CFG.REL.roleGain * 1.3, 'Batalha juntos'); UZ.Rel.markSeen(cid); } });
           if ((e.data && e.data.with || []).length) r.msg += ' ' + e.data.with.map(UZ.Chars.name).join(', ') + ' estava lá com você.';
+          if (res.champion && (e.data.tier || 0) >= 3) S.stats.titulosNacionais = (S.stats.titulosNacionais || 0) + 1;
           if (res.champion && (e.data.tier || 0) >= 2) S.stats.titulosGrandes = (S.stats.titulosGrandes || 0) + 1;
           out = { ok: true, msg: r.msg, r };
           break;

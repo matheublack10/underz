@@ -269,7 +269,7 @@
           h('div.aco-drop-t', h('h4', E.dropTiers[active.tier].nome), h('p', `${U.money(active.price)} cada, até ${U.fmtDate(active.end, { short: true })} (${dias(Math.max(0, active.end - hoje))})`)),
           h('div.aco-estoque', h('b', String(active.sold)), h('span', `de ${active.units} vendidas`), barra(active.sold, active.units)),
           dados(dado('Receita', U.money(active.revenue)), dado('Custo de produção', U.money(active.cost)), dado('Resultado até agora', U.money(active.revenue - active.cost), active.revenue >= active.cost ? 'ok' : 'ruim')),
-          active.revenue >= active.cost ? null : h('p.aco-dica', `Faltam ${plural(Math.ceil((active.cost - active.revenue) / active.price), 'peça', 'peças')} para se pagar`)) : CareerUI.novoDrop(),
+          active.revenue >= active.cost ? null : h('p.aco-dica', `Faltam ${plural(Math.ceil((active.cost - active.revenue) / active.price), 'peça', 'peças')} para se pagar`)) : E.dropEspera() ? h('div.aco-novo', h('h4', 'Novo drop'), h('p.aco-dica', `Próxima coleção em ${dias(E.dropEspera())}`)) : CareerUI.novoDrop(),
         velhos.length ? h('div.aco-velhos', h('h4', 'Drops anteriores'), h('ul', velhos.map((d) => h('li', h('span', E.dropTiers[d.tier].nome), h('span', `${d.sold}/${d.units} vendidas`), h('span', `Receita ${U.money(d.revenue)}, custo ${U.money(d.cost)}`), h('b' + (d.revenue >= d.cost ? '.good' : '.bad'), U.money(d.revenue - d.cost)))))) : null,
         h('div.aco-sair', h('button.btn.sm.ghost', { onclick: () => decide('Fechar a marca?', 'Sem volta.', [['Reputação perdida', String(Math.round(b.rep)), 'bad'], active ? ['Peças encalhadas', String(active.units - active.sold), 'bad'] : null, ['Operação mensal', 'Deixa de ser cobrada', 'good']].filter(Boolean), () => act(E.closeBrand()), 'Fechar marca', true) }, 'Fechar marca')));
     },
@@ -278,7 +278,8 @@
       const res = h('div.aco-conta'), ir = h('button.btn.red.block', { onclick: () => { if (act(E.launchDrop(f.tier, f.units, f.price)).ok) D.drop = null; } }, 'Lançar drop');
       const upd = () => {
         const t = E.dropTiers[f.tier], n = Math.max(30, Math.round(f.units)), pr = Math.max(20, Math.round(f.price)), custo = n * t.unit, money = S().player.money, emp = Math.ceil(custo / pr);
-        res.replaceChildren(dados(dado('Custo de produção', U.money(custo), money < custo ? 'ruim' : 'forte'), dado('Se vender tudo', U.money(n * pr - custo), n * pr >= custo ? 'ok' : 'ruim'), dado('Para se pagar', emp > n ? 'Não se paga' : plural(emp, 'peça', 'peças'), emp > n ? 'ruim' : '')),
+        const proc = Math.round(E.dropProcura(f.tier, pr));
+        res.replaceChildren(dados(dado('Seu público compra', `~${plural(proc, 'peça', 'peças')}`, n > proc * 1.15 ? 'ruim' : 'ok'), dado('Custo de produção', U.money(custo), money < custo ? 'ruim' : 'forte'), dado('Se vender tudo', U.money(n * pr - custo), n * pr >= custo ? 'ok' : 'ruim'), dado('Para se pagar', emp > n ? 'Não se paga' : plural(emp, 'peça', 'peças'), emp > n ? 'ruim' : '')),
           h('p.aco-dica', money < custo ? `Faltam ${U.money(custo - money)} para produzir.` : ''));
         ir.classList.toggle('off', money < custo);
       };

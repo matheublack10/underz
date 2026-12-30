@@ -93,7 +93,7 @@
       const tipo = soma === 3 ? 'beijo' : soma <= -2 ? 'ruim' : 'morno', de = r.aff;
       const par = UZ.Rel.partner(), out = { tipo, de, namoro, clima: false, flagra: null };
       if (tipo === 'beijo') {
-        if (!namoro) { r.flags.clima = (r.flags.clima || 0) + 1; out.clima = true; }
+        if (!namoro) { UZ.Rel.rolouClima(id); out.clima = true; }
         UZ.Rel.change(id, RC().dateGain * (1 + enc.leu * 0.15), 'Beijo no encontro');
         UZ.Attr.change('well', U.rf(5, 8), 'Encontro com beijo');
       } else if (tipo === 'ruim') {

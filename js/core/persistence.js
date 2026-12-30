@@ -173,6 +173,13 @@
         Object.values(data.chars || {}).forEach((c) => { const n = c.pro && c.pro.role === 'designer' && UZ.DATA.pros.find((x) => x.role === 'designer' && x.nome === c.nome); if (n) { c.pro.skill = n.skill; c.pro.price = n.price; } });
         data.meta.version = 2;
       }
+      if (data.meta.version < 3) {
+        // v3: o mesmo MC de batalha aparecia várias vezes nos contatos; fica só a relação mais forte de cada um
+        const rel = data.rel || {}, zap = data.zap || {}, por = {};
+        Object.keys(rel).forEach((id) => { const c = (data.chars || {})[id]; if (c && c.role === 'artista_batalha') (por[c.nome] = por[c.nome] || []).push(id); });
+        Object.values(por).forEach((ids) => ids.sort((a, b) => !!rel[b].dating - !!rel[a].dating || Math.abs(rel[b].aff) - Math.abs(rel[a].aff)).slice(1).forEach((id) => { if (!rel[id].dating && !rel[id].ex && !(zap[id] && (zap[id].length || (zap[id].msgs || []).length))) delete rel[id]; }));
+        data.meta.version = 3;
+      }
       const blank = UZ.blankState();
       for (const k of Object.keys(blank)) if (data[k] === undefined) data[k] = blank[k];
       return data;

@@ -201,6 +201,7 @@
         h('ul.zap-caminho',
           passo(lv >= RC.datingMin, 'Corações', Math.max(0, lv), RC.datingMin, 'Conversas, rolês e encontros'),
           passo(cl >= RC.climaMin, 'Clima entre vocês', cl, RC.climaMin, 'Flerte correspondido ou encontro com beijo'),
+          passo(R.paquera(id) >= RC.paqueraDias, 'Dias de paquera', 0, 0, cl ? `${Math.min(R.paquera(id), RC.paqueraDias)} de ${RC.paqueraDias} dias desde o primeiro clima` : `${RC.paqueraDias} dias a partir do primeiro clima`),
           passo(!par, par ? `Você está namorando ${outro ? par.c.nome : ''}` : 'Livre pra namorar', 0, 0, par ? `Dá pra flertar e sair mesmo assim, mas ${par.c.nome} pode descobrir` : 'Você não está namorando ninguém')),
         h('button.btn.block' + (pode ? '.red' : '.off'), { 'aria-disabled': pode ? null : 'true', onclick: () => { act(R.askOut(id)); Phone.redraw(); } }, icon('heart'), h('span', 'Pedir em namoro', h('small', pode ? 'Pode ser recusado' : 'Ainda falta caminho')))];
     },

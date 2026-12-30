@@ -323,14 +323,28 @@
       return { ok: true, msg: `Marca ${nome} criada. Lance o primeiro drop.` };
     },
     dropTiers: {
-      basica: { nome: 'Camisetas e bonés', unit: 38, price: 99, q: 45 },
-      premium: { nome: 'Moletons e jaquetas', unit: 120, price: 349, q: 65 },
-      luxo: { nome: 'Peças limitadas', unit: 420, price: 1290, q: 85 },
+      basica: { nome: 'Camisetas e bonés', unit: 38, price: 99, q: 45, sai: 1 },
+      premium: { nome: 'Moletons e jaquetas', unit: 120, price: 349, q: 65, sai: 0.3 },
+      luxo: { nome: 'Peças limitadas', unit: 420, price: 1290, q: 85, sai: 0.06 },
+    },
+    /** dias até poder lançar outra coleção (0 = já pode) */
+    dropEspera() {
+      const S = UZ.S(), l = ((S.player.brand || {}).drops || []).slice(-1)[0];
+      return l ? Math.max(0, l.start + UZ.CFG.BIZ.brand.intervalo - S.time.day) : 0;
+    },
+    /** peças que o seu público compraria na coleção inteira, nesse preço */
+    dropProcura(tier, price) {
+      const S = UZ.S(), p = S.player, a = p.attrs, B = UZ.CFG.BIZ.brand, t = Econ.dropTiers[tier], rep = (p.brand || {}).rep || 15;
+      const estilo = U.clamp(0.5 + a.life / 120, 0.5, 1.3) * (tier === 'luxo' ? U.clamp((a.life - 45) / 30, 0.2, 1) : 1);
+      const nome = (0.6 + a.resp / 200) * (0.6 + rep / 150) * (1 + Math.max(0, p.buzz) / 60);
+      return B.procura * t.sai * Math.pow(p.fans / B.procuraFas, B.procuraExp) * estilo * nome * Math.pow(t.price / Math.max(1, price), 1.6);
     },
     launchDrop(tier, units, price) {
       const S = UZ.S(), p = S.player, b = p.brand;
       if (!b || b.closed) return { ok: false };
       if (b.drops.some((d) => d.active)) return { ok: false, msg: 'Há um drop em andamento.' };
+      const falta = Econ.dropEspera();
+      if (falta) return { ok: false, msg: `Próxima coleção em ${falta} ${falta === 1 ? 'dia' : 'dias'}.` };
       const t = Econ.dropTiers[tier];
       units = Math.max(30, Math.round(units)); price = Math.max(20, Math.round(price));
       const cost = units * t.unit;
@@ -342,15 +356,13 @@
       return { ok: true, msg: `Drop lançado: ${units} peças a ${U.money(price)}.` };
     },
     brandTick(day) {
-      const S = UZ.S(), p = S.player, b = p.brand, a = p.attrs;
+      const S = UZ.S(), p = S.player, b = p.brand;
       const d = b.drops.find((x) => x.active);
       if (!d) return;
       const t = Econ.dropTiers[d.tier];
       const age = day - d.start;
-      const fair = t.price;
-      const priceF = Math.pow(fair / d.price, 1.6);
-      const lsF = (a.life / 50) * (d.tier === 'luxo' ? Math.max(0.2, (a.life - 45) / 30) : 1);
-      const demand = (p.fans * 0.00055 * lsF * (0.6 + a.resp / 120) * (1 + Math.max(0, p.buzz) / 20) * (0.5 + b.rep / 60) * priceF) * Math.pow(0.9, age) * U.rf(0.6, 1.4);
+      const q = UZ.CFG.BIZ.brand.esfria;
+      const demand = Econ.dropProcura(d.tier, d.price) * (1 - q) * Math.pow(q, age - 1) * U.rf(0.6, 1.4);
       const sold = Math.min(d.units - d.sold, Math.floor(demand + (U.r() < demand % 1 ? 1 : 0)));
       if (sold > 0) {
         d.sold += sold; d.revenue += sold * d.price; b.revenue += sold * d.price;

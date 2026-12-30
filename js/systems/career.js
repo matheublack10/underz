@@ -206,7 +206,8 @@
       p.last.show = S.time.day;
       // conhecer adversários
       (res.met || []).forEach((m) => {
-        const c = UZ.Chars.make({ nome: m.nome, g: m.g, role: 'artista_batalha', sub: 'MC de batalha', age: U.ri(17, 28) });
+        // quem você já enfrentou continua sendo a mesma pessoa
+        const c = Object.values(S.chars).find((x) => x.role === 'artista_batalha' && x.nome === m.nome) || UZ.Chars.make({ nome: m.nome, g: m.g, role: 'artista_batalha', sub: 'MC de batalha', age: U.ri(17, 28) });
         UZ.Rel.ensure(c.id, 0, { silent: true });
         UZ.Rel.change(c.id, m.respect ? 0.8 : -0.6, m.respect ? 'Batalha respeitosa' : 'Rixa na batalha', { hostile: !m.respect, silent: true });
       });

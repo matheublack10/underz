@@ -35,6 +35,13 @@
       return { first: U.pick(pool), sur: U.pick(UZ.DATA.names.sur), g };
     },
 
+    /** ninguém repete nome na campanha: o segundo Felipe chega com sobrenome */
+    nomeLivre(nome) {
+      const x = new Set(Object.values(UZ.S().chars).map((c) => c.nome));
+      let t = nome;
+      for (let i = 0; i < 80 && x.has(t); i++) t = nome.split(' ')[0] + ' ' + U.pick(UZ.DATA.names.sur) + (i > 40 ? ' ' + U.pick(UZ.DATA.names.sur) : '');
+      return t;
+    },
     make(o) {
       const S = UZ.S();
       const id = o.id || U.uid('ch');
@@ -42,6 +49,7 @@
         id, kind: 'fictional', limits: null, nome: '', g: 'm', age: U.ri(19, 34), role: 'local', sub: '', zone: U.pick(Object.keys(UZ.DATA.zones)),
         traits: Chars.randTraits(), values: U.pick(VALUES), romanceable: false, look: null, bio: '', interests: [],
       }, o);
+      if (['pessoa', 'contato', 'amigo', 'familia'].includes(c.role)) c.nome = Chars.nomeLivre(c.nome);
       if (c.age < 18) c.romanceable = false; // romance só entre adultos
       if (!c.look) c.look = Chars.randLook(c.g);
       S.chars[id] = c;
@@ -327,7 +335,7 @@
       const crushIdx = U.ri(0, subs.length - 1);
       const friends = subs.map((sub, i) => {
         const per = Chars.randPerson(i === crushIdx ? Chars.prefGender() : undefined);
-        const nick = U.chance(0.5) ? U.pick(UZ.DATA.names.apelidos) : per.first;
+        const nick = U.chance(0.5) ? U.pick(UZ.DATA.names.apelidos.filter((a) => !Object.values(UZ.S().chars).some((c) => c.nome === a))) : per.first;
         const c = Chars.make({ nome: nick, realName: per.first + ' ' + per.sur, g: per.g, role: 'amigo', sub, zone: U.chance(0.7) ? UZ.S().player.zone : undefined, age: U.ri(18, 26) });
         if (sub === 'beatmaker de quarto') c.pro = { role: 'beatmaker', skill: U.ri(30, 42), price: 0, styles: [U.pick(Object.keys(UZ.DATA.styles))], trait: 'Seu amigo: faz beat de graça, mas no tempo dele.', minPop: 0, minResp: 0, busy: 0, friend: true };
         if (sub === 'MC de batalha') c.battleFriend = true;

@@ -43,6 +43,7 @@
     change(id, d, why, opt = {}) {
       const r = Rel.ensure(id, 0, { silent: !!opt.silent });
       const before = Rel.level(id);
+      if (d > 0 && r.aff > 0) d *= R().ganhoPorNivel[Math.min(4, Math.floor(r.aff))];
       let aff = r.aff + d;
       if (d < 0 && r.aff >= 0 && aff < 0 && !opt.hostile) aff = 0;
       r.aff = U.clamp(aff, -5, 5);
@@ -85,7 +86,7 @@
     canVisit(id) { return Rel.level(id) >= R().visitMin; },
     canAskOut(id) {
       const c = UZ.Chars.get(id), r = Rel.get(id);
-      return !!(c && r && c.romanceable && c.age >= 18 && c.role !== 'familia' && Rel.level(id) >= R().datingMin && Rel.clima(id) >= R().climaMin && !r.dating && !Rel.partner());
+      return !!(c && r && c.romanceable && c.age >= 18 && c.role !== 'familia' && Rel.level(id) >= R().datingMin && Rel.clima(id) >= R().climaMin && Rel.paquera(id) >= R().paqueraDias && !r.dating && !Rel.partner());
     },
     /** o que falta para poder flertar (null = pode; false = nem se aplica: família e menores) */
     travaFlerte(id) {
@@ -110,6 +111,10 @@
     /** já se viram pessoalmente hoje? (visita, encontro ou rolê juntos) */
     seenToday(id) { const d = UZ.S().daily; return !!(d.seen && d.seen[id]); },
     markSeen(id) { const d = UZ.S().daily; d.seen = d.seen || {}; d.seen[id] = true; },
+    /** dias desde o primeiro clima (saves antigos sem a data já contam como cumpridos) */
+    paquera(id) { const r = Rel.get(id); return !Rel.clima(id) ? 0 : r.flags.climaDesde == null ? R().paqueraDias : UZ.S().time.day - r.flags.climaDesde; },
+    /** rolou um clima: conta e guarda a data do primeiro */
+    rolouClima(id) { const r = Rel.get(id), f = (r.flags = r.flags || {}); if (!f.clima) f.climaDesde = UZ.S().time.day; f.clima = (f.clima || 0) + 1; },
     clima(id) { const r = Rel.get(id); return (r && r.flags && r.flags.clima) || 0; },
     /** química: o quanto essa pessoa se interessa por você (fixa por pessoa + seu momento) */
     chem(id) {
@@ -163,7 +168,7 @@
         UZ.Media.zap(id, UZ.Media.flavor(c, U.tpl(t[md], cx), md), false);
         r.flags = r.flags || {};
         let gain = 0;
-        if (md === 'q') { gain = 0.16; r.flags.clima = (r.flags.clima || 0) + 1; Rel.change(id, gain, 'Rolou um clima'); UZ.Attr.change('well', 1.5, 'Flerte correspondido'); }
+        if (md === 'q') { gain = 0.16; Rel.rolouClima(id); Rel.change(id, gain, 'Rolou um clima'); UZ.Attr.change('well', 1.5, 'Flerte correspondido'); }
         else if (md === 'n') { gain = 0.03; Rel.change(id, gain, null, { silent: true }); }
         else { gain = -0.12; Rel.change(id, gain, 'Flerte sem graça'); UZ.Attr.change('well', -1, 'Levou um fora'); }
         out = { ok: true, gain, mood: md, msg: md === 'q' ? `Rolou um clima com ${c.nome}.` : md === 'n' ? `${c.nome} desconversou.` : `${c.nome} cortou o flerte.` };
@@ -326,7 +331,7 @@
     },
     askOut(id) {
       const S = UZ.S(), c = UZ.Chars.get(id), r = Rel.get(id), p = S.player;
-      if (!Rel.canAskOut(id)) return { ok: false, msg: `Pedido de namoro exige ${R().datingMin} corações, clima entre vocês e ninguém comprometido.` };
+      if (!Rel.canAskOut(id)) return { ok: false, msg: `Pedido de namoro exige ${R().datingMin} corações, clima entre vocês, ${R().paqueraDias} dias de paquera e ninguém comprometido.` };
       let chance = 0.35 + (r.aff - R().datingMin) * 0.25 + (c.traits.loyalty - 0.5) * 0.2 + (Rel.attraction(id) - 0.45) * 0.5 + Math.min(5, Rel.clima(id)) * 0.05;
       if (c.values === 'consciente' && p.persona.polemico > 40) chance -= 0.2;
       if (c.values === 'comercial' && p.attrs.life > 40) chance += 0.1;
@@ -401,7 +406,7 @@
           const since = day - r.last;
           if (since > grace) {
             const before = r.aff;
-            r.aff = Math.max(0, r.aff - R().neglectRate * (r.dating ? 2.2 : 1) * (c.role === 'familia' ? 0.5 : 1));
+            r.aff = Math.max(0, r.aff - R().neglectRate * (r.dating ? 2.2 : lv >= 4 ? R().neglectPerto : 1) * (c.role === 'familia' ? 0.5 : 1));
             if (Math.floor(before) !== Math.floor(r.aff)) {
               UZ.Media.note('zap', `${c.nome} está se afastando (${Rel.label(Rel.level(id))}).`, { char: id, tone: 'bad' });
               if (r.dating && Rel.level(id) < 3) UZ.Events.trigger('parceiro_negligenciado', { npc: id });

@@ -35,6 +35,7 @@ clipe 2, descansar 1, procurar emprego 1. Ações gratuitas com limite diário: 
   0,22% em inatividade (sem lançar 60 dias, sem show 30, sem post 10), maior para perfis enormes.
 - **Bem-estar**: deriva 10%/dia para a linha de base. Base 48 + vínculos (−8…+15) + namoro (+6/−4)
   + inimizades (−2 cada, até −8) + dívida (−8 −1,2 por mil, até −18) + reserva (+4) / aperto (−3)
+  + pressão da fama (−0,3 por ponto de popularidade acima de 40, até −14)
   + cansaço (−2,2 por dia de energia zerada seguida, até −12) + casa + humores temporários.
   Ganhos acima da base perdem força até zerar 30 pontos acima.
 - **Life Style**: roupas (peso decrescente 1 / 0,45 / 0,2…, teto 38, perdem frescor em 18 meses),
@@ -84,7 +85,9 @@ bem **e** ter habilidade.
 
 ## Relações (`REL`)
 
-Família e amigos começam com 3,2 corações. Visita ≥ 2, namoro ≥ 5. Esfriamento após carência
+Família e amigos começam com 3,2 corações. Visita ≥ 2. Namoro: 4 corações, 3 climas
+e 21 dias desde o primeiro clima. Quanto mais perto, menos cada gesto rende (×1 até 2 corações, 0,85, 0,65
+e 0,4 acima de 4), e com 4 ou mais a relação esfria em dobro. Esfriamento após carência
 (40 dias com 1 coração… 12 dias com 5) a 0,018 coração/dia. Amizade que zera tem 35% de chance
 de virar inimizade.
 
@@ -144,3 +147,9 @@ Tudo em `js/core/config.js`.
 - **`SHOWS`**: `fansConv` e `fansEvento` definem quantos do público passam a seguir. O dinheiro não mudou.
 - **`BIZ.produtora.popMax`**: maior artista que aceita assinar, de 40 a 65 pela influência.
 - Preços do topo (roupa, carro, imóvel) em `js/data/catalog.js`. Quem já tinha paga custo e revende pelo preço que pagou.
+
+## Marca de roupa (`BIZ.brand`)
+
+Uma coleção a cada 30 dias. O público compra, na coleção inteira, 700 × (seguidores / 1 milhão)^0,55 peças
+básicas, vezes estilo de vida, respeito, reputação da marca, buzz e preço (preço justo^1,6). Moletons e
+jaquetas saem 30% disso e peças limitadas 6%. A tela mostra a estimativa antes de lançar.

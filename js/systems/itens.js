@@ -76,7 +76,7 @@
       const R = UZ.Rel, c = UZ.Chars.get(id), r = R.get(id) || R.ensure(id), T = UZ.DATA.brisa, cx = UZ.Media.ctx(c);
       const bom = U.chance(U.clamp(R.attraction(id) + (r.dating ? 0.15 : 0), 0.2, 0.85)), me = U.pick(T.me), re = U.pick(bom ? T.bom : T.ruim);
       UZ.Media.zap(id, U.tpl(me, cx), true); UZ.Media.zap(id, U.tpl(re, cx), false); UZ.Media.zapRead(id);
-      if (bom) { r.flags = r.flags || {}; r.flags.clima = (r.flags.clima || 0) + 1; }
+      if (bom) { UZ.Rel.rolouClima(id); }
       const antes = r.aff; R.change(id, bom ? U.rf(0.5, 1) : -1, bom ? 'Mensagens na madrugada' : 'Mensagens sem noção na madrugada', { hostile: !bom });
       return { bom, me: U.tpl(me, cx), re: U.tpl(re, cx), d: r.aff - antes, nome: c.nome };
     },

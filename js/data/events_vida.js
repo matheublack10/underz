@@ -230,7 +230,7 @@
     ],
   });
   E({
-    id: 'boato_traicao', cat: 'amor', title: 'Boato', weight: 1.3, cooldown: 120,
+    id: 'boato_traicao', cat: 'amor', title: 'Boato', weight: 0.8, cooldown: 330,
     cond: () => partner() && X.a().pop > 30,
     bind: () => ({ np: partner().id }),
     text: (S, c) => `Uma página de fofoca postou uma foto sua abraçando alguém num show. ${X.n(c.np)} viu.`,
@@ -238,6 +238,39 @@
       { t: 'Explicar tudo com calma', fx: (S, c) => X.fx({ rel: [[c.np, UZ.Chars.get(c.np).traits.loyalty > 0.5 ? 0.2 : -0.6]] }) },
       { t: 'Desmentir publicamente', fx: (S, c) => X.fx({ rel: [[c.np, 0.4]], buzz: 2, persona: { polemico: 1 } }) },
       { t: 'Ignorar a fofoca', passive: true, fx: (S, c) => X.fx({ rel: [[c.np, -0.9]], well: -3 }) },
+    ],
+  });
+  E({
+    id: 'namoro_rotina', cat: 'amor', title: 'Caiu na rotina', weight: 1.1, cooldown: 240,
+    cond: (S) => partner() && S.time.day - (partner().r.since || 0) > 120,
+    bind: () => ({ np: partner().id }),
+    text: (S, c) => `${X.n(c.np)}: "Faz semanas que a gente só fala de agenda e boleto. Cadê a gente?"`,
+    choices: [
+      { t: 'Sumir um fim de semana, só vocês dois (R$ 600)', req: () => UZ.Econ.canAfford(600) || 'Faltam R$ 600', fx: (S, c) => X.fx({ money: [-600, 'lazer', 'Fim de semana a dois'], well: 3, rel: [[c.np, 0.6]] }) },
+      { t: 'Prometer que depois da turnê melhora', fx: (S, c) => X.fx({ rel: [[c.np, X.roll(0.4) ? 0.1 : -0.7]] }) },
+      { t: 'Dizer que é só uma fase', passive: true, fx: (S, c) => X.fx({ rel: [[c.np, -0.9]], well: -2 }) },
+    ],
+  });
+  E({
+    id: 'namoro_proposta_fora', cat: 'amor', title: 'Convite pra longe', weight: 0.9, cooldown: 400,
+    cond: (S) => partner() && S.time.day - (partner().r.since || 0) > 200,
+    bind: () => ({ np: partner().id }),
+    text: (S, c) => `${X.n(c.np)} recebeu uma proposta de trabalho em outra cidade. São seis meses fora.`,
+    choices: [
+      { t: 'Dar força pra ir e segurar a distância', fx: (S, c) => X.fx({ rel: [[c.np, 0.5]], mood: ['Saudade', -6, 60] }) },
+      { t: 'Pedir pra ficar', fx: (S, c) => (UZ.Chars.get(c.np).traits.ambition > 0.55 ? X.fx({ rel: [[c.np, -1.4]], well: -3 }) + ' · Ficou, mas magoou.' : X.fx({ rel: [[c.np, 0.2]] }) + ' · Ficou por vocês.') },
+      { t: 'Não opinar', passive: true, fx: (S, c) => X.fx({ rel: [[c.np, -0.8]] }) },
+    ],
+  });
+  E({
+    id: 'namoro_exposto', cat: 'amor', title: 'Casal na boca do povo', weight: 1, cooldown: 280,
+    cond: () => partner() && X.a().pop > 50,
+    bind: () => ({ np: partner().id }),
+    text: (S, c) => `Acharam o perfil de ${X.n(c.np)} e encheram de comentário maldoso. "Eu não escolhi essa vida pública."`,
+    choices: [
+      { t: 'Defender em público', fx: (S, c) => X.fx({ rel: [[c.np, 0.5]], buzz: 2, resp: 0.4, persona: { polemico: 1 } }) },
+      { t: 'Tirar o casal das redes', fx: (S, c) => X.fx({ rel: [[c.np, 0.3]], buzz: -2, persona: { reservado: 2 } }) },
+      { t: 'Falar pra não ler os comentários', passive: true, fx: (S, c) => X.fx({ rel: [[c.np, -0.8]], well: -2 }) },
     ],
   });
   E({

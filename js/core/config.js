@@ -9,7 +9,7 @@
 
   UZ.CFG = {
     VERSION: '1.0.0',
-    SAVE_VERSION: 2,
+    SAVE_VERSION: 3,
 
     START: {
       date: '2027-01-04', // segunda-feira
@@ -132,6 +132,7 @@
       debtBase: -8, debtPer1000: -1.2, debtCap: -18,
       tightMoney: -3, comfortMoney: 4,
       fatiguePer: -2.2, fatigueCap: -12,
+      famaDe: 40, famaPor: -0.3, famaTeto: -14, // pressão da fama: por ponto de popularidade acima de famaDe
     },
 
     // ---------- Música ----------
@@ -198,10 +199,12 @@
     // ---------- Relacionamentos (GDD p.11) ----------
     REL: {
       startFamily: 3.2, startFriends: 3.2,
-      visitMin: 2, datingMin: 4, climaMin: 2,
+      visitMin: 2, datingMin: 4, climaMin: 3, paqueraDias: 21, // dias desde o primeiro clima até poder pedir em namoro
+      ganhoPorNivel: [1, 1, 0.85, 0.65, 0.4], // quanto mais perto, mais devagar a relação sobe
       // dias sem contato antes de começar a esfriar (por nível)
       neglectGrace: { 0: 9999, 1: 40, 2: 30, 3: 21, 4: 16, 5: 12 },
       neglectRate: 0.018, // corações por dia após a carência
+      neglectPerto: 2, // com 4 corações ou mais, esfria nesse múltiplo
       partnerNeglectGrace: 6,
       encAceita: [0, 0.45, 0.65, 0.8, 0.92, 1], // chance de aceitar o convite, por corações
       dateLoss: 0.5, // encontro que deu errado
@@ -229,7 +232,11 @@
 
     // ---------- Negócios ----------
     BIZ: {
-      brand: { req: { life: 45, pop: 28, resp: 20 }, cost: 18000, opMonthly: 1400 },
+      brand: { req: { life: 45, pop: 28, resp: 20 }, cost: 18000, opMonthly: 1400,
+        intervalo: 30, // dias entre o lançamento de uma coleção e o da próxima
+        procura: 700, procuraFas: 1e6, procuraExp: 0.55, // peças básicas que 1 milhão de seguidores compram por coleção
+        esfria: 0.9, // a procura cai 10% por dia de coleção
+      },
       produtora: { req: { inf: 42, skill: 45, resp: 40 }, cost: 60000, opMonthly: 3800, studioQ: 72, artistSupport: 1500, share: 0.3, popMin: 20, popMax: (inf) => Math.min(65, 40 + Math.max(0, inf - 42) * 0.65) }, // popMax: maior artista que aceita assinar
       mob: { req: { pop: 18, resp: 22 }, cost: 1500 },
       event: { minLead: 10 },

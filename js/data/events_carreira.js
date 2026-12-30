@@ -11,6 +11,11 @@
   const lastSong = () => UZ.Music.playerSongs()[0];
   const fight = (c, extra) => ({ type: 'fight', npc: c.npc, public: true, startedBy: 'player', ...extra });
 
+  /** som coletivo ainda em produção: a MOB não pede outro enquanto ele não sai */
+  const somDaMob = () => Object.values(UZ.S().projects).some((p) => p.mob && p.status === 'producao');
+  /** marca o projeto como da MOB, que já traz o beat pronto */
+  const daMob = (pj) => { const m = UZ.Mob.mine(); pj.mob = true; pj.tracks[0].beat = { src: 'gift', q: Math.round(U.clamp(38 + (m ? m.rep : 0) * 0.4, 38, 80)), status: 'pronto', from: m ? m.nome : '' }; };
+
   // ======================= MÚSICA / CARREIRA =======================
   E({
     id: 'produtor_abandona', cat: 'carreira', title: 'O produtor sumiu', trigger: true, cooldown: 0,
@@ -422,7 +427,7 @@
     choices: [
       { t: 'Ignorar a provocação', passive: true, fx: (S, c) => { const k = X.p().persona.reservado > 30 ? 0.5 : 1; return X.fx({ resp: -3 * k, pop: -1, well: 4 }); } },
       { t: 'Responder no Socialgram', fx: (S, c) => { const rv = UZ.Chars.get(c.npc); const bigger = rv.art && UZ.Chars.artistPop(rv) > X.a().pop; return X.fx({ resp: bigger ? 2.5 : 1.5, pop: 3, well: -4, rel: [[c.npc, -0.5, true]], persona: { polemico: 2 } }); } },
-      { t: 'Lançar diss track (cria projeto)', fx: (S, c) => { const pj = UZ.Music.createProject('single', 'Resposta', 'diss', X.p().style, 1); UZ.Music.setTarget(pj.id, c.npc); return 'Projeto "Resposta" criado em SUA CARREIRA (tema diss). O efeito real vem com o lançamento: qualidade importa. ' + X.fx({ buzz: 2, well: -2 }); } },
+      { t: 'Lançar diss track (cria projeto)', fx: (S, c) => { const pj = UZ.Music.createProject('single', UZ.Music.livre('Resposta'), 'diss', X.p().style, 1); UZ.Music.setTarget(pj.id, c.npc); return 'Projeto "Resposta" criado em SUA CARREIRA (tema diss). O efeito real vem com o lançamento: qualidade importa. ' + X.fx({ buzz: 2, well: -2 }); } },
       { t: 'Cobrar pessoalmente', fx: (S, c) => ({ text: X.fx({ resp: 1, well: -4 }) + ' · Você foi atrás. Vai rolar confronto.', minigame: fight(c, { reason: 'diss', startedBy: 'npc' }) }) },
       { t: 'Propor reconciliação', fx: (S, c) => { const rv = UZ.Chars.get(c.npc); return X.roll(0.25 + rv.traits.loyalty * 0.3 - rv.traits.temper * 0.2) ? X.fx({ resp: 1, well: 6, rel: [[c.npc, 2.5]] }) + ' · Vocês fizeram as pazes publicamente.' : X.fx({ well: -1, resp: -0.5 }) + ' · Ele(a) recusou e ainda postou o print.'; } },
     ],
@@ -472,7 +477,7 @@
     text: (S, c) => `A ${S.orgs[c.mob].nome} postou que a sua MOB "é fraca e vive de hype".`,
     choices: [
       { t: 'Desafiar para uma batalha entre MOBs', fx: (S, c) => X.fx({ buzz: 3, resp: 1, rel: [[c.npc, -0.8, true]] }) },
-      { t: 'Responder com um som coletivo', fx: (S, c) => { const pj = UZ.Music.createProject('single', 'Resposta Coletiva', 'diss', X.p().style, 1); UZ.Music.setTarget(pj.id, c.npc); return 'Projeto coletivo criado em SUA CARREIRA.'; } },
+      { t: 'Responder com um som coletivo', req: () => !somDaMob() || 'O outro som da MOB ainda não saiu', fx: (S, c) => { const pj = UZ.Music.createProject('single', UZ.Music.livre(`Recado pra ${S.orgs[c.mob].nome}`.slice(0, 32)), 'diss', X.p().style, 1); daMob(pj); UZ.Music.setTarget(pj.id, c.npc); return 'Projeto coletivo criado em SUA CARREIRA.'; } },
       { t: 'Não dar palco', passive: true, fx: () => X.fx({ resp: -0.5, persona: { reservado: 1 } }) },
     ],
   });
@@ -507,12 +512,12 @@
     ],
   });
   E({
-    id: 'mob_cypher', cat: 'mob', title: 'Projeto coletivo', weight: 1.6, cooldown: 90,
-    cond: () => { const m = UZ.Mob.mine(); return m && m.members.length >= 2; },
-    text: () => 'A MOB quer gravar um som coletivo com todo mundo. Seria você quem organiza.',
+    id: 'mob_cypher', cat: 'mob', title: 'Projeto coletivo', weight: 1.2, cooldown: 150,
+    cond: () => { const m = UZ.Mob.mine(); return m && m.members.length >= 2 && !somDaMob(); },
+    text: () => 'A MOB quer gravar um som coletivo. O beat já tá pronto, falta sua letra e sua voz.',
     choices: [
-      { t: 'Topar (cria projeto com feats da MOB)', fx: () => { const m = UZ.Mob.mine(); const pj = UZ.Music.createProject('single', `${m.nome} Cypher`, 'rua', X.p().style, 1); const arts = UZ.Mob.members(m).filter((c) => c.art).slice(0, 1); arts.forEach((c) => { pj.tracks[0].feat = { id: c.id, status: 'aceito', fee: 0 }; UZ.Time.after(U.ri(3, 6), 'featDelivered', { pid: pj.id, tid: pj.tracks[0].id }); }); return `Projeto "${pj.title}" criado em SUA CARREIRA com participação da MOB.`; } },
-      { t: 'Agora não', passive: true, fx: () => { const m = UZ.Mob.mine(); if (m) m.rep = Math.max(0, m.rep - 3); return 'A galera ficou meio decepcionada.'; } },
+      { t: 'Topar (cria projeto com feats da MOB)', fx: () => { const m = UZ.Mob.mine(); const pj = UZ.Music.createProject('single', UZ.Music.livre(`${m.nome} Cypher`), 'rua', X.p().style, 1); daMob(pj); const arts = UZ.Mob.members(m).filter((c) => c.art).slice(0, 1); arts.forEach((c) => { pj.tracks[0].feat = { id: c.id, status: 'aceito', fee: 0 }; UZ.Time.after(U.ri(3, 6), 'featDelivered', { pid: pj.id, tid: pj.tracks[0].id }); }); return `Projeto "${pj.title}" criado em SUA CARREIRA com participação da MOB.`; } },
+      { t: 'Agora não', passive: true, fx: () => { const m = UZ.Mob.mine(); if (m) m.rep = Math.max(0, m.rep - 1); return 'A galera entendeu. Fica pra próxima.'; } },
     ],
   });
   E({

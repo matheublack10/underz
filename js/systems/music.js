@@ -18,11 +18,34 @@
 
   const Music = {
     // ---------- utilidades ----------
-    title() {
-      const W = UZ.DATA.songWords;
-      return U.chance(0.45) ? U.pick(W.solo) : U.pick(W.a) + ' ' + U.pick(W.b);
+    /** nomes que você já usou em músicas, faixas e projetos */
+    usados() {
+      const S = UZ.S(), x = new Set();
+      Object.values(S.songs).forEach((s) => { if (s.a === 'player') x.add(s.t); });
+      Object.values(S.projects).forEach((p) => { x.add(p.title); if (p.misterio) x.add(p.misterio.nome); p.tracks.forEach((t) => x.add(t.title)); });
+      return x;
     },
-    projectTitle() { return U.pick(UZ.DATA.projectWords); },
+    /** nomes que já estão rodando na cena: ninguém lança música igual à do mês */
+    emAlta(day) {
+      const x = Music.usados();
+      Object.values(UZ.S().songs).forEach((s) => { if (day - s.r < 120) x.add(s.t); });
+      return x;
+    },
+    /** o nome pedido, ou ele numerado se você já lançou um igual */
+    livre(nome) {
+      const x = Music.usados(); let n = 2, t = nome;
+      while (x.has(t)) t = `${nome} Vol. ${n++}`;
+      return t;
+    },
+    title(x = Music.usados()) {
+      const W = UZ.DATA.songWords; let t;
+      for (let i = 0; i < 40; i++) { t = U.chance(0.45) ? U.pick(W.solo) : U.pick(W.a) + ' ' + U.pick(W.b); if (!x.has(t)) break; }
+      return t;
+    },
+    projectTitle() {
+      const x = Music.usados(), l = UZ.DATA.projectWords.filter((t) => !x.has(t));
+      return l.length ? U.pick(l) : Music.title(x);
+    },
     artistObj(id) {
       const S = UZ.S();
       if (id === 'player') { const p = S.player; return { fans: p.fans, resp: p.attrs.resp, buzz: p.buzz || 0, skill: p.attrs.skill }; }
@@ -46,8 +69,8 @@
       const lim = M().tracks[type];
       nTracks = U.clamp(Math.round(nTracks || lim[0]), lim[0], lim[1]);
       const id = U.uid('pj');
-      const tracks = [];
-      for (let i = 0; i < nTracks; i++) tracks.push(Music.newTrack(type === 'single' ? title : Music.title()));
+      const tracks = [], x = Music.usados(); x.add(title);
+      for (let i = 0; i < nTracks; i++) { const t = Music.newTrack(type === 'single' ? title : Music.title(x)); x.add(t.title); tracks.push(t); }
       S.projects[id] = {
         id, type, title: (title || Music.projectTitle()).slice(0, 40), theme, style, status: 'producao', created: S.time.day,
         tracks, cover: null, clip: null, promo: 0, releaseDay: null, songIds: [], target: null, spent: 0,
@@ -480,7 +503,7 @@
       const feats = [];
       if (a.allies.length && U.chance(0.28)) { const al = S.chars[U.pick(a.allies)]; if (al && al.art && al.art.status === 'ativo') feats.push(al.id); }
       const lab = a.labelId ? S.orgs[a.labelId] : null;
-      const s = Music.makeSong({ t: Music.title(), a: c.id, f: feats, q, h, th: theme, st: a.style, r: day, lb: a.labelId, mkt: lab ? lab.marketing : 1, promo: lab ? a.fans * 0.05 : 0, typeF: 1, alb, target: opt.target || null });
+      const s = Music.makeSong({ t: Music.title(Music.emAlta(day)), a: c.id, f: feats, q, h, th: theme, st: a.style, r: day, lb: a.labelId, mkt: lab ? lab.marketing : 1, promo: lab ? a.fans * 0.05 : 0, typeF: 1, alb, target: opt.target || null });
       a.songs++; a.lastRelease = Math.max(a.lastRelease, day);
       if (opt.silent) {
         const age = S.time.day - day;

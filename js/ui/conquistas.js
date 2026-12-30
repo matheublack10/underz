@@ -4,8 +4,8 @@
   const UZ = (G.UZ = G.UZ || {});
   const U = UZ.U, UI = UZ.UI, h = UI.h, icon = UI.icon;
   const S = () => UZ.S();
-  const IC = { g_letra: 'livro', g_batalha: 'mic', g_single: 'disco', g_1k: 'user', g_openmic: 'mic', g_show: 'show', g_titulo: 'coroa', g_5k: 'users', g_ep: 'disco', g_clipe: 'camera', g_parada: 'chart', g_mob: 'users', g_casa: 'casa', g_contrato: 'selo', g_25k: 'fogo', g_estadual: 'trofeu', g_evento: 'ticket', g_festival: 'show', g_100k: 'fogo', g_premio: 'trofeu', g_negocio: 'marca', g_imovel: 'chave', g_1m: 'coroa' };
-  const FAS = { g_1k: 1e3, g_5k: 5e3, g_25k: 25e3, g_100k: 1e5, g_1m: 1e6 };
+  const IC = { g_letra: 'livro', g_batalha: 'mic', g_single: 'disco', g_1k: 'user', g_openmic: 'mic', g_show: 'show', g_titulo: 'coroa', g_5k: 'users', g_ep: 'disco', g_clipe: 'camera', g_parada: 'chart', g_mob: 'users', g_casa: 'casa', g_contrato: 'selo', g_25k: 'fogo', g_estadual: 'trofeu', g_evento: 'ticket', g_festival: 'show', g_100k: 'fogo', g_premio: 'trofeu', g_negocio: 'marca', g_imovel: 'chave', g_1m: 'coroa', g_numero1: 'chart', g_20mil: 'show', g_nacional: 'trofeu', g_classico: 'disco', g_amor: 'heart', g_elenco: 'users', g_200m: 'fogo', g_10premios: 'trofeu', g_mansao: 'chave', g_3m: 'fogo', g_topo: 'coroa' };
+  const FAS = { g_1k: 1e3, g_5k: 5e3, g_25k: 25e3, g_100k: 1e5, g_1m: 1e6, g_3m: 3e6 };
   const LBL = { well: 'bem-estar', resp: 'respeito', skill: 'habilidade', pop: 'popularidade', fans: 'seguidores' };
   const premio = (g) => Object.keys(g.r || {}).map((k) => `+${String(g.r[k]).replace('.', ',')} ${LBL[k] || k}`).join(', ');
 

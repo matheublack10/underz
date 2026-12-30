@@ -231,6 +231,8 @@
       if (p.job) { const j = UZ.DATA.jobs.find((x) => x.id === p.job.id); if (j) parts.push({ l: 'Estresse do trampo', v: -j.stress }); }
       // cansaço
       if (p.fatigue > C().ATTR.fatigueStart) parts.push({ l: 'Sobrecarga', v: Math.max(W.fatigueCap, (p.fatigue - C().ATTR.fatigueStart) * W.fatiguePer) });
+      // fama cobra: exposição, agenda e cobrança
+      if (p.attrs.pop > W.famaDe) parts.push({ l: 'Pressão da fama', v: Math.max(W.famaTeto, (p.attrs.pop - W.famaDe) * W.famaPor) });
       // estados temporários (lesão, pós-polêmica, férias...)
       (p.moods || []).filter((m) => m.until > day).forEach((m) => parts.push({ l: m.l, v: m.v }));
       const total = U.clamp(U.sum(parts, (x) => x.v), 2, 98);
