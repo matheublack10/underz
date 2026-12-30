@@ -402,26 +402,14 @@
 
     // ======================= EVENTOS PRÓPRIOS =======================
     eventVenues() { return UZ.DATA.pois.filter((x) => x.rent && x.cap); },
-    eventForecast(o) {
-      const S = UZ.S(), p = S.player;
-      const v = UZ.DATA.pois.find((x) => x.id === o.poi);
-      const lineupFans = U.sum((o.lineup || []).map((id) => S.chars[id]).filter(Boolean), (c) => c.art ? c.art.fans : 0);
-      const draw = p.fans * 0.004 + lineupFans * 0.0022 + 20;
-      const promoF = Math.sqrt(1 + (o.promo || 0) / 800);
-      const priceF = Math.pow(30 / Math.max(5, o.price), 0.85);
-      const wd = U.wd(o.day);
-      const dayF = wd === 5 || wd === 6 ? 1.3 : wd === 0 ? 1 : 0.6;
-      const compet = Math.pow(0.88, S.cityEvents.filter((e) => e.day === o.day && e.kind !== 'batalha').length);
-      const estr = 1 + Math.min(0.42, U.sum((o.lineup || []).map((id) => S.chars[id]).filter((c) => c && !c.art && c.pro), (c) => c.pro.skill / 700) + UZ.Palco.qualidade(o.eq) * 0.008 + U.sum(o.serv || [], (k) => UZ.Palco.SERVICOS[k].conf) * 0.012);
-      const exp = Math.min(v.cap, Math.round(estr * draw * promoF * priceF * dayF * compet * (0.7 + p.attrs.resp / 200)));
-      return { exp, cap: v.cap };
-    },
+    /** público esperado, preço justo e força do dia (a conta mora em systems/producao.js) */
+    eventForecast(o) { return UZ.Producao.previsao(o); },
     /** porte do local, na mesma escala dos shows: define o preço da equipe técnica */
-    eventTier(v) { return v.cap <= 200 ? 1 : v.cap <= 500 ? 2 : v.cap <= 1500 ? 3 : 4; },
+    eventTier(v) { return v.cap <= 200 ? 1 : v.cap <= 500 ? 2 : v.cap <= 1500 ? 3 : v.cap <= 8000 ? 4 : 5; },
     /** quanto cada serviço deixa por pessoa e no total */
     servicos(serv, att, fama) {
       let entra = 0, sai = 0;
-      (serv || []).forEach((k) => { const x = UZ.Palco.SERVICOS[k]; entra += att * x.vende * (k === 'quiosque' ? U.clamp(0.6 + (fama || 0) / 40, 0.6, 2.6) : 1); sai += att * x.custo; });
+      (serv || []).forEach((k) => { const x = UZ.Palco.SERVICOS[k]; entra += att * x.vende * (k === 'quiosque' ? U.clamp(0.6 + (fama || 0) / 80, 0.6, 1.8) : 1); sai += att * x.custo; });
       return { entra: Math.round(entra), sai: Math.round(sai) };
     },
     /** quem dá para contratar: conhecidos sem inimizade, artistas do seu tamanho e DJs */
@@ -443,8 +431,8 @@
       if (o.day < S.time.day + UZ.CFG.BIZ.event.minLead) return { ok: false, msg: `Eventos precisam de pelo menos ${UZ.CFG.BIZ.event.minLead} dias de antecedência.` };
       if (UZ.Time.busyDay(o.day)) return { ok: false, msg: 'Você já tem compromisso nesse dia.' };
       if (v.tier >= 4 && p.attrs.inf < 45) return { ok: false, msg: 'Esse palco só aluga para quem tem influência 45+.' };
-      const tv = Career.eventTier(v), eqv = UZ.Palco.custo(o.eq, tv), monta = U.sum(o.serv || [], (k) => UZ.Palco.SERVICOS[k].monta);
-      const deposit = Math.round(v.rent * 0.5) + (o.promo || 0) + monta;
+      const trava = UZ.Producao.trava(o.day); if (trava) return { ok: false, msg: trava };
+      const deposit = Math.round(v.rent * 0.5) + (o.promo || 0) + UZ.Producao.monta(o);
       if (p.money < deposit) return { ok: false, msg: `Precisa de ${U.money(deposit)} agora (metade do aluguel, divulgação e montagem dos serviços).` };
       // line-up: cada artista convidado responde
       const lineup = [], refused = [];
@@ -456,7 +444,7 @@
       });
       UZ.Econ.tx(-deposit, 'evento', `Sinal do local + divulgação: ${o.nome}`, U.uid('evd'));
       const id = U.uid('ev');
-      const ev = { id, nome: (o.nome || 'Festa ' + p.artName).slice(0, 36), poi: v.id, day: o.day, price: o.price, promo: o.promo || 0, lineup, eq: o.eq || {}, serv: o.serv || null, eqCusto: eqv, rentLeft: v.rent - Math.round(v.rent * 0.5), sold: 0, created: S.time.day, status: 'vendendo' };
+      const ev = { id, nome: (o.nome || 'Festa ' + p.artName).slice(0, 36), poi: v.id, day: o.day, price: o.price, promo: o.promo || 0, lineup, eq: o.eq || {}, serv: o.serv || null, v2: true, sold: 0, created: S.time.day, status: 'vendendo' };
       const fc = Career.eventForecast({ poi: v.id, day: o.day, price: o.price, promo: o.promo, lineup: lineup.map((x) => x.id), eq: o.eq, serv: o.serv });
       ev.expected = fc.exp;
       S.ownEvents = S.ownEvents || [];
@@ -469,10 +457,11 @@
     eventsTick(day) {
       const S = UZ.S();
       (S.ownEvents || []).filter((e) => e.status === 'vendendo').forEach((e) => {
+        UZ.Producao.acerta(e);
         const total = Math.max(1, e.day - e.created);
         const curve = Math.pow((day - e.created) / total, 1.6);
         e.sold = Math.min(e.expected * 1.3, Math.round(e.expected * curve * U.rf(0.85, 1.15)));
-        if (e.day - day === 3 && e.sold < e.expected * 0.35 && !e.warned) { e.warned = true; UZ.Events.trigger('evento_vende_pouco', { evId: e.id }); }
+        if (e.day - day === 3 && e.sold < UZ.World.poi(e.poi).cap * 0.18 && !e.warned) { e.warned = true; UZ.Events.trigger('evento_vende_pouco', { evId: e.id }); }
       });
     },
     doEvent(entry, perf) {
@@ -480,17 +469,17 @@
       const S = UZ.S(), p = S.player, e = S.ownEvents.find((x) => x.id === entry.ref);
       if (!e) return { ok: false };
       const v = UZ.DATA.pois.find((x) => x.id === e.poi);
-      const att = Math.min(v.cap, Math.round(e.expected * U.rf(0.8, 1.2) * (e.boost || 1)));
-      const tickets = att * e.price;
-      const sv = e.serv ? Career.servicos(e.serv, att, p.attrs.pop) : null;
-      const bar = sv ? Math.round(sv.entra * U.rf(0.85, 1.2)) : Math.round(att * U.rf(10, 22));
-      const fees = U.sum(e.lineup, (x) => x.fee);
-      UZ.Econ.tx(tickets + bar, 'evento', `Bilheteria e vendas: ${e.nome} (${att} pessoas)`, 'evin_' + e.id);
-      const extraC = (e.eqCusto || 0) + (sv ? sv.sai : 0), monta = U.sum(e.serv || [], (k) => UZ.Palco.SERVICOS[k].monta);
-      UZ.Econ.tx(-(e.rentLeft + fees + extraC + Math.round(att * 4)), 'evento', `Restante do local, cachês e equipe: ${e.nome}`, 'evout_' + e.id);
-      const cost = Math.round(v.rent + e.promo + fees + extraC + monta + att * 4);
-      const profit = tickets + bar - cost;
-      e.status = 'realizado'; e.att = att; e.profit = profit;
+      const PR = UZ.Producao; PR.acerta(e);
+      const fama = PR.historica(e.expected, v.cap, perf != null ? perf : p.attrs.skill * 0.85);
+      const att = Math.min(v.cap, Math.round(e.expected * PR.noite() * (e.boost || 1) * (fama ? 1.12 : 1)));
+      const ct = PR.conta(PR.pedido(e), att, U.sum(e.lineup, (x) => x.fee));
+      // o bar vende mais quando o show é bom
+      const bar = Math.round(ct.servicos * U.rf(0.82, 1.08) * (perf != null ? 0.9 + perf / 600 : 1) * (fama ? 1.28 : 1));
+      const azar = PR.imprevisto(ct.custo), cost = ct.custo + (azar ? azar.v : 0);
+      UZ.Econ.tx(ct.ingressos + bar, 'evento', `Bilheteria e vendas: ${e.nome} (${att} pessoas)`, 'evin_' + e.id);
+      UZ.Econ.tx(-(cost - ct.sinal), 'evento', `Local, operação, cachês, equipe e taxas: ${e.nome}`, 'evout_' + e.id);
+      const profit = ct.ingressos + bar - cost;
+      e.status = 'realizado'; e.att = att; e.profit = profit; e.custo = cost;
       const fill = att / v.cap;
       const conf = U.sum(e.serv || [], (k) => UZ.Palco.SERVICOS[k].conf), tec = UZ.Palco.qualidade(e.eq);
       const pr = { set: e.set || UZ.Palco.padrao(2), eq: e.eq }, av = UZ.Palco.avalia({ id: entry.id, day: entry.day, data: { tier: 2 } }, pr);
@@ -506,7 +495,7 @@
       p.last.show = S.time.day;
       UZ.Media.news('evento', fill > 0.9 ? `${e.nome} lota o ${v.nome}` : fill < 0.4 ? `${e.nome} tem público abaixo do esperado` : `${e.nome} movimenta o ${v.nome}`, `${att} pessoas. ${profit >= 0 ? 'Saldo positivo para a produção.' : 'Prejuízo para a produção.'}`, { minInf: 10 });
       UZ.Events.maybe('meuevento', { evNome: e.nome, att, fill, poi: v.id, seg: (e.serv || []).length });
-      return { ok: true, att, cap: v.cap, profit, msg: `${att}/${v.cap} pessoas. Resultado: ${U.money(profit)}. ${extra.join(' ')}`.trim() };
+      return { ok: true, att, cap: v.cap, profit, msg: `${att}/${v.cap} pessoas. Resultado: ${U.money(profit)}. ${fama ? 'Noite histórica: apareceu muito mais gente e o bar não parou. ' : ''}${azar ? azar.t + ' (' + U.money(azar.v) + '). ' : ''}${extra.join(' ')}`.trim() };
     },
 
     // ======================= EMPRESÁRIO =======================

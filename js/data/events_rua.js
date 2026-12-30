@@ -117,7 +117,7 @@
   E({ id: 'ev_bebida', cat: 'negocio', tag: 'meuevento', title: 'Acabou a bebida', weight: 1.2, cond: (S, c) => c.seg > 0,
     text: () => 'Uma da manhã e o estoque acabou. O pessoal começa a ir embora.',
     choices: [
-      { t: 'Comprar no posto (R$ 450)', req: paga(450), fx: () => X.fx({ money: [820, 'evento', 'Segundo estoque'], pop: 0.3 }) + '. Vendeu tudo de novo.' },
+      { t: 'Comprar no posto (R$ 450)', req: paga(450), fx: () => X.fx({ money: [260, 'evento', 'Segundo estoque'], pop: 0.3 }) + '. Vendeu tudo de novo.' },
       { t: 'Chamar todo mundo pra pista', fx: () => X.roll(0.5) ? X.fx({ buzz: 1.5 }) : X.fx({ pop: -0.3 }) },
       { t: 'Encerrar mais cedo', passive: true, fx: () => X.fx({ resp: -0.4 }) } ] });
   E({ id: 'ev_socio', cat: 'negocio', tag: 'meuevento', title: 'Vamos repetir?', weight: 1.1, cooldown: 60, cond: (S, c) => c.fill > 0.5,

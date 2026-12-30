@@ -254,7 +254,7 @@
     },
     meusEventos(evs) {
       return UI.paginas('meus-eventos', evs.slice().reverse().map((e) => { const v = UZ.World.poi(e.poi); return h('li' + (e.status === 'vendendo' ? '.vivo' : ''), h('span.aco-data', U.dname(e.day), h('b', String(U.dom(e.day)).padStart(2, '0')), U.mname(e.day)), h('div', h('b', e.nome), h('small', v ? v.nome : '')),
-        h('span.aco-fim', e.status === 'realizado' ? [`${U.full(e.att)} pessoas`, h('b' + (e.profit >= 0 ? '.good' : '.bad'), U.money(e.profit))] : e.status === 'vendendo' ? [h('b', U.full(e.sold)), 'ingressos vendidos'] : e.status)); }), { tag: 'ul', cls: 'aco-bilhetes' });
+        h('span.aco-fim', e.status === 'realizado' ? [`${U.full(e.att)} pessoas`, h('b' + (e.profit >= 0 ? '.good' : '.bad'), U.money(e.profit)), e.custo ? `${e.profit >= 0 ? '+' : ''}${Math.round(e.profit / e.custo * 100)}% do que gastou` : null] : e.status === 'vendendo' ? [h('b', U.full(e.sold)), 'ingressos vendidos'] : e.status)); }), { tag: 'ul', cls: 'aco-bilhetes' });
     },
     marca(b) {
       const D = rasc(), E = UZ.Econ, B = UZ.CFG.BIZ.brand, p = S().player;
@@ -305,31 +305,38 @@
     },
     /** Trampos > Criar evento: local, atrações, equipe e serviços em abas; o cartaz ao lado faz a conta */
     criarEvento() {
-      const st = S(), C = UZ.Career, D = rasc(), p = st.player, P = UZ.Palco, min = st.time.day + UZ.CFG.BIZ.event.minLead;
-      const f = (D.ev = D.ev || { poi: C.eventVenues().slice().sort((a, b) => a.cap - b.cap)[0].id, day: st.time.day + 14, price: 25, promo: 300, lineup: [], nome: '', eq: {}, serv: [] });
+      const st = S(), C = UZ.Career, D = rasc(), p = st.player, P = UZ.Palco, PR = UZ.Producao, min = st.time.day + UZ.CFG.BIZ.event.minLead;
+      const f = (D.ev = D.ev || { poi: C.eventVenues().slice().sort((a, b) => a.cap - b.cap)[0].id, day: min, price: 20, promo: 0, lineup: [], nome: '', eq: {}, serv: [] });
       if (f.day < min) f.day = min;
-      if (!f.visto) { f.visto = true; for (let i = 0; i < 25 && UZ.Time.busyDay(f.day); i++) f.day++; } // abre já num dia livre
+      if (!f.visto) { f.visto = true; for (let d = min; d < min + 40; d++) if (U.wd(d) === 5 && !UZ.Time.busyDay(d) && !PR.trava(d)) { f.day = d; break; } } // abre já numa sexta livre
       f.lineup = f.lineup.filter((id) => st.chars[id]);
       const previa = h('aside.evt-conta'), ir = h('button.btn.red.big.block', { onclick: () => { if (act(C.createEvent(f)).ok) { D.ev = null; UI.vaiAba('trampos', 'seus'); UI.refresh(); } } }, 'Criar evento');
+      const dica = h('small.evt-dica'), folego = h('small.evt-dica'), dias = h('div.evt-dias', { role: 'img' });
       const tier = () => C.eventTier(UZ.World.poi(f.poi));
       const upd = () => {
-        const r = C.eventForecast(f), v = UZ.World.poi(f.poi), cache = U.sum(f.lineup, (id) => C.lineupFee(st.chars[id])), eq = P.custo(f.eq, tier()), monta = U.sum(f.serv, (k) => P.SERVICOS[k].monta), sv = C.servicos(f.serv, r.exp, p.attrs.pop);
-        const sinal = Math.round(v.rent * .5) + f.promo + monta, resto = v.rent - Math.round(v.rent * .5) + cache + eq + sv.sai + r.exp * 4, bilhe = r.exp * f.price, saldo = bilhe + sv.entra - sinal - resto;
-        const trava = v.tier >= 4 && p.attrs.inf < 45 ? 'Esse palco só aluga para quem tem influência 45+.' : UZ.Time.busyDay(f.day) ? 'Você já tem compromisso nesse dia.' : p.money < sinal ? `Faltam ${U.money(sinal - p.money)} para o sinal.` : null;
+        const r = C.eventForecast(f), v = UZ.World.poi(f.poi), cache = U.sum(f.lineup, (id) => C.lineupFee(st.chars[id])), ct = PR.conta(f, r.exp, cache), sinal = ct.sinal;
+        const ruim = PR.conta(f, Math.round(r.exp * 0.82), cache).saldo, boa = PR.conta(f, Math.min(r.cap, Math.round(r.exp * 1.1)), cache).saldo, lo = Math.min(ruim, boa), hi = Math.max(ruim, boa);
+        dica.textContent = f.price > r.justo * 1.1 ? `Caro: esse público acha justo até ~${U.money(Math.round(r.justo))}` : `Esse público acha justo até ~${U.money(Math.round(r.justo))}`;
+        dica.classList.toggle('bad', f.price > r.justo * 1.1);
+        dias.replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map((w) => h('span' + (w === U.wd(f.day) ? '.on' : ''), h('i', { style: `--v:${PR.DIA[w]}` }), ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'][w])));
+        dias.setAttribute('aria-label', `Movimento: ${Math.round(r.dia * 100)}% do melhor dia. Sexta e sábado são os mais fortes.`);
+        folego.textContent = r.folego < 0.97 ? `Festa sua demais em pouco tempo: ${Math.round((1 - r.folego) * 100)}% do público vai pular essa.` : 'Sexta e sábado enchem mais. É um evento por semana.';
+        const trava = v.tier >= 4 && p.attrs.inf < 45 ? 'Esse palco só aluga para quem tem influência 45+.' : PR.trava(f.day) || (UZ.Time.busyDay(f.day) ? 'Você já tem compromisso nesse dia.' : null) || (p.money < sinal ? `Faltam ${U.money(sinal - p.money)} para o sinal.` : null);
         const l = (k, x, c) => h('div' + (c ? '.' + c : ''), h('dt', k), h('dd', x));
         previa.replaceChildren(h('div.evt-pub', h('b.mono', '~' + U.full(r.exp)), h('span', `de ${U.full(r.cap)} pessoas`), barra(r.exp, r.cap)),
-          h('dl', l('Paga agora', '-' + U.money(sinal)), l('Paga no dia', '-' + U.money(resto)), l('Ingressos', '+' + U.money(bilhe)), l('Serviços', '+' + U.money(sv.entra)), l('Previsão', U.money(saldo), saldo < 0 ? 'tot.ruim' : 'tot.ok')),
+          h('dl', l('Agora', '-' + U.money(sinal)), l('No dia', '-' + U.money(ct.resto)), l('Ingressos', '+' + U.money(ct.ingressos)), l('Serviços', '+' + U.money(ct.servicos)), l('Resultado', `${U.money(lo)} a ${U.money(hi)}`, hi < 0 ? 'tot.ruim' : lo < 0 ? 'tot' : 'tot.ok')),
           ...(trava ? [h('p.evt-trava', trava)] : []), ir);
         ir.classList.toggle('off', !!trava);
       };
       const local = () => h('div.aco.evt-form',
         nomeia('evnome', 'Nome', 'Festa ' + p.artName, f.nome, (v) => { f.nome = v; upd(); }, 36),
-        h('div.aco-campo', h('label', { for: 'aco-data' }, 'Data'), h('select', { id: 'aco-data', onchange: (e) => { f.day = +e.target.value; upd(); } }, Array.from({ length: 40 }, (_, i) => min + i).map((d) => h('option', { value: String(d), selected: d === f.day }, `${U.dname(d)}, ${U.fmtDate(d, { short: true }).replace(/^\S+,? /, '')}` + (UZ.Time.busyDay(d) ? ' (ocupado)' : ''))))),
+        h('div.aco-campo', h('label', { for: 'aco-data' }, 'Data'), h('select', { id: 'aco-data', onchange: (e) => { f.day = +e.target.value; upd(); } }, Array.from({ length: 40 }, (_, i) => min + i).map((d) => h('option', { value: String(d), selected: d === f.day }, `${U.dname(d)}, ${U.fmtDate(d, { short: true }).replace(/^\S+,? /, '')}` + (PR.trava(d) ? ' (já tem evento)' : UZ.Time.busyDay(d) ? ' (ocupado)' : ''))))),
+        h('div.evt-largo.evt-sem', dias, folego),
         h('div.aco-campo.evt-largo', h('label', { for: 'aco-local' }, 'Local'), h('select', { id: 'aco-local', onchange: (e) => { f.poi = e.target.value; upd(); } }, C.eventVenues().slice().sort((a, b) => a.cap - b.cap).map((v) => h('option', { value: v.id, selected: v.id === f.poi }, `${v.nome}: até ${U.full(v.cap)} pessoas, ${U.money(v.rent)}`)))),
-        passo('Ingresso (R$)', { id: 'ingresso', v: f.price, min: 0, pulo: 5, on: (v) => { f.price = v; upd(); } }), passo('Divulgação (R$)', { id: 'promo', v: f.promo, min: 0, step: 50, pulo: 50, on: (v) => { f.promo = v; upd(); } }));
+        passo('Ingresso (R$)', { id: 'ingresso', v: f.price, min: 0, pulo: 5, on: (v) => { f.price = v; upd(); } }), passo('Divulgação (R$)', { id: 'promo', v: f.promo, min: 0, step: 50, pulo: 50, on: (v) => { f.promo = v; upd(); } }), h('div.evt-largo', dica));
       const gente = (chave, l) => UI.paginas(chave, l.map((c) => { const on = () => f.lineup.includes(c.id); return h('button' + (on() ? '.on' : ''), { 'aria-pressed': String(on()), onclick: (e) => { const i = f.lineup.indexOf(c.id); if (i >= 0) f.lineup.splice(i, 1); else f.lineup.push(c.id); e.currentTarget.classList.toggle('on', on()); e.currentTarget.setAttribute('aria-pressed', String(on())); upd(); } }, rosto(c, 'mini'), h('span', h('b', c.nome), h('small', c.art ? `${U.num(c.art.fans)} fãs` : 'nível ' + Math.round(c.pro.skill))), h('em.mono', U.money(C.lineupFee(c)))); }), { cls: 'evt-gente' });
       const at = C.atracoes(), dois = innerWidth >= 900;
-      const serv = () => h('div.evt-serv', Object.entries(P.SERVICOS).map(([k, s]) => h('button' + (f.serv.includes(k) ? '.on' : ''), { 'aria-pressed': String(f.serv.includes(k)), onclick: (e) => { const i = f.serv.indexOf(k); if (i >= 0) f.serv.splice(i, 1); else f.serv.push(k); e.currentTarget.classList.toggle('on', i < 0); e.currentTarget.setAttribute('aria-pressed', String(i < 0)); upd(); } }, icon(s.icon), h('b', s.nome), h('small', s.diz), h('em.mono', U.money(s.monta)))));
+      const serv = () => h('div.evt-serv', Object.entries(P.SERVICOS).map(([k, s]) => h('button' + (f.serv.includes(k) ? '.on' : ''), { 'aria-pressed': String(f.serv.includes(k)), onclick: (e) => { const i = f.serv.indexOf(k); if (i >= 0) f.serv.splice(i, 1); else f.serv.push(k); e.currentTarget.classList.toggle('on', i < 0); e.currentTarget.setAttribute('aria-pressed', String(i < 0)); upd(); } }, icon(s.icon), h('b', s.nome), h('small', s.diz), h('em.mono', U.money(PR.monta({ poi: f.poi, serv: [k] }))))));
       upd();
       return h('div.evt', UI.abas('evento', [{ id: 'local', t: 'Local', render: local }, { id: 'cant', t: dois ? 'Cantores e MCs' : 'Artistas', render: () => gente('evt-art', at.art) }, { id: 'dj', t: 'DJs', render: () => gente('evt-dj', at.dj) },
         { id: 'eq', t: 'Equipe', render: () => UI.paginas('evt-eq', UZ.PalcoUI.equipe(f.eq, ['som', 'luz', 'piro'], tier(), upd), { cls: 'pal-equipe' }) }, { id: 'serv', t: 'Serviços', render: serv }]), previa);

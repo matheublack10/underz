@@ -49,7 +49,7 @@
     // ---- Zona Sul ----
     { id: 's_praca', nome: 'Praça da Caixa d\'Água', zone: 'sul', type: 'praca', desc: 'Berço de várias lendas da rima. Batalha às terças.' },
     { id: 's_estudio', nome: 'Estúdio Laje Sonora', zone: 'sul', type: 'estudio', studio: { q: 52, price: 180 }, desc: 'Estúdio de quebrada, preço justo, fila de espera.' },
-    { id: 's_bar', nome: 'Bar do Seu Tião', zone: 'sul', type: 'bar', desc: 'Open mic de domingo. Cerveja barata.' },
+    { id: 's_bar', nome: 'Bar do Seu Tião', zone: 'sul', type: 'bar', cap: 80, rent: 300, desc: 'Open mic de domingo. Cerveja barata.' },
     { id: 's_galpao', nome: 'Galpão Fundão', zone: 'sul', type: 'galpao', cap: 350, rent: 1800, desc: 'Festas independentes até o sol nascer.' },
     { id: 's_parque', nome: 'Parque da Represa', zone: 'sul', type: 'parque', desc: 'Verde, água e silêncio. Descanso grátis.' },
     { id: 's_cultural', nome: 'Sarau do Beco', zone: 'sul', type: 'cultural', desc: 'Poesia, rap e literatura marginal.' },
@@ -64,7 +64,7 @@
     { id: 'l_parque', nome: 'Parque do Carmo Novo', zone: 'leste', type: 'parque', desc: 'Gramado enorme para respirar.' },
     // ---- Zona Norte ----
     { id: 'n_praca', nome: 'Praça da Ladeira', zone: 'norte', type: 'praca', desc: 'Batalha de quarta, público fiel do bairro.' },
-    { id: 'n_bar', nome: 'Bar Esquina 13', zone: 'norte', type: 'bar', desc: 'Open mic na sexta e muito funk rap.' },
+    { id: 'n_bar', nome: 'Bar Esquina 13', zone: 'norte', type: 'bar', cap: 120, rent: 500, desc: 'Open mic na sexta e muito funk rap.' },
     { id: 'n_cultural', nome: 'Fábrica de Cultura Norte', zone: 'norte', type: 'cultural', desc: 'Cursos gratuitos e eventos do bairro.' },
     { id: 'n_casa', nome: 'Casa Serra Azul', zone: 'norte', type: 'casa_show', tier: 2, cap: 380, rent: 5000, desc: 'Casa pequena com som muito bom.' },
     { id: 'n_parque', nome: 'Horto da Serra', zone: 'norte', type: 'parque', desc: 'Trilhas e ar puro no pé da serra.' },

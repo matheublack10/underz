@@ -29,9 +29,9 @@
 
   // serviços de evento próprio: montagem + custo por pessoa, venda por pessoa, conforto
   const SERVICOS = {
-    bar: { nome: 'Bar', icon: 'bar', diz: 'Vende bem em qualquer noite', monta: 350, custo: 5, vende: 17, conf: 2 },
-    lanches: { nome: 'Lanches', icon: 'loja', diz: 'Segura o público até o fim', monta: 220, custo: 4, vende: 10, conf: 2 },
-    quiosque: { nome: 'Quiosque de produtos', icon: 'shirt', diz: 'Rende mais com artistas fortes', monta: 260, custo: 2, vende: 5, conf: 1 },
+    bar: { nome: 'Bar', icon: 'bar', diz: 'Vende bem em qualquer noite', monta: 350, custo: 5, vende: 11, conf: 2 },
+    lanches: { nome: 'Lanches', icon: 'loja', diz: 'Segura o público até o fim', monta: 220, custo: 4, vende: 7.5, conf: 2 },
+    quiosque: { nome: 'Quiosque de produtos', icon: 'shirt', diz: 'Rende mais com artistas fortes', monta: 260, custo: 2, vende: 4, conf: 1 },
     armarios: { nome: 'Armários', icon: 'cadeado', diz: 'Lucro baixo, público tranquilo', monta: 160, custo: 0.5, vende: 2.5, conf: 3 },
   };
 

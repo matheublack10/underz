@@ -556,13 +556,14 @@
       { t: 'Negar', passive: true, fx: (S, c) => X.roll(0.4) ? (UZ.Econ.releaseFromProdutora(c.npc), X.fx({ rel: [[c.npc, -1.5, true]] }) + ' · Ele(a) saiu da produtora.') : X.fx({ rel: [[c.npc, -0.6]] }) },
     ],
   });
+  const emerg = (c) => { const e = UZ.S().ownEvents.find((x) => x.id === c.evId); return Math.max(600, Math.round(UZ.World.poi(e.poi).rent * 0.12 / 50) * 50); };
   E({
     id: 'evento_vende_pouco', cat: 'negocio', title: 'Ingressos encalhados', trigger: true, cooldown: 0,
     text: (S, c) => { const e = S.ownEvents.find((x) => x.id === c.evId); return `Faltam 3 dias para "${e.nome}" e só ${e.sold} ingressos foram vendidos (esperado: ~${e.expected}).`; },
     choices: [
-      { t: 'Divulgação de emergência (R$ 1.200)', req: () => UZ.Econ.canAfford(1200) || 'Sem grana', fx: (S, c) => { const e = S.ownEvents.find((x) => x.id === c.evId); e.boost = 1.25; return X.fx({ money: [-1200, 'evento', 'Divulgação de emergência'] }) + ' · Deve melhorar a bilheteria.'; } },
-      { t: 'Baixar o preço pela metade', fx: (S, c) => { const e = S.ownEvents.find((x) => x.id === c.evId); e.price = Math.round(e.price / 2); e.boost = 1.5; return 'Ingresso mais barato, mais gente deve vir.'; } },
-      { t: 'Chamar a MOB e os amigos para divulgar', fx: (S, c) => { const e = S.ownEvents.find((x) => x.id === c.evId); e.boost = 1.12; UZ.Rel.friends(2).slice(0, 3).forEach((x) => UZ.Rel.change(x.id, 0.2, 'Ajudou no evento', { silent: true })); return 'A galera espalhou nos grupos.'; } },
+      { t: (S, c) => `Divulgação de emergência (${U.money(emerg(c))})`, req: (S, c) => UZ.Econ.canAfford(emerg(c)) || 'Sem grana', fx: (S, c) => { const e = S.ownEvents.find((x) => x.id === c.evId); e.boost = 1.15; return X.fx({ money: [-emerg(c), 'evento', 'Divulgação de emergência'] }) + ' · Deve melhorar a bilheteria.'; } },
+      { t: 'Baixar o preço pela metade', fx: (S, c) => { const e = S.ownEvents.find((x) => x.id === c.evId); const PR = UZ.Producao, antes = e.expected; e.price = Math.round(e.price / 2); e.expected = Math.max(antes, PR.previsao(PR.pedido(e)).exp); return 'Ingresso mais barato, mais gente deve vir.'; } },
+      { t: 'Chamar a MOB e os amigos para divulgar', fx: (S, c) => { const e = S.ownEvents.find((x) => x.id === c.evId); e.boost = 1.07; UZ.Rel.friends(2).slice(0, 3).forEach((x) => UZ.Rel.change(x.id, 0.2, 'Ajudou no evento', { silent: true })); return 'A galera espalhou nos grupos.'; } },
       { t: 'Confiar na venda na porta', passive: true, fx: () => 'Vamos ver.' },
     ],
   });
