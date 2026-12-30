@@ -20,7 +20,9 @@
 | Time | systems/time.js | calendário, energia diária, compromissos (só executáveis na data), faltas, avanço (dia, até compromisso, rotina), temporizadores |
 | Character | systems/character.js | NPCs (artistas, profissionais, família, amigos, desconhecidos), geração do mundo, carreira autônoma dos artistas, aposentadoria e novatos |
 | Relationship | systems/relationship.js | afinidade −5…+5 (corações/capetinhas), memória, mensagens, visitas, encontros, namoro, rivalidades em níveis, iniciativa dos NPCs; MOBs |
-| Economy | systems/economy.js | extrato, contas mensais, salário, royalties, moradia, roupas, veículos, home studio, empregos, marca, produtora |
+| Economy | systems/economy.js | extrato, contas mensais, salário, royalties, moradia, roupas, veículos, home studio, empregos, marca |
+| Prod | systems/produtora.js | produtora do jogador: nível e XP, caixa, contratos, satisfação, projetos (single, EP, álbum, SET), funcionários, loja, serviços, shows do elenco, calendário |
+| ProdIA | systems/produtora_ia.js | produtoras concorrentes, relações de -100 a 100 com causas, conflitos, alianças, ranking |
 | Music | systems/music.js | projetos (single/EP/álbum), produção por faixa, lançamentos, streams diários, parada semanal, tendências, viralização, ressurgimento, premiação anual |
 | Career | systems/career.js | shows (convites, cachê, equipe), batalhas, open mic, gravadoras e negociação, feats, publicidade, eventos próprios, empresário |
 | Media | systems/media.js | notificações, Socialgram (posts, comentários, respostas), Zap, Notícias, repercussão |
@@ -128,3 +130,6 @@ flagrante, multa, processo, escândalo e reação da família). Nenhum procedime
 - `Rel.ignora(id)`: chance de um artista visualizar e não responder no Zap.
 - `Events.maybe(tag, ctx)`: tags `show`, `batalha`, `meuevento`, `role`, `festa`, `corre`. Eventos em js/data/events_rua.js.
 - Batalha: duplas "abertura | fechamento" em js/minigames/battle_data.js. Rodar `node tools/rimas.js` depois de mexer nos versos.
+
+## Produtora (v49)
+Os projetos da produtora ficam em `S.prodProjects` com `pj.org` e usam o mesmo `UZ.Music` e as mesmas janelas de `js/ui/carreira/projetos.js` dos projetos pessoais; `UZ.Music.proj(id)` acha os dois. Dados da casa em `org.pd`; relações e conflitos em `S.cena`. Dados em `js/data/produtora.js`, acontecimentos `pd_*` em `js/data/events_produtora.js`, tela em `js/ui/produtora.js`. Todo dinheiro passa por `Prod.tx`, que recusa a mesma origem duas vezes. O save v4 converte a produtora antiga sem tirar ninguém do elenco.

@@ -9,7 +9,7 @@
   s = s.replace('<head>', '<head><base href="/">')
     .replace(/<script src="js\/ui\/main\.js[^>]*><\/script>/, `<script>window.LAB=${data.replace(/</g, '\\u003c')};
       UZ.Save.now=async()=>{};UZ.Save.auto=()=>{};UZ.Save.list=async()=>[];UZ.Save.remove=async()=>{};<\/script>
-      ${save ? '<script>UZ.setState(window.LAB);UZ.S().flags.seenHelp=true;' + (q.get('pend') ? '' : 'UZ.S().pending=[];') + 'UZ.Attr.recalc();UZ.Hub.mount();<\/script>' : '$&'}`);
+      ${save ? '<script>UZ.setState(UZ.Save.migrate(window.LAB));UZ.S().flags.seenHelp=true;' + (q.get('pend') ? '' : 'UZ.S().pending=[];') + 'UZ.Attr.recalc();UZ.Hub.mount();<\/script>' : '$&'}`);
   document.open(); document.write(s); document.close();
 })();
 </script>

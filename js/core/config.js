@@ -9,7 +9,7 @@
 
   UZ.CFG = {
     VERSION: '1.0.0',
-    SAVE_VERSION: 3,
+    SAVE_VERSION: 4,
 
     START: {
       date: '2027-01-04', // segunda-feira
@@ -137,7 +137,7 @@
 
     // ---------- Música ----------
     MUSIC: {
-      tracks: { single: [1, 1], ep: [3, 6], album: [8, 14] },
+      tracks: { single: [1, 1], ep: [3, 6], album: [8, 14], set: [1, 1] },
       tracksPerSession: 3,
       mixDays: { self: 1, pro: 4 },
       internetBeatPrice: 80,
@@ -237,9 +237,28 @@
         procura: 700, procuraFas: 1e6, procuraExp: 0.55, // peças básicas que 1 milhão de seguidores compram por coleção
         esfria: 0.9, // a procura cai 10% por dia de coleção
       },
-      produtora: { req: { inf: 42, skill: 45, resp: 40 }, cost: 60000, opMonthly: 3800, studioQ: 72, artistSupport: 1500, share: 0.3, popMin: 20, popMax: (inf) => Math.min(65, 40 + Math.max(0, inf - 42) * 0.65) }, // popMax: maior artista que aceita assinar
+      produtora: { req: { inf: 32, resp: 30 }, cost: 30000, giro: 10000 }, // giro: parte da abertura que já nasce no caixa da empresa
       mob: { req: { pop: 18, resp: 22 }, cost: 1500 },
       event: { minLead: 10 },
+    },
+
+    // ---------- Produtora (js/systems/produtora.js) ----------
+    PROD: {
+      xp: [0, 180, 480, 1000, 1850, 3100, 4900, 7400, 10800, 15500], // XP somado para chegar a cada nível
+      artistas: (nv) => nv * 2, // teto absoluto: 20
+      funcionarios: (nv) => nv + 1,
+      equipamentos: 10, // quantos cabem sem almoxarifado
+      aluguel: (nv) => 900 + nv * 260,
+      manutencao: 0.004, // dos equipamentos, por mês
+      venda: 0.5, // valor de revenda do equipamento
+      xpProjeto: { single: 26, ep: 58, album: 105, set: 46 },
+      marcos: [[1e4, 10], [5e4, 20], [2.5e5, 45], [1e6, 90], [5e6, 170], [2e7, 280]], // streams do projeto -> XP
+      stream: 0.032, // o que cada stream rende somando áudio, vídeo e edição; a casa fica com a fatia do contrato
+      merch: 2.2, // camiseta e disco vendidos por pessoa no show
+      show: { semana: 0.44, max: 4, cache: 0.78, ritmo: [[90, 1.05], [180, 0.7], [1e9, 0.4]] }, // chance semanal de show por artista sem empresário; ritmo: quem está há muito sem lançar é menos chamado
+      gap: 6, // dias, no mínimo, entre um acontecimento e outro
+      falencia: { limite: -12000, dias: 75 },
+      retornoPromo: 0.9,
     },
 
     // ---------- Atividade ilícita fictícia (abstrata) ----------

@@ -145,6 +145,7 @@
       UZ.World.tick(day);
       UZ.Media.dailyFeed(day);
       UZ.Career.tick(day);
+      UZ.Prod.tick(day);
       UZ.Itens.tick(day);
       UZ.Larica.tick(day);
       UZ.Media.varre();

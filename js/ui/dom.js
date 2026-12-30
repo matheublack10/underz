@@ -174,6 +174,7 @@
       const ic = icon(lv > 0 ? 'heart' : 'devil');
       ic.style.color = i < n ? (lv > 0 ? 'var(--mag-claro)' : 'var(--tinta)') : 'var(--risco)';
       if (i < n && lv > 0) ic.setAttribute('fill', 'currentColor');
+      if (i >= n) ic.classList.add('vazio');
       box.appendChild(ic);
     }
     return box;
@@ -185,7 +186,7 @@
   UI.kv = (pairs) => h('div.kv', pairs.flatMap(([k, v]) => [h('span', k), h('span', v)]));
   UI.cover = (seed, label) => {
     // obra do jogador: a mesma capa pintada em Projetos e Discografia
-    const st = UZ.S(), so = st && st.songs[seed], pj = st && (st.projects[seed] || (so && st.projects[so.p]));
+    const st = UZ.S(), so = st && st.songs[seed], pj = st && (UZ.Music.proj(seed) || (so && UZ.Music.proj(so.p)));
     if (pj && UZ.CareerUI && UZ.CareerUI.capa) return h('div.cover.arte', UZ.CareerUI.capa(pj).firstElementChild);
     let x = 0; for (const ch of String(seed)) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
     const cols = ['#aa1b85', '#1d1824', '#f7f7f2', '#5b1149', '#2c2536', '#d63aa9', '#443a52', '#0c0a0f'];

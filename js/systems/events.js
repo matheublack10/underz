@@ -122,10 +122,11 @@
       if (!ch) return null;
       if (ch.req && ch.req(S, inst.ctx) !== true) return null;
       S.pending.splice(k, 1);
+      const rotulo = typeof ch.t === 'function' ? ch.t(S, inst.ctx) : ch.t; // antes do efeito: ele pode mudar quem está no texto
       let res;
       try { res = ch.fx(S, inst.ctx); } catch (e) { console.error('fx', t.id, e); res = ''; }
       const out = typeof res === 'object' && res ? res : { text: res || '' };
-      (S.eventHistory = S.eventHistory || []).unshift({ d: S.time.day, title: inst.title, choice: typeof ch.t === 'function' ? ch.t(S, inst.ctx) : ch.t, r: out.text });
+      (S.eventHistory = S.eventHistory || []).unshift({ d: S.time.day, title: inst.title, choice: rotulo, r: out.text });
       if (S.eventHistory.length > 60) S.eventHistory.length = 60;
       UZ.bus.emit('resolved', { inst, out });
       return out;

@@ -42,7 +42,7 @@ mic foguete grana casa home cidade gear star close back seta plus mais menos pla
 ## PROJETOS/DISCOGRAFIA -> quem mostra capa de disco do jogador
 - `UZ.CareerUI.capa(pj)` devolve a capa pôster do projeto (SVG fixo pelo id e tema; CD-R escrito à mão se ainda não houver capa). Ocupa 100% da largura do pai, quadrada. O CSS (`.prj-capa`) não tem escopo de painel. O Musicton pode trocar `UI.cover` por ela nas músicas do jogador (`S.projects[so.p]`), para a mesma obra ter a mesma capa.
 ## ACORDOS (js/ui/carreira/acordos.js)
-- A produtora própria saiu de Gravadoras e fica em Negócios (com botão de atalho em Gravadoras). Negócios abre em Eventos quando não há marca nem produtora.
+- Produtora tem aba própria na Carreira; depois de aberta, leva ao painel dela, com seis portas: Artistas, Projetos, Funcionários, Loja, Ranking e Calendário. A antiga aba Negócios virou Marca.
 ## BATALHA E CONFRONTO (css/duelos.css, prefixos bat- e lut-): casca própria sob .mg.bat e .mg.lut; não usa .mgh nem .center-card. Nada a pedir às outras áreas.
 ## ACONTECIMENTOS -> CIDADE e demais
 - `Hub.resultModal(titulo, r, op?)`: com `op.saldo` mostra ganhos e perdas reais. Use `const a = Hub.medir(); ...ação...; Hub.resultModal(t, r, { saldo: Hub.diferenca(a, Hub.medir()) })`. Sem `op` continua funcionando.

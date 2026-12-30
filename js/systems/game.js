@@ -19,6 +19,10 @@
   T.register('mobJoinReply', (a) => UZ.Mob.joinReply(a));
   T.register('demoReply', (a) => UZ.Career.demoReply(a));
   T.register('npcFeatRelease', (a) => UZ.Career.npcFeatRelease(a));
+  T.register('pdConvite', (a) => UZ.Prod.convite(a));
+  T.register('pdLetra', (a) => UZ.Prod.letraPronta(a));
+  T.register('pdOnda', (a) => UZ.Prod.onda(a));
+  T.register('pdSemana', (a) => UZ.Prod.semana(a));
   T.register('eventFollow', (a) => UZ.Events.trigger(a.id, a.ctx || {}, true));
   T.register('releaseWeekReview', (a) => Game.releaseWeekReview(a));
   T.register('healed', () => UZ.Media.note('sistema', 'Você se recuperou da lesão.', { tone: 'good' }));
@@ -99,6 +103,7 @@
       UZ.Chars.generateWorld();
       const fam = UZ.Chars.makeFamily(sur);
       const friends = UZ.Chars.makeFriends(S.player.origin);
+      UZ.ProdIA.garante();
       UZ.World.tick(0);
       UZ.Music.rollTrends(0);
       UZ.Music.yearStart(0);

@@ -238,13 +238,14 @@
           if (U.chance(1 / 90)) { a.status = 'ativo'; a.next = day + U.ri(3, 15); UZ.Media.npcNews('retorno', c); }
           return;
         }
-        if (day >= a.next) {
+        if (day >= a.next && UZ.Prod.ocupado(c.id)) a.next = day + 7; // já está gravando pela produtora
+        else if (day >= a.next) {
           UZ.Music.npcRelease(c, { day });
           a.next = day + Math.round(a.activity * U.rf(0.7, 1.35));
         }
         a.buzz = (a.buzz || 0) * 0.94;
         a.fans = Math.max(80, a.fans * (1 - 0.00042 * (1 + a.fans / UZ.CFG.ATTR.npcChurnSizeScale)));
-        if (c.age < 27 && a.skill < 88) a.skill += 0.012;
+        if (c.age < 27 && a.skill < 88 && (a.pot == null || a.skill < a.pot)) a.skill += 0.012;
         if (isMonday) a.fans *= 1 + 0.0015 * (a.tier <= 2 ? 1 : 0.6); // presença ao vivo
       });
       // mensal: contratos, MOBs, hiatos, revelações
@@ -262,17 +263,7 @@
       const arts = Chars.activeArtists();
       arts.forEach((c) => {
         const a = c.art, pop = Chars.artistPop(c);
-        // assinar com gravadora
-        if (!a.labelId && U.chance(0.04)) {
-          const ok = Object.values(S.orgs).filter((o) => o.type === 'label' && o.npc && pop >= o.req.pop && a.resp >= o.req.resp - 5 && a.skill >= o.req.skill - 5);
-          if (ok.length) {
-            const l = U.pick(ok); a.labelId = l.id; l.roster.push(c.id);
-            UZ.Media.npcNews('assinatura', c, { label: l.nome });
-          }
-        } else if (a.labelId && U.chance(0.012)) {
-          const l = S.orgs[a.labelId];
-          if (l && l.npc) { l.roster = l.roster.filter((x) => x !== c.id); a.labelId = null; UZ.Media.npcNews('saiuLabel', c, { label: l.nome }); }
-        }
+        // contratos com gravadoras e produtoras: js/systems/produtora_ia.js
         // entrar/sair de MOB
         if (!a.mobId && U.chance(0.02)) {
           const m = U.pick(Object.values(S.orgs).filter((o) => o.type === 'mob' && !o.disbanded && pop >= o.req.pop && a.resp >= o.req.resp));

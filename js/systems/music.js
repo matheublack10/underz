@@ -18,11 +18,19 @@
 
   const Music = {
     // ---------- utilidades ----------
+    /** projeto por id: os seus ou os da sua produtora (pj.org) */
+    proj(pid) { const S = UZ.S(); return S.projects[pid] || (S.prodProjects || {})[pid]; },
+    /** quem paga o projeto tem o dinheiro? */
+    pode(pj, v) { return pj && pj.org ? UZ.Prod.pode(v) : UZ.Econ.canAfford(v); },
+    /** semSaldo: aviso certo para cada bolso */
+    semSaldo(pj) { return pj && pj.org ? 'O caixa da produtora não cobre.' : 'Saldo insuficiente.'; },
+    /** números de quem assina o projeto: você ou os artistas da produtora */
+    perfil(pj) { const a = UZ.S().player.attrs; return pj && pj.org ? UZ.Prod.perfil(pj) : a; },
     /** nomes que você já usou em músicas, faixas e projetos */
     usados() {
       const S = UZ.S(), x = new Set();
       Object.values(S.songs).forEach((s) => { if (s.a === 'player') x.add(s.t); });
-      Object.values(S.projects).forEach((p) => { x.add(p.title); if (p.misterio) x.add(p.misterio.nome); p.tracks.forEach((t) => x.add(t.title)); });
+      Object.values(S.projects).concat(Object.values(S.prodProjects || {})).forEach((p) => { x.add(p.title); if (p.misterio) x.add(p.misterio.nome); p.tracks.forEach((t) => x.add(t.title)); });
       return x;
     },
     /** nomes que já estão rodando na cena: ninguém lança música igual à do mês */
@@ -64,29 +72,31 @@
     },
 
     // ======================= PROJETOS DO JOGADOR =======================
-    createProject(type, title, theme, style, nTracks) {
+    createProject(type, title, theme, style, nTracks, casa) {
       const S = UZ.S();
       const lim = M().tracks[type];
       nTracks = U.clamp(Math.round(nTracks || lim[0]), lim[0], lim[1]);
       const id = U.uid('pj');
       const tracks = [], x = Music.usados(); x.add(title);
-      for (let i = 0; i < nTracks; i++) { const t = Music.newTrack(type === 'single' ? title : Music.title(x)); x.add(t.title); tracks.push(t); }
-      S.projects[id] = {
+      for (let i = 0; i < nTracks; i++) { const t = Music.newTrack(type === 'single' || type === 'set' ? title : Music.title(x)); x.add(t.title); tracks.push(t); }
+      const pj = {
         id, type, title: (title || Music.projectTitle()).slice(0, 40), theme, style, status: 'producao', created: S.time.day,
         tracks, cover: null, clip: null, promo: 0, releaseDay: null, songIds: [], target: null, spent: 0,
       };
+      if (casa) return (S.prodProjects[id] = Object.assign(pj, casa, { rec: 0, tot: 0, mk: 0, sessoes: [] }));
+      S.projects[id] = pj;
       S.stats.projetos = (S.stats.projetos || 0) + 1;
-      return S.projects[id];
+      return pj;
     },
     newTrack(title) { return { id: U.uid('tk'), title: title || Music.title(), lyr: null, lyrTries: 0, beat: null, vocal: null, mix: null, feat: null }; },
     cancelProject(pid) {
-      const pj = UZ.S().projects[pid];
+      const pj = Music.proj(pid);
       if (!pj || pj.status === 'lancado') return { ok: false };
       pj.status = 'cancelado';
       UZ.S().cal.filter((e) => e.ref === pid && e.status === 'pendente').forEach((e) => { e.status = 'cancelado'; });
       return { ok: true, msg: 'Projeto arquivado.' };
     },
-    findTrack(pid, tid) { const pj = UZ.S().projects[pid]; return pj ? pj.tracks.find((t) => t.id === tid) : null; },
+    findTrack(pid, tid) { const pj = Music.proj(pid); return pj ? pj.tracks.find((t) => t.id === tid) : null; },
     trackStage(t) {
       if (t.lyr == null) return 'letra';
       if (!t.beat || t.beat.status !== 'pronto') return 'beat';
@@ -100,11 +110,12 @@
       const st = { letra: 0, beat: 1, gravacao: 2, mix: 3, feat: 3.5, pronta: 4 };
       return U.avg(pj.tracks, (t) => st[Music.trackStage(t)]) / 4;
     },
-    spend(pj, v, cat, desc) { UZ.Econ.tx(-v, cat, desc, U.uid('pr')); pj.spent += v; },
+    spend(pj, v, cat, desc) { if (pj.org) UZ.Prod.tx(-v, 'projetos', `${desc} (${pj.title})`); else UZ.Econ.tx(-v, cat, desc, U.uid('pr')); pj.spent += v; },
 
     // ---------- LETRA ----------
     writeLyrics(pid, tid) {
-      const S = UZ.S(), p = S.player, pj = S.projects[pid], t = Music.findTrack(pid, tid);
+      const S = UZ.S(), p = S.player, pj = Music.proj(pid), t = Music.findTrack(pid, tid);
+      if (pj.org) return UZ.Prod.escreve(pj, [tid]);
       if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.compor, 'Compor')) return { ok: false, msg: 'Sem energia.' };
       const th = UZ.DATA.themes[pj.theme];
       let q = p.attrs.skill * 0.85 + U.rf(-6, 11) + 6;
@@ -121,7 +132,8 @@
 
     // ---------- BEAT ----------
     beatSelf(pid, tid) {
-      const p = UZ.S().player, pj = UZ.S().projects[pid], t = Music.findTrack(pid, tid);
+      const p = UZ.S().player, pj = Music.proj(pid), t = Music.findTrack(pid, tid);
+      if (pj.org) return UZ.Prod.beatCasa(pj, [tid]);
       if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.beatProprio, 'Produzir beat')) return { ok: false, msg: 'Sem energia.' };
       const studio = UZ.Econ.studioLevel();
       const q = Math.round(U.clamp(M().selfBeatQ(p.attrs.skill, studio) + U.rf(-5, 6) + (p.origin === 'estudio' ? 6 : 0), 5, 95));
@@ -130,20 +142,20 @@
       return { ok: true, msg: `Beat próprio pronto (qualidade ${q}). Home studio nível ${studio}.` };
     },
     beatInternet(pid, tid) {
-      const pj = UZ.S().projects[pid], t = Music.findTrack(pid, tid);
+      const pj = Music.proj(pid), t = Music.findTrack(pid, tid);
       const price = M().internetBeatPrice;
-      if (!UZ.Econ.canAfford(price)) return { ok: false, msg: 'Saldo insuficiente.' };
+      if (!Music.pode(pj, price)) return { ok: false, msg: Music.semSaldo(pj) };
       Music.spend(pj, price, 'producao', 'Licença de beat (internet)');
       const q = Math.round(U.rf(...M().internetBeatQ));
       t.beat = { src: 'net', q, status: 'pronto' };
       return { ok: true, msg: `Licença de beat comprada (qualidade ${q}). Barato, mas genérico.` };
     },
-    proAvailable(c) {
-      const p = UZ.S().player, pr = c.pro;
+    proAvailable(c, pj) {
+      const pr = c.pro, a = Music.perfil(pj), pop = pj && pj.org ? Math.max(a.pop, UZ.Prod.pd().nivel * 7) : a.pop;
       if (!pr) return { ok: false };
       if (UZ.Rel.level(c.id) <= -2) return { ok: false, msg: `${c.nome} não quer trabalhar com você.` };
-      if (pr.minPop && p.attrs.pop < pr.minPop) return { ok: false, msg: `Só trabalha com quem tem popularidade ${pr.minPop}+.` };
-      if (pr.minResp && p.attrs.resp < pr.minResp) return { ok: false, msg: `Só trabalha com quem tem respeito ${pr.minResp}+.` };
+      if (pr.minPop && pop < pr.minPop) return { ok: false, msg: `Só trabalha com quem tem popularidade ${pr.minPop}+.` };
+      if (pr.minResp && a.resp < pr.minResp) return { ok: false, msg: `Só trabalha com quem tem respeito ${pr.minResp}+.` };
       return { ok: true };
     },
     proPrice(c) {
@@ -151,23 +163,24 @@
       return Math.round(c.pro.price * (1 - Math.max(0, lv) * 0.05));
     },
     beatOrder(pid, tid, proId) {
-      const S = UZ.S(), pj = S.projects[pid], t = Music.findTrack(pid, tid), c = S.chars[proId];
-      const av = Music.proAvailable(c); if (!av.ok) return av;
-      const price = c.pro.friend ? 0 : Music.proPrice(c);
-      if (price && !UZ.Econ.canAfford(price)) return { ok: false, msg: 'Saldo insuficiente.' };
+      const S = UZ.S(), pj = Music.proj(pid), t = Music.findTrack(pid, tid), c = S.chars[proId];
+      const av = Music.proAvailable(c, pj); if (!av.ok) return av;
+      const price = c.pro.friend && !pj.org ? 0 : Music.proPrice(c);
+      if (price && !Music.pode(pj, price)) return { ok: false, msg: Music.semSaldo(pj) };
       if (price) Music.spend(pj, price, 'profissionais', `Beat de ${c.nome}`);
       const styleFit = (c.pro.styles || []).includes(pj.style) ? 4 : -3;
       const due = S.time.day + (c.pro.friend ? U.ri(4, 10) : U.ri(2, 6));
       t.beat = { src: 'pro', proId, q: Math.round(U.clamp(c.pro.skill + styleFit + U.rf(-5, 5), 10, 98)), status: 'encomendado', due, price };
       UZ.Rel.ensure(proId, 0);
-      UZ.Rel.change(proId, 0.25, 'Encomendou beat');
+      UZ.Rel.change(proId, pj.org ? 0.06 : 0.25, 'Encomendou beat');
       UZ.Time.after(due - S.time.day, 'beatDelivered', { pid, tid });
-      UZ.Media.zap(proId, U.pick(['Fechado! Te mando o beat em breve.', 'Bora! Já tô com uma ideia pra essa.', 'Recebido. Entrego no prazo.']), false);
+      if (!pj.org) UZ.Media.zap(proId, U.pick(['Fechado! Te mando o beat em breve.', 'Bora! Já tô com uma ideia pra essa.', 'Recebido. Entrego no prazo.']), false);
       return { ok: true, msg: `${c.nome} vai entregar o beat até ${U.fmtDate(due, { short: true })}.` };
     },
     beatDelivered({ pid, tid }) {
-      const S = UZ.S(), pj = S.projects[pid], t = Music.findTrack(pid, tid);
+      const S = UZ.S(), pj = Music.proj(pid), t = Music.findTrack(pid, tid);
       if (!pj || !t || !t.beat || t.beat.status !== 'encomendado' || pj.status === 'cancelado') return;
+      if (pj.org) { t.beat.status = 'pronto'; return; }
       const c = S.chars[t.beat.proId];
       // chance de o produtor abandonar o projeto (evento narrativo)
       const risk = c.pro.friend ? 0.07 : 0.025;
@@ -193,7 +206,7 @@
     // ---------- GRAVAÇÃO ----------
     recordableTracks(pj) { return pj.tracks.filter((t) => t.lyr != null && t.beat && t.beat.status === 'pronto' && t.vocal == null); },
     recordHome(pid, tids) {
-      const S = UZ.S(), p = S.player, pj = S.projects[pid];
+      const S = UZ.S(), p = S.player, pj = Music.proj(pid);
       tids = tids.slice(0, M().tracksPerSession);
       if (!tids.length) return { ok: false, msg: 'Nenhuma faixa pronta para gravar.' };
       if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.gravacao, 'Gravar em casa')) return { ok: false, msg: 'Sem energia.' };
@@ -206,30 +219,31 @@
       UZ.Attr.change('skill', 0.15, 'Gravação');
       return { ok: true, msg: `Gravou ${tids.length} faixa(s) em casa. O home studio limita a qualidade (nível ${studio}).` };
     },
-    studios() {
+    studios(pj) {
       const S = UZ.S(), p = S.player;
       const list = UZ.DATA.pois.filter((x) => x.type === 'estudio').map((x) => ({ id: x.id, nome: x.nome, q: x.studio.q, price: x.studio.price, zone: x.zone }));
       const deal = p.labelDeal && S.orgs[p.labelDeal.labelId];
-      if (deal) list.unshift({ id: 'label', nome: 'Estúdio do contrato (' + deal.nome + ')', q: deal.studioQ || 70, price: 0, zone: 'oeste' });
+      if (deal && !(pj && pj.org)) list.unshift({ id: 'label', nome: 'Estúdio do contrato (' + deal.nome + ')', q: deal.studioQ || 70, price: 0, zone: 'oeste' });
       const pr = UZ.Econ.myProdutora();
-      if (pr) list.unshift({ id: 'produtora', nome: 'Estúdio da sua produtora', q: pr.studioQ, price: 0, zone: p.zone });
+      if (pr) list.unshift({ id: 'produtora', nome: 'Estúdio da sua produtora', q: UZ.Prod.tec().voz, price: 0, zone: p.zone });
       return list;
     },
     scheduleRecording(pid, tids, studioId, day) {
-      const S = UZ.S(), pj = S.projects[pid];
+      const S = UZ.S(), pj = Music.proj(pid);
       const st = Music.studios().find((x) => x.id === studioId);
       tids = tids.slice(0, M().tracksPerSession);
       if (!st || !tids.length) return { ok: false, msg: 'Escolha estúdio e faixas.' };
       if (day <= S.time.day) return { ok: false, msg: 'Sessões precisam ser agendadas a partir de amanhã.' };
+      if (pj.org) return UZ.Prod.grava(pj, tids, st, day);
       if (UZ.Time.busyDay(day)) return { ok: false, msg: 'Você já tem compromisso nesse dia.' };
-      if (st.price && !UZ.Econ.canAfford(st.price)) return { ok: false, msg: 'Saldo insuficiente.' };
+      if (st.price && !Music.pode(pj, st.price)) return { ok: false, msg: Music.semSaldo(pj) };
       if (st.price) Music.spend(pj, st.price, 'producao', `Diária de estúdio: ${st.nome}`);
       tids.forEach((tid) => { Music.findTrack(pid, tid).booked = true; });
       UZ.Time.addCommitment({ day, kind: 'gravacao', title: `Gravação: ${pj.title}`, ref: pid, data: { tids, studioId, q: st.q, nome: st.nome }, energy: UZ.CFG.ENERGY.cost.gravacao, where: studioId });
       return { ok: true, msg: `Sessão marcada no ${st.nome} para ${U.fmtDate(day)}.` };
     },
     doRecording(entry) {
-      const S = UZ.S(), p = S.player, pj = S.projects[entry.ref];
+      const S = UZ.S(), p = S.player, pj = Music.proj(entry.ref);
       if (!pj) return { ok: false };
       const { tids, q } = entry.data;
       const perfBonus = p.attrs.well > 60 ? 2 : p.attrs.well < 30 ? -4 : 0;
@@ -247,7 +261,8 @@
 
     // ---------- MIX ----------
     mixSelf(pid, tid) {
-      const p = UZ.S().player, t = Music.findTrack(pid, tid);
+      const p = UZ.S().player, pj = Music.proj(pid), t = Music.findTrack(pid, tid);
+      if (pj.org) return UZ.Prod.mixCasa(pj, [tid]);
       if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.mixProprio, 'Mixar')) return { ok: false, msg: 'Sem energia.' };
       const studio = UZ.Econ.studioLevel();
       const q = Math.round(U.clamp(M().selfMixQ(p.attrs.skill, studio) + U.rf(-4, 5), 5, 92));
@@ -255,14 +270,14 @@
       return { ok: true, msg: `Mix caseira pronta (qualidade ${q}).` };
     },
     mixOrder(pid, tid, proId) {
-      const S = UZ.S(), pj = S.projects[pid], t = Music.findTrack(pid, tid), c = S.chars[proId];
-      const av = Music.proAvailable(c); if (!av.ok) return av;
+      const S = UZ.S(), pj = Music.proj(pid), t = Music.findTrack(pid, tid), c = S.chars[proId];
+      const av = Music.proAvailable(c, pj); if (!av.ok) return av;
       const price = Music.proPrice(c);
-      if (!UZ.Econ.canAfford(price)) return { ok: false, msg: 'Saldo insuficiente.' };
+      if (!Music.pode(pj, price)) return { ok: false, msg: Music.semSaldo(pj) };
       Music.spend(pj, price, 'profissionais', `Mix de ${c.nome}`);
       const due = S.time.day + U.ri(2, M().mixDays.pro + 1);
       t.mix = { src: 'pro', proId, q: Math.round(U.clamp(c.pro.skill + U.rf(-4, 4), 10, 98)), status: 'encomendado', due };
-      UZ.Rel.ensure(proId, 0); UZ.Rel.change(proId, 0.2, 'Contratou mix');
+      UZ.Rel.ensure(proId, 0); UZ.Rel.change(proId, pj.org ? 0.05 : 0.2, 'Contratou mix');
       UZ.Time.after(due - S.time.day, 'mixDelivered', { pid, tid });
       return { ok: true, msg: `${c.nome} entrega a mix até ${U.fmtDate(due, { short: true })}.` };
     },
@@ -270,10 +285,11 @@
       const t = Music.findTrack(pid, tid);
       if (!t || !t.mix || t.mix.status !== 'encomendado') return;
       t.mix.status = 'pronto';
+      if (Music.proj(pid).org) return;
       UZ.Media.note('carreira', `Mix de "${t.title}" entregue (qualidade ${t.mix.q}).`, { tone: 'good' });
     },
     mixAllSelf(pid) {
-      const pj = UZ.S().projects[pid];
+      const pj = Music.proj(pid);
       const ts = pj.tracks.filter((t) => t.vocal != null && !t.mix);
       if (!ts.length) return { ok: false, msg: 'Nada para mixar.' };
       return Music.mixSelf(pid, ts[0].id);
@@ -284,44 +300,46 @@
       const pop = UZ.Chars.artistPop(c);
       return { pop: Math.max(0, Math.round(pop - 22)), resp: Math.max(0, Math.round(c.art.resp - 25)) };
     },
-    featFee(c) {
+    featFee(c, pj) {
       const lv = UZ.Rel.level(c.id);
       if (lv >= 3) return 0;
       const inf = UZ.Chars.artistInf(c);
-      const pinf = UZ.S().player.attrs.inf;
+      const pinf = Music.perfil(pj).inf;
       if (inf <= pinf + 4) return 0;
       return Math.round(UZ.CFG.SHOWS.feeBase(inf) * 0.6 / 50) * 50;
     },
     featPropose(pid, tid, artistId) {
-      const S = UZ.S(), p = S.player, t = Music.findTrack(pid, tid), c = S.chars[artistId];
+      const S = UZ.S(), pj = Music.proj(pid), t = Music.findTrack(pid, tid), c = S.chars[artistId];
       if (!c || !c.art) return { ok: false };
       if (t.feat && t.feat.status !== 'recusado') return { ok: false, msg: 'Essa faixa já tem feat em andamento.' };
       if (UZ.Rel.level(artistId) <= -2) return { ok: false, msg: `${c.nome} é seu rival. Nem adianta.` };
-      const fee = Music.featFee(c);
-      if (fee && !UZ.Econ.canAfford(fee)) return { ok: false, msg: `${c.nome} cobra ${U.money(fee)} pelo verso.` };
+      if (pj.org && pj.artistas.includes(artistId)) return { ok: false, msg: `${c.nome} já está no projeto.` };
+      const fee = Music.featFee(c, pj);
+      if (fee && !Music.pode(pj, fee)) return { ok: false, msg: `${c.nome} cobra ${U.money(fee)} pelo verso.` };
       t.feat = { id: artistId, status: 'proposto', fee };
       UZ.Rel.ensure(artistId, 0);
       UZ.Time.after(U.ri(1, 4), 'featReply', { pid, tid });
       return { ok: true, msg: `Proposta enviada para ${c.nome}${fee ? ` (cachê pedido: ${U.money(fee)})` : ''}. Resposta pelo Zap.` };
     },
     featReply({ pid, tid }) {
-      const S = UZ.S(), p = S.player, t = Music.findTrack(pid, tid);
-      if (!t || !t.feat || t.feat.status !== 'proposto') return;
+      const S = UZ.S(), pj = Music.proj(pid), a = Music.perfil(pj), t = Music.findTrack(pid, tid);
+      if (!t || !t.feat || t.feat.status !== 'proposto' || (pj.org && !UZ.Prod.minha())) return;
       const c = S.chars[t.feat.id];
       const req = Music.featRequirements(c);
       const lv = UZ.Rel.level(c.id);
-      let chance = 0.35 + lv * 0.12 + (p.attrs.pop - req.pop) / 60 + (p.attrs.resp - req.resp) / 70;
+      let chance = 0.35 + lv * 0.12 + (a.pop - req.pop) / 60 + (a.resp - req.resp) / 70;
       if (t.feat.fee) chance += 0.25;
       if (c.art.rivals.some((r) => UZ.Rel.level(r) >= 3)) chance -= 0.1;
-      if (c.art.mobId && c.art.mobId === p.mobId) chance += 0.3;
+      if (c.art.mobId && c.art.mobId === S.player.mobId) chance += 0.3;
+      if (pj.org && c.art.labelId === pj.org) chance += 0.5;
       chance = U.clamp(chance, 0.04, 0.95);
       if (U.chance(chance)) {
-        if (t.feat.fee) { if (!UZ.Econ.canAfford(t.feat.fee)) { t.feat.status = 'recusado'; UZ.Media.zap(c.id, 'Fechou o feat, mas o pix não caiu. Deixa pra próxima.', false); return; } UZ.Econ.tx(-t.feat.fee, 'profissionais', `Cachê de feat: ${c.nome}`, 'feat_' + tid); S.projects[pid].spent += t.feat.fee; }
+        if (t.feat.fee) { if (!Music.pode(pj, t.feat.fee)) { t.feat.status = 'recusado'; UZ.Media.zap(c.id, 'Fechou o feat, mas o pix não caiu. Deixa pra próxima.', false); return; } Music.spend(pj, t.feat.fee, 'profissionais', `Cachê de feat: ${c.nome}`); }
         t.feat.status = 'aceito';
         const due = U.ri(3, 7);
         t.feat.due = S.time.day + due;
         UZ.Time.after(due, 'featDelivered', { pid, tid });
-        UZ.Rel.change(c.id, 0.5, 'Aceitou feat');
+        UZ.Rel.change(c.id, pj.org ? 0.2 : 0.5, 'Aceitou feat');
         UZ.Media.zap(c.id, U.pick(['Bora! Manda o beat que eu escrevo.', 'Fechado. Vai ser pesado.', 'Tô dentro. Semana que vem mando meu verso.']), false, true);
       } else {
         t.feat.status = 'recusado';
@@ -340,30 +358,32 @@
 
     // ---------- CAPA / CLIPE / DIVULGAÇÃO ----------
     coverSelf(pid) {
-      const p = UZ.S().player, pj = UZ.S().projects[pid];
+      const p = UZ.S().player, pj = Music.proj(pid);
+      if (pj.org) { const f = UZ.Prod.tec().foto; pj.cover = { src: f ? 'casa' : 'self', q: Math.round(U.clamp(f || M().capaCelular.base + UZ.Prod.perfil(pj).life * M().capaCelular.life, 5, 97) + U.rf(-3, 4)) }; return { ok: true, msg: `Capa pronta (qualidade ${pj.cover.q}).` }; }
       pj.cover = { src: 'self', q: Math.round(U.clamp(M().capaCelular.base + p.attrs.life * M().capaCelular.life + U.rf(...M().capaCelular.varia), 5, M().capaCelular.teto)) };
       return { ok: true, msg: `Capa feita no celular (qualidade ${pj.cover.q}).` };
     },
     coverOrder(pid, proId) {
-      const S = UZ.S(), pj = S.projects[pid], c = S.chars[proId];
+      const S = UZ.S(), pj = Music.proj(pid), c = S.chars[proId];
       const price = Music.proPrice(c);
-      if (!UZ.Econ.canAfford(price)) return { ok: false, msg: 'Saldo insuficiente.' };
+      if (!Music.pode(pj, price)) return { ok: false, msg: Music.semSaldo(pj) };
       Music.spend(pj, price, 'profissionais', `Capa: ${c.nome}`);
       pj.cover = { src: 'pro', proId, q: Math.round(c.pro.skill + U.rf(-3, 5)) };
       UZ.Rel.ensure(proId, 0); UZ.Rel.change(proId, 0.2, 'Fez sua capa');
       return { ok: true, msg: `${c.nome} fez a capa (qualidade ${pj.cover.q}).` };
     },
     clipSelf(pid) {
-      const p = UZ.S().player, pj = UZ.S().projects[pid];
+      const p = UZ.S().player, pj = Music.proj(pid);
+      if (pj.org) return UZ.Prod.clipeCasa(pj);
       if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.clipe, 'Gravar clipe')) return { ok: false, msg: 'Sem energia.' };
       pj.clip = { src: 'self', q: Math.round(U.clamp(12 + p.attrs.life * 0.3 + p.attrs.skill * 0.15 + U.rf(-4, 8), 5, 55)), status: 'pronto' };
       return { ok: true, msg: `Clipe gravado no celular com os parceiros (qualidade ${pj.clip.q}).` };
     },
     clipOrder(pid, proId) {
-      const S = UZ.S(), pj = S.projects[pid], c = S.chars[proId];
-      const av = Music.proAvailable(c); if (!av.ok) return av;
+      const S = UZ.S(), pj = Music.proj(pid), c = S.chars[proId];
+      const av = Music.proAvailable(c, pj); if (!av.ok) return av;
       const price = Music.proPrice(c);
-      if (!UZ.Econ.canAfford(price)) return { ok: false, msg: 'Saldo insuficiente.' };
+      if (!Music.pode(pj, price)) return { ok: false, msg: Music.semSaldo(pj) };
       Music.spend(pj, price, 'clipe', `Clipe: ${c.nome}`);
       const due = S.time.day + U.ri(6, 16);
       pj.clip = { src: 'pro', proId, q: Math.round(U.clamp(c.pro.skill + U.rf(-5, 5), 10, 99)), status: 'produzindo', due };
@@ -372,26 +392,33 @@
       return { ok: true, msg: `${c.nome} entrega o clipe até ${U.fmtDate(due, { short: true })}.` };
     },
     clipDelivered({ pid }) {
-      const pj = UZ.S().projects[pid];
+      const pj = Music.proj(pid);
       if (!pj || !pj.clip || pj.clip.status !== 'produzindo') return;
       pj.clip.status = 'pronto';
       // clipe entregue após o lançamento: dá um novo impulso
       if (pj.status === 'lancado') {
         const s = UZ.S().songs[pj.songIds[0]];
         if (s) { s.pk *= 1 + pj.clip.q / 260; s.clip = pj.clip.q; s.r2 = UZ.S().time.day; }
-        UZ.Media.post({ author: 'player', text: `Clipe de "${pj.title}" no ar!`, kind: 'divulgacao' });
+        UZ.Media.post({ author: pj.org ? pj.artista : 'player', text: `Clipe de "${pj.title}" no ar!`, kind: 'divulgacao' });
       }
       UZ.Media.note('carreira', `Clipe de "${pj.title}" pronto (qualidade ${pj.clip.q}).`, { tone: 'good' });
     },
-    setPromo(pid, v) { const pj = UZ.S().projects[pid]; pj.promo = Math.max(0, Math.round(v)); return { ok: true }; },
-    setTarget(pid, artistId) { UZ.S().projects[pid].target = artistId; },
+    setPromo(pid, v) { const pj = Music.proj(pid); pj.promo = Math.max(0, Math.round(v)); return { ok: true }; },
+    setTarget(pid, artistId) { Music.proj(pid).target = artistId; },
 
     // ---------- AGENDAR LANÇAMENTO ----------
     scheduleRelease(pid, day) {
-      const S = UZ.S(), pj = S.projects[pid];
+      const S = UZ.S(), pj = Music.proj(pid);
       if (!Music.projectReady(pj)) return { ok: false, msg: 'Todas as faixas precisam estar prontas.' };
       if (day <= S.time.day) return { ok: false, msg: 'Agende a partir de amanhã.' };
-      if (pj.promo && !UZ.Econ.canAfford(pj.promo)) return { ok: false, msg: 'Saldo insuficiente para a divulgação escolhida.' };
+      if (pj.promo && !Music.pode(pj, pj.promo)) return { ok: false, msg: 'Saldo insuficiente para a divulgação escolhida.' };
+      if (pj.org) {
+        const f = UZ.Prod.festas[pj.festa || 0], falta = f ? f.custo - (pj.festaPaga || 0) : 0;
+        if (falta > 0 && !UZ.Prod.pode(falta + pj.promo)) return { ok: false, msg: 'O caixa não cobre a divulgação e a festa juntas.' };
+        if (falta > 0) { Music.spend(pj, falta, 'eventos', `${f.nome} de lançamento`); pj.festaPaga = f.custo; }
+        pj.releaseDay = day; pj.status = 'agendado';
+        return { ok: true, msg: `"${pj.title}" sai em ${U.fmtDate(day)}.` };
+      }
       S.cal.filter((e) => e.ref === pid && e.kind === 'lancamento' && e.status === 'pendente').forEach((e) => { e.status = 'cancelado'; });
       pj.releaseDay = day; pj.status = 'agendado';
       UZ.Time.addCommitment({ day, kind: 'lancamento', title: `Lançamento: ${pj.title}`, ref: pid, energy: 0, auto: true });
@@ -400,8 +427,10 @@
 
     // ---------- LANÇAMENTO (idempotente) ----------
     release(pid) {
-      const S = UZ.S(), p = S.player, pj = S.projects[pid];
+      const S = UZ.S(), p = S.player, pj = Music.proj(pid);
       if (!pj || pj.status === 'lancado' || pj.status === 'cancelado') return null;
+      if (pj.org && !Music.projectReady(pj)) { pj.status = 'producao'; pj.releaseDay = null; return null; } // voltou para o estúdio depois de agendado
+      if (pj.org) return Music.releaseCasa(pj);
       const misterio = !!pj.misterio; if (misterio) UZ.Itens.revela(pj);
       pj.status = 'lancado'; pj.releaseDay = S.time.day;
       if (pj.promo) {
@@ -463,13 +492,39 @@
       return pj;
     },
 
+    /** lançamento de um projeto da produtora: mesma conta de qualidade, quem canta é o elenco */
+    releaseCasa(pj) {
+      const S = UZ.S(), P = UZ.Prod, o = P.minha(), c = S.chars[pj.artista], w = M().weights, th = UZ.DATA.themes[pj.theme];
+      if (!o || !c || !c.art) { pj.status = 'cancelado'; return null; }
+      pj.status = 'lancado'; pj.releaseDay = S.time.day;
+      pj.promo = Math.round(U.clamp(pj.promo || 0, 0, Math.max(0, o.pd.caixa))); if (pj.promo) Music.spend(pj, pj.promo, 'divulgacao', 'Divulgação');
+      const set = pj.type === 'set', typeF = { single: 1, ep: 0.72, album: 0.58, set: 1 }[pj.type], quim = set ? P.quimica(pj.artistas) : 0;
+      if (set) pj.pesos = P.pesos(pj);
+      const casa = pj.artistas.filter((x) => o.roster.includes(x)), pe = U.sum(casa, (x) => o.pd.contratos[x].fatia) / pj.artistas.length;
+      const ens = (pj.pecas || {}).ensaio, coverF = (pj.cover ? pj.cover.q / 900 : -0.03) + (ens && ens.due <= S.time.day ? ens.q / 600 : 0);
+      const songs = pj.tracks.map((t, i) => {
+        const lead = i === 0, temF = t.feat && t.feat.status === 'gravado';
+        let q = w.beat * t.beat.q + w.lyrics * t.lyr + w.vocal * t.vocal + w.mix * t.mix.q + (pj.type === 'album' ? 1.5 : 0) + quim * 6;
+        if (temF) q += (t.feat.q - q) * 0.18 + 2;
+        q = Math.round(U.clamp(q + U.gauss(0, 3), 1, 99));
+        const h = Math.round(U.clamp(U.gauss(50, 14) + th.hook + (t.beat.q - 50) * 0.2 + (set ? 4 + quim * 5 : 0), 5, 99));
+        const s = Music.makeSong({ t: t.title, a: pj.artista, f: set ? pj.artistas.filter((x) => x !== pj.artista) : temF ? [t.feat.id] : [], p: pj.id, q, h, th: pj.theme, st: pj.style, r: S.time.day, lb: o.id, share: 1,
+          mkt: P.mkt(), promo: lead ? pj.promo : pj.promo * 0.15, typeF: lead ? Math.max(typeF, 0.85) : typeF, clip: lead && pj.clip && pj.clip.status === 'pronto' ? pj.clip.q : 0, coverF, alb: pj.type === 'ep' || pj.type === 'album', featK: set ? 0.42 : 0 });
+        s.pe = U.round(pe, 3); if (set) s.ps = pj.pesos;
+        return s;
+      });
+      pj.songIds = songs.map((s) => s.id); pj.q = Math.round(U.avg(songs, (s) => s.q));
+      P.lancou(pj, songs);
+      return pj;
+    },
+
     makeSong(o) {
       const S = UZ.S();
       const id = o.id || U.uid('sg');
       const A = Music.artistObj(o.a);
       const resp = A ? A.resp : 30, fans = A ? A.fans : 500, buzz = A ? A.buzz || 0 : 0;
       const fansReach = fans * M().fanReach * (0.6 + resp / 250) * (1 + Math.max(0, buzz) / 30) * (o.typeF || 1);
-      const featFans = U.sum((o.f || []).map((fid) => Music.artistObj(fid)).filter(Boolean), (x) => x.fans) * 0.12;
+      const featFans = U.sum((o.f || []).map((fid) => Music.artistObj(fid)).filter(Boolean), (x) => x.fans) * (o.featK || 0.12);
       let mob = 0;
       if (o.a === 'player' && S.player.mobId) mob = UZ.Mob.fansOf(S.orgs[S.player.mobId]) * 0.01;
       const promo = M().promoEfeito(o.promo || 0) * M().promoPerReal / 5;
@@ -503,7 +558,7 @@
       const feats = [];
       if (a.allies.length && U.chance(0.28)) { const al = S.chars[U.pick(a.allies)]; if (al && al.art && al.art.status === 'ativo') feats.push(al.id); }
       const lab = a.labelId ? S.orgs[a.labelId] : null;
-      const s = Music.makeSong({ t: Music.title(Music.emAlta(day)), a: c.id, f: feats, q, h, th: theme, st: a.style, r: day, lb: a.labelId, mkt: lab ? lab.marketing : 1, promo: lab ? a.fans * 0.05 : 0, typeF: 1, alb, target: opt.target || null });
+      const s = Music.makeSong({ t: Music.title(Music.emAlta(day)), a: c.id, f: feats, q, h, th: theme, st: a.style, r: day, lb: a.labelId, mkt: lab ? lab.marketing : 1, promo: lab && lab.owner !== 'player' ? a.fans * 0.05 : 0, typeF: 1, alb, target: opt.target || null });
       a.songs++; a.lastRelease = Math.max(a.lastRelease, day);
       if (opt.silent) {
         const age = S.time.day - day;
@@ -564,13 +619,13 @@
           playerRoy += roy;
           s.hist.push(tot); if (s.hist.length > 120) s.hist.shift();
         } else {
-          A.fans += conv;
-          if (prod && A.labelId === prod.id) prod.pendingShare += tot * UZ.CFG.ECON.royaltyPerStream * UZ.CFG.BIZ.produtora.share;
+          A.fans += s.ps ? conv * 0.6 * (s.ps[s.a] || 1) : conv;
+          if (prod && s.lb === prod.id) UZ.Prod.stream(s, tot);
         }
         // feats também ganham alguns ouvintes
         (s.f || []).forEach((fid) => {
           const F = Music.artistObj(fid);
-          if (F && conv > 0) { if (fid === 'player') { const fg = conv * 0.35 * UZ.Attr.fanSat(p.fans) / Math.max(0.05, UZ.Attr.fanSat(A.fans, s.a !== 'player')); p.fans += fg; S.stats.fansFeats = (S.stats.fansFeats || 0) + fg; } else F.fans += conv * 0.35; }
+          if (F && conv > 0) { if (fid === 'player') { const fg = conv * 0.35 * UZ.Attr.fanSat(p.fans) / Math.max(0.05, UZ.Attr.fanSat(A.fans, s.a !== 'player')); p.fans += fg; S.stats.fansFeats = (S.stats.fansFeats || 0) + fg; } else F.fans += conv * (s.ps ? 0.45 * (s.ps[fid] || 1) : 0.35); }
           if (fid === 'player') { playerStreams += tot * 0.0; }
         });
         s.w += tot - s.d7[idx]; s.d7[idx] = tot; s.y = tot; s.tot += tot;

@@ -244,8 +244,6 @@
       const vehUp = U.sum(p.vehicles, (v) => Econ.manutencao(Econ.vehicleValue(v)) + UZ.DATA.vehicles.find((x) => x.id === v.id).fuel);
       if (vehUp) parts.push({ l: 'Veículos (manutenção, IPVA, combustível)', v: Math.round(vehUp) });
       if (p.brand && !p.brand.closed) parts.push({ l: 'Operação da marca', v: UZ.CFG.BIZ.brand.opMonthly + Math.round((p.brand.rep || 0) * 15) });
-      const prod = Econ.myProdutora();
-      if (prod) parts.push({ l: 'Operação da produtora', v: UZ.CFG.BIZ.produtora.opMonthly + prod.roster.length * UZ.CFG.BIZ.produtora.artistSupport });
       if (p.academia) parts.push({ l: 'Mensalidade da academia', v: 90 });
       return { parts, total: U.sum(parts, (x) => x.v) };
     },
@@ -300,11 +298,6 @@
         UZ.Media.note('carreira', `${U.money(r)} dos royalties abateram o adiantamento (faltam ${U.money(deal.recoup)}).`);
       }
       if (gross > 0) Econ.tx(gross, 'royalties', 'Royalties Musicton', 'roy_' + day);
-      const prod = Econ.myProdutora();
-      if (prod && prod.pendingShare > 0) {
-        Econ.tx(Math.round(prod.pendingShare), 'produtora', 'Participação nos royalties do elenco', 'prodroy_' + day);
-        prod.pendingShare = 0;
-      }
     },
 
     // ======================= MARCA PRÓPRIA =======================
@@ -385,53 +378,8 @@
       return { ok: true, msg: 'Marca encerrada. Sem mais custos de operação.' };
     },
 
-    // ======================= PRODUTORA PRÓPRIA =======================
+    // ======================= PRODUTORA PRÓPRIA (o resto em produtora.js) =======================
     myProdutora() { return Object.values(UZ.S().orgs).find((o) => o.owner === 'player' && o.type === 'label' && !o.closed) || null; },
-    createProdutora(nome) {
-      const S = UZ.S(), p = S.player, B = UZ.CFG.BIZ.produtora;
-      if (Econ.myProdutora()) return { ok: false, msg: 'Você já tem uma produtora.' };
-      const chk = UZ.Attr.meets(B.req);
-      if (!chk.ok) return { ok: false, msg: 'Para abrir produtora: ' + UZ.Attr.reqText(B.req) };
-      if (p.money < B.cost) return { ok: false, msg: 'Investimento (estúdio, CNPJ, equipe): ' + U.money(B.cost) };
-      nome = (nome || '').trim().slice(0, 26);
-      if (nome.length < 2) return { ok: false, msg: 'Dê um nome à produtora.' };
-      Econ.tx(-B.cost, 'negocios', 'Abertura da produtora ' + nome, 'prod_' + S.time.day);
-      const id = U.uid('pd');
-      S.orgs[id] = { id, type: 'label', kind: 'produtora', owner: 'player', nome, roster: [], req: { pop: 0, resp: 0, skill: 0 }, share: 1 - B.share, marketing: 1.25, studioQ: B.studioQ, pendingShare: 0, founded: S.time.day, desc: 'Sua produtora.' };
-      UZ.Media.news('negocios', `${p.artName} abre a produtora ${nome}`, 'Estúdio próprio e olho em novos talentos.');
-      return { ok: true, msg: `${nome} aberta! Estúdio próprio liberado e você pode contratar artistas.` };
-    },
-    signToProdutora(charId) {
-      const S = UZ.S(), pr = Econ.myProdutora(), c = S.chars[charId];
-      if (!pr || !c || !c.art) return { ok: false };
-      if (c.art.labelId) return { ok: false, msg: `${c.nome} já tem contrato.` };
-      if (UZ.Chars.artistPop(c) > UZ.CFG.BIZ.produtora.popMax(S.player.attrs.inf)) return { ok: false, msg: 'Artista grande demais para a produtora agora.' };
-      if (UZ.Rel.level(charId) < 1) return { ok: false, msg: 'Construa uma relação primeiro (1 coração).' };
-      const chance = 0.4 + UZ.Rel.level(charId) * 0.1 + (S.player.attrs.inf - 40) / 100;
-      if (!U.chance(U.clamp(chance, 0.1, 0.9))) {
-        UZ.Media.zap(charId, 'Agradeço, mas vou seguir independente por enquanto.', false);
-        return { ok: true, msg: `${c.nome} recusou a proposta.` };
-      }
-      c.art.labelId = pr.id; pr.roster.push(charId);
-      c.art.activity = Math.max(22, Math.round(c.art.activity * 0.8));
-      UZ.Rel.change(charId, 0.5, 'Assinou com sua produtora');
-      UZ.Media.news('negocios', `${c.nome} assina com a ${pr.nome}`, `Aposta de ${S.player.artName} no futuro da cena.`);
-      return { ok: true, msg: `${c.nome} assinou com a ${pr.nome}!` };
-    },
-    releaseFromProdutora(charId) {
-      const S = UZ.S(), pr = Econ.myProdutora(), c = S.chars[charId];
-      if (!pr || !c) return { ok: false };
-      pr.roster = pr.roster.filter((x) => x !== charId); c.art.labelId = null;
-      UZ.Rel.change(charId, -0.6, 'Saiu da produtora');
-      return { ok: true, msg: `${c.nome} saiu da produtora.` };
-    },
-    closeProdutora() {
-      const S = UZ.S(), pr = Econ.myProdutora();
-      if (!pr) return { ok: false };
-      pr.roster.forEach((id) => { const c = S.chars[id]; if (c) c.art.labelId = null; });
-      pr.roster = []; pr.closed = true;
-      return { ok: true, msg: 'Produtora encerrada.' };
-    },
   };
 
   UZ.Econ = Econ;

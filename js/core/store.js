@@ -42,6 +42,8 @@
       orgs: {},
       songs: {},
       projects: {},
+      cena: { rel: {}, mem: {}, conf: [], al: {} }, // produtoras: relações, motivos, brigas e alianças
+      prodProjects: {}, // projetos da sua produtora: mesma forma dos seus, com org e artistas
       cal: [],
       cityEvents: [],
       offers: [],

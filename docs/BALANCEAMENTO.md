@@ -145,7 +145,6 @@ Tudo em `js/core/config.js`.
 - **`NOTAS`**: dias até uma notificação comum vencer; propostas, faltas e avisos do sistema duram 30.
 - **`MUSIC`**: `promoTeto(inf)` vai de R$ 30 mil a R$ 3 mi pela influência; acima de `promoCheia` o real rende cada vez menos; `postAlcance` 5% dos seguidores dão play num post de divulgação; `capaCelular` para em 45; `selfBeatQ` e `selfVocalQ` somam o estúdio.
 - **`SHOWS`**: `fansConv` e `fansEvento` definem quantos do público passam a seguir. O dinheiro não mudou.
-- **`BIZ.produtora.popMax`**: maior artista que aceita assinar, de 40 a 65 pela influência.
 - Preços do topo (roupa, carro, imóvel) em `js/data/catalog.js`. Quem já tinha paga custo e revende pelo preço que pagou.
 
 ## Marca de roupa (`BIZ.brand`)
@@ -153,3 +152,14 @@ Tudo em `js/core/config.js`.
 Uma coleção a cada 30 dias. O público compra, na coleção inteira, 700 × (seguidores / 1 milhão)^0,55 peças
 básicas, vezes estilo de vida, respeito, reputação da marca, buzz e preço (preço justo^1,6). Moletons e
 jaquetas saem 30% disso e peças limitadas 6%. A tela mostra a estimativa antes de lançar.
+
+## Produtora (`PROD` e `BIZ.produtora`), v49
+- **`xp`**: total para cada nível. O XP vem de projeto lançado, marcos de streams, primeira compra de cada item, obra pronta e serviço aprovado. Resultado ruim não tira XP. Cada fonte paga uma vez.
+- **`artistas`**: 2 por nível, teto 20. **`funcionarios`**: nível + 1. Projetos ao mesmo tempo dependem das salas.
+- **`stream`** e **`show`**: as duas maiores fontes. `show.ritmo` faz quem está há mais de 90 dias sem lançar ser menos chamado, para show não virar renda parada. `show.cache` é o ajuste geral do cachê.
+- **Serviços de vídeo, foto e som**: tabela em `js/data/produtora.js`; a chance semanal cresce com diretor audiovisual, estúdio audiovisual, sala comercial e serviços já entregues.
+- **`falencia`**: 75 dias no vermelho abaixo de -12 mil fecha a casa.
+- Caixa da produtora e dinheiro pessoal só se misturam por Colocar e Retirar.
+
+Medir: `node tools/produtora.js [anos] [partidas] [equilibrado|audiovisual|elenco|passivo|sozinho]`. Conferir regras: `node tools/produtora_teste.js`.
+Referência em 3 anos: equilibrado no nível 9 e 4º lugar; vídeo no nível 6 e 11º, com 2 ou 3 artistas; quem não faz nada fecha.

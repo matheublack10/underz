@@ -6,7 +6,7 @@
   const UZ = (G.UZ = G.UZ || {});
   const U = UZ.U, UI = UZ.UI, h = UI.h, icon = UI.icon;
   const S = () => UZ.S();
-  const TYPE = { single: 'Single', ep: 'EP', album: 'Álbum' };
+  const TYPE = { single: 'Single', ep: 'EP', album: 'Álbum' }, tipo = (k) => (k === 'set' ? 'SET' : TYPE[k]);
   const CareerUI = UZ.CareerUI;
   const curto = (d) => U.fmtDate(d, { short: true });
   const falta = (d) => { const n = d - S().time.day; return n <= 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`; };
@@ -121,14 +121,15 @@
       h('span.prj-op-v', o.preco));
   }
   const cabeca = (q = 'Qualidade') => h('div.prj-op-cab', { 'aria-hidden': 'true' }, h('span', q), h('span', 'Quem faz'), h('span', 'Entrega'), h('span', 'Custo'));
-  const semEnergia = (n) => (UZ.Time.hasEnergy(n) ? null : `Falta energia: precisa de ${n}, você tem ${S().player.energy}.`);
-  const semGrana = (v) => (v && !UZ.Econ.canAfford(v) ? `Saldo insuficiente. Você tem ${U.money(Math.floor(S().player.money))}.` : null);
+  // projeto da produtora (pj.org): quem paga é o caixa e a energia não é a sua
+  const semEnergia = (n, pj) => (pj && pj.org ? null : UZ.Time.hasEnergy(n) ? null : `Falta energia: precisa de ${n}, você tem ${S().player.energy}.`);
+  const semGrana = (v, pj) => (v && pj && pj.org ? (UZ.Prod.pode(v) ? null : `O caixa não cobre. Tem ${U.money(Math.floor(UZ.Prod.pd().caixa))}.`) : v && !UZ.Econ.canAfford(v) ? `Saldo insuficiente. Você tem ${U.money(Math.floor(S().player.money))}.` : null);
   /** separa quem pode agora de quem ainda não; tira = altura já usada pela janela em volta */
   function tabela(ops, rotuloQ, tira = 250) {
     const livres = ops.filter((o) => !o.trava), presas = ops.filter((o) => o.trava);
     return h('div', cabeca(rotuloQ), UI.paginas('prj-ops-' + Date.now(), [livres.map(opcao), presas.length ? h('p.prj-divisa.pag-cola', 'Fora do seu alcance') : null, presas.map(opcao)], { cls: 'prj-ops', alt: () => Math.max(230, innerHeight * .9 - tira) }));
   }
-  const saldo = () => { const p = S().player; return `Você tem ${U.money(Math.floor(p.money))} e ${p.energy} de energia.`; };
+  const saldo = (pj) => { if (pj && pj.org) return `Caixa da produtora: ${U.money(Math.floor(UZ.Prod.pd().caixa))}.`; const p = S().player; return `Você tem ${U.money(Math.floor(p.money))} e ${p.energy} de energia.`; };
   /** grade de dias para tocar */
   function dias(de, n, sel, escolher, opt = {}) {
     return h('div.prj-dias', { role: 'group', 'aria-label': opt.rotulo || 'Escolha o dia' }, Array.from({ length: n }, (_, i) => de + i).map((d, i) => {
@@ -137,12 +138,12 @@
         h('small', U.dname(d)), h('b', dia), h('small', ocup ? 'ocup.' : i === 0 || dia === '01' ? mes : '\u00a0'));
     }));
   }
-  const sessaoDe = (pj, t) => S().cal.find((e) => e.kind === 'gravacao' && e.ref === pj.id && e.status === 'pendente' && e.data && (e.data.tids || []).includes(t.id));
+  const sessaoDe = (pj, t) => (pj.org ? (pj.sessoes || []).filter((e) => e.day > S().time.day && e.tids.includes(t.id)).map((e) => ({ day: e.day, data: e }))[0] : S().cal.find((e) => e.kind === 'gravacao' && e.ref === pj.id && e.status === 'pendente' && e.data && (e.data.tids || []).includes(t.id)));
 
   /** estado das etapas de uma faixa: feito | agora | espera | depois */
   function etapas(pj, t) {
     const st = UZ.Music.trackStage(t), l = [];
-    l.push({ id: 'letra', nome: 'Letra', e: t.lyr != null ? 'feito' : 'agora', v: t.lyr });
+    l.push({ id: 'letra', nome: 'Letra', e: t.lyr != null ? 'feito' : t.lyrDue ? 'espera' : 'agora', v: t.lyr != null ? t.lyr : t.lyrDue ? curto(t.lyrDue) : null });
     const beatOk = t.beat && t.beat.status === 'pronto';
     l.push({ id: 'beat', nome: 'Beat', e: beatOk ? 'feito' : t.beat ? 'espera' : st === 'beat' ? 'agora' : 'depois', v: beatOk ? t.beat.q : t.beat ? curto(t.beat.due) : null });
     const ses = t.booked ? sessaoDe(pj, t) : null;
@@ -158,14 +159,16 @@
   }
   /** o que esta faixa pede agora */
   function passo(pj, t, act) {
-    const M = UZ.Music, st = M.trackStage(t), nome = (id) => UZ.Chars.name(id);
+    const M = UZ.Music, st = M.trackStage(t), nome = (id) => (id ? UZ.Chars.name(id) : 'casa'), casa = !!pj.org;
+    const iguais = (f) => (casa ? pj.tracks.filter(f).map((x) => x.id) : [t.id]), varias = (l) => (l.length > 1 ? `${l.length} faixas de uma vez` : null);
+    if (casa && st === 'letra') { const n = UZ.Prod.esperaConvite(pj), l = iguais((x) => x.lyr == null && !x.lyrDue); if (n) return { espera: `Falta ${pl(n, 'resposta', 'respostas')} de convidados` }; return t.lyrDue ? { due: t.lyrDue, espera: `Letra fica pronta até ${curto(t.lyrDue)}` } : { k: 'letra', txt: 'Pedir a letra', nota: varias(l) || 'sem custo', go: () => act(UZ.Prod.escreve(pj, l)) }; }
     if (st === 'letra') return { k: 'letra', txt: 'Escrever letra', e: custoE('compor'), go: () => act(M.writeLyrics(pj.id, t.id)) };
-    if (st === 'beat') return t.beat ? { due: t.beat.due, espera: `Beat de ${nome(t.beat.proId)} chega até ${curto(t.beat.due)}` } : { k: 'beat', txt: 'Escolher beat', nota: 'grátis ou pago', go: () => CareerUI.beatModal(pj, t, act) };
+    if (st === 'beat') return t.beat ? { due: t.beat.due, espera: `Beat de ${nome(t.beat.proId)} chega até ${curto(t.beat.due)}` } : { k: 'beat', txt: 'Escolher beat', nota: varias(iguais((x) => x.lyr != null && !x.beat)) || 'grátis ou pago', go: () => CareerUI.beatModal(pj, t, act) };
     if (st === 'gravacao') {
-      if (!t.booked) return { k: 'gravacao', txt: 'Gravar vozes', e: custoE('gravacao'), go: () => CareerUI.recordModal(pj, t, act) };
+      if (!t.booked) return { k: 'gravacao', txt: 'Gravar vozes', e: casa ? 0 : custoE('gravacao'), nota: 'com hora marcada', go: () => CareerUI.recordModal(pj, t, act) };
       const s = sessaoDe(pj, t); return { due: s && s.day, espera: s ? `Sessão ${falta(s.day)}, ${curto(s.day)}${s.data.nome ? ': ' + s.data.nome : ''}` : 'Sessão marcada' };
     }
-    if (st === 'mix') return t.mix ? { due: t.mix.due, espera: `Mix de ${nome(t.mix.proId)} chega até ${curto(t.mix.due)}` } : { k: 'mix', txt: 'Mixar', nota: 'em casa ou pago', go: () => CareerUI.mixModal(pj, t, act) };
+    if (st === 'mix') return t.mix ? { due: t.mix.due, espera: `Mix de ${nome(t.mix.proId)} chega até ${curto(t.mix.due)}` } : { k: 'mix', txt: 'Mixar', nota: varias(iguais((x) => x.vocal != null && !x.mix)) || 'em casa ou pago', go: () => CareerUI.mixModal(pj, t, act) };
     if (st === 'feat') return { due: t.feat.due, espera: t.feat.status === 'aceito' ? `Falta o verso de ${nome(t.feat.id)}${t.feat.due ? ', até ' + curto(t.feat.due) : ''}` : `${nome(t.feat.id)} ainda não respondeu o convite` };
     return { pronta: true };
   }
@@ -184,6 +187,7 @@
   const voltar = (panel) => { panel.sub = null; UI.troca(panel.el); panel.draw(); };
   const abrir = (panel, id) => { panel.sub = id; UI.troca(panel.el); panel.draw(); const b = panel.el.querySelector('.pbody'); if (b) b.scrollTop = 0; };
 
+  CareerUI.pc = { opcao, tabela, topo, dias, barra, resumo, contagem, tipo, tema, estilo, curto, falta, pl, cabeca, abrir, voltar }; // peças usadas também na produtora
   Object.assign(CareerUI, {
     capa,
     // ===================== PROJETOS =====================
@@ -202,9 +206,10 @@
               pj.status === 'agendado' ? null : h('span.prj-prog', barra(UZ.Music.projectProgress(pj)), h('span.mono', contagem(pj, prontas))))));
         }), { cls: 'prj-lista' }));
     },
-    newProject(panel) {
-      const p = S().player;
-      const st = { type: 'single', theme: 'rua', style: p.style, n: 1, title: '' }, ideia = UZ.Music.projectTitle();
+    /** casa: { type, ids, fora, style, pronto(pj) } = projeto da produtora, com formato e artistas já escolhidos */
+    newProject(panel, casa) {
+      const p = S().player, l0 = casa && UZ.CFG.MUSIC.tracks[casa.type][0];
+      const st = { type: casa ? casa.type : 'single', theme: 'rua', style: casa ? casa.style : p.style, n: casa ? l0 : 1, title: (casa && casa.titulo) || '' }, ideia = UZ.Music.projectTitle();
       const melhor = (o) => { const e = Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0]; return e && e[0]; };
       const altaT = melhor(S().trends.theme), altaS = melhor(S().trends.genre);
       UI.modal((box, close) => {
@@ -215,7 +220,7 @@
         const radio = (cls, on, go, ...k) => h('button.' + cls + (on ? '.on' : ''), { role: 'radio', 'aria-checked': String(on), onclick: go }, ...k);
         const pinta = () => {
           cdr.innerHTML = arteCdr(st.title.trim() || ideia);
-          ficha.textContent = `${TYPE[st.type]}, ${pl(st.n, 'faixa', 'faixas')}. ${tema(st.theme)}. ${estilo(st.style)}.`;
+          ficha.textContent = `${tipo(st.type)}, ${pl(st.n, 'faixa', 'faixas')}. ${tema(st.theme)}. ${estilo(st.style)}.`;
         };
         const foco = (el) => { const b = el.querySelector('.on'); if (b) b.focus({ preventScroll: true }); };
         const dTipos = () => tipos.replaceChildren(...Object.keys(TYPE).map((k) => radio('prj-tipo', st.type === k, () => { st.type = k; st.n = lim()[0] + (k === 'album' ? 2 : 0); dTipos(); dFaixas(); pinta(); foco(tipos); },
@@ -226,15 +231,16 @@
           const menosB = h('button.prj-pm', { 'aria-label': 'Menos uma faixa', onclick: () => mais(-1) }, icon('menos')), maisB = h('button.prj-pm', { 'aria-label': 'Mais uma faixa', onclick: () => mais(1) }, icon('mais'));
           faixas.append(h('div.prj-campo.prj-qtd', h('h3', 'Quantas faixas'), h('div', menosB, v, maisB), null)); mais(0);
         };
-        const dTemas = () => temas.replaceChildren(...Object.entries(UZ.DATA.themes).map(([k, t]) => radio('opt', st.theme === k, () => { st.theme = k; dTemas(); pinta(); foco(temas); }, t.nome, k === altaT ? alta() : null)));
+        const dTemas = () => temas.replaceChildren(...Object.entries(UZ.DATA.themes).filter(([k]) => !casa || k !== 'diss').map(([k, t]) => radio('opt', st.theme === k, () => { st.theme = k; dTemas(); pinta(); foco(temas); }, t.nome, k === altaT ? alta() : null)));
         const dEstilos = () => estilos.replaceChildren(...Object.entries(UZ.DATA.styles).map(([k, t]) => radio('opt', st.style === k, () => { st.style = k; dEstilos(); pinta(); foco(estilos); }, t.nome, k === altaS ? alta() : null)));
         dTipos(); dFaixas(); dTemas(); dEstilos(); pinta();
-        box.append(topo('Novo projeto', null, close),
+        box.append(topo(casa ? `Novo ${tipo(casa.type)}` : 'Novo projeto', casa ? casa.ids.concat(casa.fora || []).map(UZ.Chars.name).join(', ') : null, close),
           h('div.prj-form', h('div.prj-form-a', cdr, ficha),
-            h('div.prj-form-b', grupo('Tipo', tipos), faixas,
-              h('label.prj-campo', h('h3', 'Título'), h('input', { type: 'text', maxlength: 40, placeholder: ideia, oninput: (e) => { st.title = e.target.value; pinta(); } })),
+            h('div.prj-form-b', casa ? null : grupo('Tipo', tipos), faixas,
+              h('label.prj-campo', h('h3', 'Título'), h('input', { type: 'text', maxlength: 40, placeholder: ideia, value: st.title, oninput: (e) => { st.title = e.target.value; pinta(); } })),
               grupo('Tema', temas), grupo('Estilo', estilos))),
           h('div.prj-pe', h('button.btn.ghost', { onclick: close }, 'Cancelar'), h('button.btn.red', { onclick: () => {
+            if (casa) { const r = UZ.Prod.criaProjeto(casa.type, casa.ids, st.title.trim() || ideia, st.theme, st.style, st.n, casa.fora); UI.res(r); if (r.ok) { close(); UZ.Game.save(); casa.pronto(r.pj); } return; }
             const pj = UZ.Music.createProject(st.type, st.title.trim() || ideia, st.theme, st.style, st.n);
             close(); panel.tab = 'projetos'; abrir(panel, pj.id); UZ.Game.save();
           } }, 'Criar projeto')));
@@ -247,8 +253,8 @@
       return [g ? UZ.DATA.styles[g[0]].nome : null, th ? UZ.DATA.themes[th[0]].nome : null].filter(Boolean).join(' + ') || 'nada específico';
     },
     project(el, panel, pid) {
-      const pj = S().projects[pid], M = UZ.Music;
-      if (!pj || pj.status === 'lancado' || pj.status === 'cancelado') { panel.sub = null; return CareerUI.t_projetos(el, panel); }
+      const pj = UZ.Music.proj(pid), M = UZ.Music, casa = !!(pj && pj.org);
+      if (!pj || pj.status === 'lancado' || pj.status === 'cancelado') { panel.sub = null; return panel.lista ? panel.lista(el, panel) : CareerUI.t_projetos(el, panel); }
       const act = (r) => { UI.res(r); UZ.Game.save(); };
       if (pj.misterio) return el.append(CareerUI.misterio(pj, act, panel));
       const prontas = pj.tracks.filter((t) => M.trackStage(t) === 'pronta').length;
@@ -257,11 +263,13 @@
       el.append(h('div.prj-tela.cheio',
         h('aside.prj.prj-cabeca', h('button.prj-volta', { onclick: () => voltar(panel) }, icon('back'), 'Todos os projetos'), capa(pj, 'g', mudou(pj.id + 'capa', pj.cover ? pj.cover.q : 0)),
           h('div.prj-cabeca-t', h('h2.disp', pj.title),
-            h('p.prj-meta', `${TYPE[pj.type]}, ${tema(pj.theme).toLowerCase()}, ${estilo(pj.style).toLowerCase()}`), h('p.prj-meta', 'Gasto: ', h('b.mono', U.money(pj.spent))),
+            casa ? h('p.prj-meta', h('b', pj.artistas.map(UZ.Chars.name).join(', '))) : null, h('p.prj-meta', `${tipo(pj.type)}, ${tema(pj.theme).toLowerCase()}, ${estilo(pj.style).toLowerCase()}`), h('p.prj-meta', casa ? 'Investido: ' : 'Gasto: ', h('b.mono', U.money(pj.spent))),
             h('div.prj-prog', barra(M.projectProgress(pj)), h('span.mono', contagem(pj, prontas))),
+            casa ? panel.equipe(pj, act) : null,
             h('button.prj-link.perigo', { onclick: () => UI.ask('Arquivar projeto?', 'O dinheiro gasto não volta.', () => { act(M.cancelProject(pj.id)); voltar(panel); }, { danger: true, yes: 'Arquivar' }) }, 'Arquivar projeto'))),
         UI.abas('prj-' + pid, [
           { id: 'faixas', t: pj.tracks.length > 1 ? 'Faixas' : 'Faixa', n: `${prontas}/${pj.tracks.length}`, render: () => UI.paginas('prj-fx-' + pid, pj.tracks.map((t, i) => h('div.prj', CareerUI.track(pj, t, i, act, t === primeira))), { cls: 'prj-faixas', mostra: Math.max(0, pj.tracks.indexOf(primeira)) }) },
+          pj.type === 'set' ? { id: 'gente', t: 'Participantes', n: pj.artistas.length, render: () => panel.gente(pj, act) } : null,
           { id: 'capa', t: 'Capa e divulgação', render: fim.preparo },
           { id: 'data', t: 'Lançamento', render: fim.data }], { abre: M.projectReady(pj) ? (pj.cover || pj.status === 'agendado' ? 'data' : 'capa') : 'faixas' })));
     },
@@ -277,15 +285,15 @@
     track(pj, t, i, act, principal) {
       const M = UZ.Music, st = M.trackStage(t), ps = passo(pj, t, act), extra = [];
       if (pj.status === 'producao') {
-        if (t.lyr != null && st !== 'pronta' && t.vocal == null) extra.push(h('button.prj-link', { onclick: () => act(M.writeLyrics(pj.id, t.id)) }, icon('loop'), 'Reescrever letra', custo(custoE('compor'))));
-        if (!t.feat && t.vocal == null) extra.push(h('button.prj-link', { onclick: () => CareerUI.featModal(pj, t, act) }, icon('feat'), 'Chamar feat'));
+        if (t.lyr != null && st !== 'pronta' && t.vocal == null && !t.lyrDue && !(pj.org && t.booked)) extra.push(h('button.prj-link', { onclick: () => act(M.writeLyrics(pj.id, t.id)) }, icon('loop'), pj.org ? 'Pedir outra versão' : 'Reescrever letra', pj.org ? null : custo(custoE('compor'))));
+        if (!t.feat && t.vocal == null && pj.type !== 'set') extra.push(h('button.prj-link', { onclick: () => CareerUI.featModal(pj, t, act) }, icon('feat'), 'Chamar feat'));
         if (t.feat && t.feat.status === 'recusado') extra.push(h('button.prj-link', { onclick: () => act(M.dropFeat(pj.id, t.id)) }, icon('close'), 'Remover feat recusado'));
       }
-      const falta = ps.e ? semEnergia(ps.e) : null;
+      const falta = ps.e ? semEnergia(ps.e, pj) : null;
       return h('article.prj-faixa' + (ps.pronta ? '.pronta' : ps.espera ? '.espera' : ''),
         h('span.prj-num.mono', { 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0')),
         h('div.prj-faixa-t', h('div', h('h3', t.title), t.feat ? h('p.small', `feat. ${UZ.Chars.name(t.feat.id)}`) : null),
-          pj.status === 'producao' && pj.type !== 'single' ? h('button.prj-link', { 'aria-label': `Renomear ${t.title}`, onclick: () => CareerUI.renameModal(t) }, 'Renomear') : null),
+          pj.status === 'producao' && pj.type !== 'single' && pj.type !== 'set' ? h('button.prj-link', { 'aria-label': `Renomear ${t.title}`, onclick: () => CareerUI.renameModal(t) }, 'Renomear') : null),
         trilha(pj, t),
         h('div.prj-acao', ps.pronta ? h('span.prj-ok', icon('check'), 'Pronta') : ps.espera ? h('span.prj-espera', icon('clock'), ps.espera)
           : pj.status === 'producao' ? h('button.btn' + (falta ? '.off' : principal ? '.red' : ''), { onclick: ps.go }, h('span', ps.txt, h('small', ps.e ? [icon('bolt'), falta ? `falta energia (${ps.e})` : `${ps.e} energia`] : ps.nota))) : null),
@@ -301,32 +309,35 @@
     },
     waiting(t, o) { return (o === 'beat' && t.beat && t.beat.status === 'encomendado') || (o === 'mix' && t.mix && t.mix.status === 'encomendado') || (o === 'gravacao' && t.booked); },
     beatModal(pj, t, act) {
-      const M = UZ.Music, p = S().player, C = UZ.CFG.MUSIC, studio = UZ.Econ.studioLevel();
+      const M = UZ.Music, p = S().player, C = UZ.CFG.MUSIC, studio = UZ.Econ.studioLevel(), org = !!pj.org;
+      const tids = org ? pj.tracks.filter((x) => x.lyr != null && !x.beat).map((x) => x.id) : [t.id], nx = tids.length, todas = (f) => { let r; tids.forEach((x) => { const y = f(x); r = !r || y.ok === false ? y : r; }); return r; };
       UI.modal((box, close) => {
         const go = (r) => { close(); act(r); }, eb = custoE('beatProprio');
-        const ops = (p.giftBeats || []).map((g, i) => ({ q: g.q, qt: g.q, nome: 'Beat de presente', sub: `De ${UZ.Chars.name(g.from)}`, prazo: 'na hora', preco: 'grátis', go: () => go(M.beatGift(pj.id, t.id, i)) })).sort((a, b) => b.q - a.q);
-        ops.push({ q: C.selfBeatQ(p.attrs.skill, studio), nome: 'Você produz', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: custo(eb), trava: semEnergia(eb), go: () => go(M.beatSelf(pj.id, t.id)) });
-        ops.push({ q: U.avg(C.internetBeatQ, (x) => x), qt: C.internetBeatQ.join(' a '), nome: 'Licença na internet', prazo: 'na hora', preco: U.money(C.internetBeatPrice), trava: semGrana(C.internetBeatPrice), go: () => go(M.beatInternet(pj.id, t.id)) });
-        const pros = UZ.Chars.pros('beatmaker').concat(Object.values(S().chars).filter((c) => c.pro && c.pro.friend && c.pro.role === 'beatmaker' && !c.art)).filter((c, i, a) => a.indexOf(c) === i);
+        const ops = (org ? [] : p.giftBeats || []).map((g, i) => ({ q: g.q, qt: g.q, nome: 'Beat de presente', sub: `De ${UZ.Chars.name(g.from)}`, prazo: 'na hora', preco: 'grátis', go: () => go(M.beatGift(pj.id, t.id, i)) })).sort((a, b) => b.q - a.q);
+        if (org) ops.push({ q: UZ.Prod.tec(UZ.Prod.perfil(pj).skill).beat, nome: 'Fazer em casa', sub: UZ.Prod.hab('produtor') ? 'Com o seu produtor musical' : 'Sem produtor musical: o artista se vira', prazo: `${nx} a ${nx * 3} dias`, preco: 'grátis', go: () => go(UZ.Prod.beatCasa(pj, tids)) });
+        else ops.push({ q: C.selfBeatQ(p.attrs.skill, studio), nome: 'Você produz', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: custo(eb), trava: semEnergia(eb), go: () => go(M.beatSelf(pj.id, t.id)) });
+        ops.push({ q: U.avg(C.internetBeatQ, (x) => x), qt: C.internetBeatQ.join(' a '), nome: 'Licença na internet', prazo: 'na hora', preco: U.money(C.internetBeatPrice * nx), trava: semGrana(C.internetBeatPrice * nx, pj), go: () => go(todas((x) => M.beatInternet(pj.id, x))) });
+        const pros = UZ.Chars.pros('beatmaker').concat(Object.values(S().chars).filter((c) => !org && c.pro && c.pro.friend && c.pro.role === 'beatmaker' && !c.art)).filter((c, i, a) => a.indexOf(c) === i);
         pros.sort((a, b) => a.pro.skill - b.pro.skill).forEach((c) => {
-          const av = M.proAvailable(c), price = c.pro.friend ? 0 : M.proPrice(c), casa = (c.pro.styles || []).includes(pj.style);
+          const av = M.proAvailable(c, pj), price = (c.pro.friend ? 0 : M.proPrice(c)) * nx, casa = (c.pro.styles || []).includes(pj.style);
           ops.push({ q: c.pro.skill + (casa ? 4 : -3), nome: c.nome, sub: c.pro.trait, prazo: c.pro.friend ? '4 a 10 dias' : '2 a 6 dias', preco: price ? U.money(price) : 'grátis',
             tags: [h('span.chip' + (casa ? '.green' : ''), casa ? `Faz ${estilo(pj.style)}: +4` : `Não é do ${estilo(pj.style)}: -3`), h('small', (c.pro.styles || []).map(estilo).join(', '))],
-            trava: av.ok ? semGrana(price) : av.msg || 'Indisponível agora.', go: () => go(M.beatOrder(pj.id, t.id, c.id)) });
+            trava: av.ok ? semGrana(price, pj) : av.msg || 'Indisponível agora.', go: () => go(todas((x) => M.beatOrder(pj.id, x, c.id))) });
         });
-        box.append(topo('Escolher beat', `Para "${t.title}". ${saldo()}`, close), tabela(ops));
+        box.append(topo('Escolher beat', `Para ${nx > 1 ? `${nx} faixas` : `"${t.title}"`}. ${saldo(pj)}`, close), tabela(ops));
       }, { cls: 'prj-modal.prj-largo' });
     },
     mixModal(pj, t, act) {
-      const M = UZ.Music, p = S().player, studio = UZ.Econ.studioLevel(), em = custoE('mixProprio');
+      const M = UZ.Music, p = S().player, studio = UZ.Econ.studioLevel(), em = custoE('mixProprio'), org = !!pj.org;
+      const tids = org ? pj.tracks.filter((x) => x.vocal != null && !x.mix).map((x) => x.id) : [t.id], nx = tids.length;
       UI.modal((box, close) => {
         const go = (r) => { close(); act(r); };
-        const ops = [{ q: UZ.CFG.MUSIC.selfMixQ(p.attrs.skill, studio), nome: 'Mixar em casa', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: custo(em), trava: semEnergia(em), go: () => go(M.mixSelf(pj.id, t.id)) }];
+        const ops = [org ? { q: UZ.Prod.tec(UZ.Prod.perfil(pj).skill).mix, nome: 'Mixar na casa', sub: UZ.Prod.hab('engenheiro') ? 'Com o seu engenheiro de áudio' : 'Sem engenheiro: sai no básico', prazo: `${nx} a ${nx * 2} dias`, preco: 'grátis', go: () => go(UZ.Prod.mixCasa(pj, tids)) } : { q: UZ.CFG.MUSIC.selfMixQ(p.attrs.skill, studio), nome: 'Mixar em casa', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: custo(em), trava: semEnergia(em), go: () => go(M.mixSelf(pj.id, t.id)) }];
         UZ.Chars.pros('engenheiro').sort((a, b) => a.pro.skill - b.pro.skill).forEach((c) => {
-          const av = M.proAvailable(c), price = M.proPrice(c);
-          ops.push({ q: c.pro.skill, nome: c.nome, sub: c.pro.trait, prazo: `2 a ${UZ.CFG.MUSIC.mixDays.pro + 1} dias`, preco: U.money(price), trava: av.ok ? semGrana(price) : av.msg || 'Indisponível agora.', go: () => go(M.mixOrder(pj.id, t.id, c.id)) });
+          const av = M.proAvailable(c, pj), price = M.proPrice(c) * nx;
+          ops.push({ q: c.pro.skill, nome: c.nome, sub: c.pro.trait, prazo: `2 a ${UZ.CFG.MUSIC.mixDays.pro + 1} dias`, preco: U.money(price), trava: av.ok ? semGrana(price, pj) : av.msg || 'Indisponível agora.', go: () => { let r; tids.forEach((x) => { const y = M.mixOrder(pj.id, x, c.id); r = !r || y.ok === false ? y : r; }); go(r); } });
         });
-        box.append(topo('Escolher mix', `Para "${t.title}". ${saldo()}`, close), tabela(ops));
+        box.append(topo('Escolher mix', `Para ${nx > 1 ? `${nx} faixas` : `"${t.title}"`}. ${saldo(pj)}`, close), tabela(ops));
       }, { cls: 'prj-modal.prj-largo' });
     },
     featModal(pj, t, act) {
@@ -335,11 +346,11 @@
         let q = '';
         const list = h('div');
         const draw = () => {
-          const known = UZ.Chars.activeArtists().filter((c) => UZ.Rel.get(c.id) || UZ.Chars.artistPop(c) <= p.attrs.pop + 30)
+          const known = UZ.Chars.activeArtists().filter((c) => UZ.Rel.get(c.id) || UZ.Chars.artistPop(c) <= M.perfil(pj).pop + 30).filter((c) => !pj.org || !pj.artistas.includes(c.id))
             .filter((c) => !q || c.nome.toLowerCase().includes(q))
             .sort((a, b) => (UZ.Rel.level(b.id) - UZ.Rel.level(a.id)) || (b.art.fans - a.art.fans)).slice(0, 25);
           const linhas = known.map((c) => {
-            const fee = M.featFee(c), lv = UZ.Rel.level(c.id), trava = lv <= -2 ? 'É seu rival. Nem adianta.' : semGrana(fee);
+            const fee = M.featFee(c, pj), lv = UZ.Rel.level(c.id), trava = lv <= -2 ? 'É seu rival. Nem adianta.' : semGrana(fee, pj);
             return h('button.prj-op.prj-gente' + (trava ? '.off' : ''), { 'aria-disabled': trava ? 'true' : null, onclick: () => { if (trava) return UI.toast(trava, 'bad'); close(); act(M.featPropose(pj.id, t.id, c.id)); } },
               h('span.av', { 'aria-hidden': 'true' }, c.nome.slice(0, 1)),
               h('span.prj-op-n', h('b', c.nome), h('small', [UZ.Chars.tierName(c), c.art.style && estilo(c.art.style)].filter(Boolean).join('. ')), UI.hearts(lv), trava ? h('span.prj-trava', icon('cadeado'), trava) : null),
@@ -347,7 +358,7 @@
           });
           list.replaceChildren(known.length ? UI.paginas('prj-feat-' + q, linhas, { cls: 'prj-ops', alt: () => Math.max(230, innerHeight * .9 - 280) }) : UI.empty('Ninguém encontrado.'));
         };
-        box.append(topo('Convidar para feat', `Para "${t.title}". ${saldo()}`, close), h('input.prj-busca', { type: 'search', placeholder: 'Buscar artista', 'aria-label': 'Buscar artista', oninput: (e) => { q = e.target.value.toLowerCase(); draw(); } }), list);
+        box.append(topo('Convidar para feat', `Para "${t.title}". ${saldo(pj)}`, close), h('input.prj-busca', { type: 'search', placeholder: 'Buscar artista', 'aria-label': 'Buscar artista', oninput: (e) => { q = e.target.value.toLowerCase(); draw(); } }), list);
         draw();
       }, { cls: 'prj-modal.prj-largo' });
     },
@@ -355,28 +366,29 @@
       const M = UZ.Music, st = S(), p = st.player, max = UZ.CFG.MUSIC.tracksPerSession, eg = custoE('gravacao');
       const livres = M.recordableTracks(pj).filter((x) => !x.booked);
       const rec = [t].concat(livres.filter((x) => x !== t)).filter(Boolean).slice(0, max), tids = rec.map((x) => x.id);
-      const studio = UZ.Econ.studioLevel(), estudios = M.studios();
-      let sid = estudios[0].id, day = UZ.Career.freeDay(st.time.day, 1, 3) || st.time.day + 1;
+      const studio = UZ.Econ.studioLevel(), estudios = M.studios(pj), org = !!pj.org, quem = org ? UZ.Prod.perfil(pj).skill : p.attrs.skill;
+      const cheio = (d) => (org ? sid === 'produtora' && UZ.Prod.sessoesNoDia(d) >= UZ.Prod.capSessao() : UZ.Time.busyDay(d));
+      let sid = estudios[0].id, day = org ? st.time.day + 1 : UZ.Career.freeDay(st.time.day, 1, 3) || st.time.day + 1; while (org && cheio(day)) day++;
       UI.modal((box, close) => {
         const go = (r) => { close(); act(r); }, corpo = h('div');
         const draw = () => {
           const rola = box.scrollTop, casa = sid === 'home', s = estudios.find((x) => x.id === sid);
-          const ops = [{ on: casa, q: UZ.CFG.MUSIC.selfVocalQ(p.attrs.skill, studio), nome: 'Em casa, agora', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: 'grátis', trava: semEnergia(eg), go: () => { sid = 'home'; draw(); } }]
-            .concat(estudios.map((x) => ({ on: x.id === sid, q: p.attrs.skill * 0.72 + x.q * 0.32, nome: x.nome, sub: `Qualidade ${x.q}`, prazo: 'com hora marcada', preco: x.price ? U.money(x.price) : 'grátis', trava: semGrana(x.price), go: () => { sid = x.id; draw(); } })));
+          const ops = (org ? [] : [{ on: casa, q: UZ.CFG.MUSIC.selfVocalQ(p.attrs.skill, studio), nome: 'Em casa, agora', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: 'grátis', trava: semEnergia(eg), go: () => { sid = 'home'; draw(); } }])
+            .concat(estudios.map((x) => ({ on: x.id === sid, q: quem * 0.72 + x.q * 0.32, nome: org && x.id === 'produtora' ? 'Estúdio da casa' : x.nome, sub: `Qualidade ${x.q}`, prazo: 'com hora marcada', preco: x.price ? U.money(x.price) : 'grátis', trava: semGrana(x.price, pj), go: () => { sid = x.id; draw(); } })));
           const cab = cabeca('Voz'); cab.children[1].textContent = 'Onde'; cab.children[2].textContent = 'Quando'; cab.children[3].textContent = 'Diária';
           corpo.replaceChildren(h('div', cab, UI.paginas('prj-est', ops.map(opcao), { cls: 'prj-ops', mostra: Math.max(0, ops.findIndex((x) => x.on)), alt: () => Math.max(150, innerHeight * .9 - (casa ? 290 : innerWidth < 641 ? 500 : 480)) })),
-            casa ? '' : h('div', dias(st.time.day + 1, 14, day, (d) => { day = d; draw(); }, { ocupado: (d) => UZ.Time.busyDay(d), rotulo: 'Dia da sessão' })),
+            casa ? '' : h('div', dias(st.time.day + 1, 14, day, (d) => { day = d; draw(); }, { ocupado: cheio, rotulo: 'Dia da sessão' })),
             h('div.prj-pe', casa ? h('button.btn.red', { onclick: () => go(M.recordHome(pj.id, tids)) }, h('span', 'Gravar em casa agora', h('small', `${eg} energia`)))
-              : h('button.btn.red', { onclick: () => go(M.scheduleRecording(pj.id, tids, sid, day)) }, h('span', `Agendar sessão para ${curto(day)}`, h('small', `${s.price ? U.money(s.price) + ' agora' : 'Sem custo'} e ${eg} energia no dia`)))));
+              : h('button.btn.red', { onclick: () => go(M.scheduleRecording(pj.id, tids, sid, day)) }, h('span', `Agendar sessão para ${curto(day)}`, h('small', org ? (s.price ? U.money(s.price) + ' agora' : 'Sem custo') : `${s.price ? U.money(s.price) + ' agora' : 'Sem custo'} e ${eg} energia no dia`)))));
           box.scrollTop = rola;
         };
         draw();
-        box.append(topo('Gravar vozes', saldo(), close), h('p.prj-dica', h('b', rec.map((x) => x.title).join(', ')), livres.length > rec.length ? `. ${pl(livres.length - rec.length, 'fica', 'ficam')} para a próxima sessão.` : ''), corpo);
+        box.append(topo('Gravar vozes', saldo(pj), close), h('p.prj-dica', h('b', rec.map((x) => x.title).join(', ')), livres.length > rec.length ? `. ${pl(livres.length - rec.length, 'fica', 'ficam')} para a próxima sessão.` : ''), corpo);
       }, { cls: 'prj-modal.prj-largo' });
     },
     finishBox(pj, act, panel) {
       const M = UZ.Music, C = UZ.CFG.MUSIC, st = S(), p = st.player, ready = M.projectReady(pj), n = pj.tracks.length;
-      const deal = p.labelDeal ? st.orgs[p.labelDeal.labelId] : null, mkt = deal ? deal.marketing || 1 : 1;
+      const org = !!pj.org, pf = M.perfil(pj), deal = !org && p.labelDeal ? st.orgs[p.labelDeal.labelId] : null, mkt = org ? UZ.Prod.mkt() : deal ? deal.marketing || 1 : 1, grana = org ? UZ.Prod.pd().caixa : p.money;
       const linha = (ok, titulo, estado, ...k) => h('li.prj-check' + (ok ? '.ok' : ''), h('span.prj-caixa', { 'aria-hidden': 'true' }, ok ? icon('check') : null), h('div.grow', h('h4', titulo), h('p.small', estado)), k);
       const clipe = pj.clip;
       // previsão: só o que as regras do jogo garantem
@@ -392,7 +404,7 @@
       let prev = previsao();
       const repinta = () => { const x = previsao(); prev.replaceWith(x); prev = x; };
       // divulgação
-      const teto = Math.min(C.promoTeto(p.attrs.inf), Math.max(0, p.money)), pulo = teto > 200000 ? 5000 : teto > 30000 ? 500 : 50;
+      const teto = Math.min(C.promoTeto(pf.inf), Math.max(0, grana)), pulo = teto > 200000 ? 5000 : teto > 30000 ? 500 : 50;
       const maxPromo = Math.max(100, Math.floor(teto / pulo) * pulo);
       const pv = h('output.mono', U.money(pj.promo));
       const lista = h('ul.prj-checks',
@@ -409,6 +421,7 @@
           promoLi.classList.toggle('ok', v > 0); const cx = promoLi.querySelector('.prj-caixa'); cx.replaceChildren(...(v > 0 ? [icon('check')] : [])); repinta();
         } }));
       lista.append(promoLi);
+      if (org) panel.extras(pj, act, linha).forEach((x) => lista.append(x));
       // data
       panel._dia = panel._dia || {};
       let day = panel._dia[pj.id]; if (!day || day <= st.time.day) day = pj.releaseDay > st.time.day ? pj.releaseDay : st.time.day + 7;
@@ -418,29 +431,30 @@
         h('button.btn.big.block' + (mesma ? '.off' : '.red'), { onclick: () => (mesma ? UI.toast('Já está marcado para esse dia. Escolha outro para mudar.') : act(M.scheduleRelease(pj.id, day))) }, h('span', mesma ? 'Lançamento marcado' : pj.status === 'agendado' ? `Mudar para ${curto(day)}` : `Lançar em ${curto(day)}`)))
         : h('div.prj-data.preso', h('h3', 'Data de lançamento'), h('p', icon('cadeado'), 'Termine todas as faixas para agendar o lançamento.'));
       return {
-        data: () => h('div.prj.prj-lanca', data),
+        data: () => h('div.prj.prj-lanca', org ? panel.festa(pj, day) : null, data),
         preparo: () => h('div.prj.prj-lanca', lista, prev, deal ? h('p.prj-aviso', icon('selo'), `${deal.nome}: marketing ${String(p.labelDeal.marketing).replace('.', ',')}x, fica com ${Math.round((1 - p.labelDeal.share) * 100)}% dos royalties`) : null),
       };
     },
     coverModal(pj, act) {
-      const M = UZ.Music, p = S().player;
+      const M = UZ.Music, foto = pj.org ? UZ.Prod.tec().foto : 0;
       UI.modal((box, close) => {
-        const go = (r) => { close(); act(r); }, K = UZ.CFG.MUSIC.capaCelular, b = K.base + p.attrs.life * K.life, lim = (x) => Math.round(U.clamp(x, 5, K.teto));
-        const ops = [{ q: lim(b + 2), qt: `${lim(b + K.varia[0])} a ${lim(b + K.varia[1])}`, nome: 'Fazer no celular', prazo: 'na hora', preco: 'grátis', go: () => go(M.coverSelf(pj.id)) }]
-          .concat(UZ.Chars.pros('designer').slice(0, 2).map((c) => ({ q: c.pro.skill, nome: c.nome, sub: c.pro.trait, prazo: 'na hora', preco: U.money(M.proPrice(c)), trava: semGrana(M.proPrice(c)), go: () => go(M.coverOrder(pj.id, c.id)) })));
-        box.append(...[topo(pj.cover ? 'Refazer capa' : 'Fazer capa', saldo(), close), pj.cover ? h('p.prj-dica', `A nova substitui a atual, de qualidade ${pj.cover.q}.`) : null, tabela(ops)].filter(Boolean));
+        const go = (r) => { close(); act(r); }, K = UZ.CFG.MUSIC.capaCelular, b = foto || K.base + M.perfil(pj).life * K.life, lim = (x) => Math.round(U.clamp(x, 5, foto ? 97 : K.teto));
+        const ops = [{ q: lim(b + 2), qt: `${lim(b + K.varia[0])} a ${lim(b + K.varia[1])}`, nome: foto ? 'No seu estúdio fotográfico' : 'Fazer no celular', prazo: 'na hora', preco: 'grátis', go: () => go(M.coverSelf(pj.id)) }]
+          .concat(UZ.Chars.pros('designer').slice(0, 2).map((c) => ({ q: c.pro.skill, nome: c.nome, sub: c.pro.trait, prazo: 'na hora', preco: U.money(M.proPrice(c)), trava: semGrana(M.proPrice(c), pj), go: () => go(M.coverOrder(pj.id, c.id)) })));
+        box.append(...[topo(pj.cover ? 'Refazer capa' : 'Fazer capa', saldo(pj), close), pj.cover ? h('p.prj-dica', `A nova substitui a atual, de qualidade ${pj.cover.q}.`) : null, tabela(ops)].filter(Boolean));
       }, { cls: 'prj-modal.prj-largo' });
     },
     clipModal(pj, act) {
       const M = UZ.Music, p = S().player, ec = custoE('clipe');
       UI.modal((box, close) => {
         const go = (r) => { close(); act(r); }, b = 12 + p.attrs.life * 0.3 + p.attrs.skill * 0.15, lim = (x) => Math.round(U.clamp(x, 5, 55));
-        const ops = [{ q: b + 2, qt: `${lim(b - 4)} a ${lim(b + 8)}`, nome: 'Celular + amigos', prazo: 'na hora', preco: custo(ec), trava: semEnergia(ec), go: () => go(M.clipSelf(pj.id)) }];
+        const cc = pj.org ? UZ.Prod.custoClipe() : 0;
+        const ops = [pj.org ? { q: UZ.Prod.tec().video, nome: 'Equipe da casa', sub: UZ.Prod.hab('video') ? (UZ.Prod.tem('av') ? 'Com diretor e estúdio próprios' : 'Com o seu diretor audiovisual') : 'Sem diretor audiovisual: sai no básico', prazo: UZ.Prod.tem('edicao') ? '2 a 8 dias' : '5 a 11 dias', preco: U.money(cc), trava: semGrana(cc, pj), go: () => go(M.clipSelf(pj.id)) } : { q: b + 2, qt: `${lim(b - 4)} a ${lim(b + 8)}`, nome: 'Celular + amigos', prazo: 'na hora', preco: custo(ec), trava: semEnergia(ec), go: () => go(M.clipSelf(pj.id)) }];
         UZ.Chars.pros('videomaker').sort((a, c) => a.pro.skill - c.pro.skill).forEach((c) => {
-          const av = M.proAvailable(c), price = M.proPrice(c);
-          ops.push({ q: c.pro.skill, nome: c.nome, sub: c.pro.trait, prazo: '6 a 16 dias', preco: U.money(price), trava: av.ok ? semGrana(price) : av.msg || 'Indisponível agora.', go: () => go(M.clipOrder(pj.id, c.id)) });
+          const av = M.proAvailable(c, pj), price = M.proPrice(c);
+          ops.push({ q: c.pro.skill, nome: c.nome, sub: c.pro.trait, prazo: '6 a 16 dias', preco: U.money(price), trava: av.ok ? semGrana(price, pj) : av.msg || 'Indisponível agora.', go: () => go(M.clipOrder(pj.id, c.id)) });
         });
-        box.append(topo('Gravar clipe', saldo(), close), tabela(ops));
+        box.append(topo('Gravar clipe', saldo(pj), close), tabela(ops));
       }, { cls: 'prj-modal.prj-largo' });
     },
 

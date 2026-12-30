@@ -64,6 +64,7 @@
       linhas && linhas.length ? h('dl.aco-efeitos', linhas.map(([k, v, tom]) => h('div', h('dt', k), h('dd' + (tom ? '.' + tom : ''), v)))) : '',
       h('div.aco-acoes', h('button.btn' + (perigo ? '' : '.red'), { onclick: () => { close(); sim(); } }, rotulo), h('button.btn.ghost', { onclick: close }, 'Cancelar'))), { cls: 'aco-modal' + (perigo ? '.perigo' : '') });
   }
+  CareerUI.pa = { act, rosto, sigla, barra, dado, dados, aviso, passo, decide, plural, dias, pc }; // peças usadas também na produtora
   Object.assign(CareerUI, {
     // ===================== PROPOSTAS =====================
     t_propostas(el) {
@@ -245,12 +246,14 @@
     },
 
     // ===================== NEGÓCIOS =====================
-    t_negocios(el) {
-      const st = S(), p = st.player, marca = p.brand && !p.brand.closed ? p.brand : null, prod = UZ.Econ.myProdutora();
-      const cx = (k) => () => h('div.aco.aco-area', k());
-      el.append(UI.abas('negocios', [{ id: 'marca', t: marca ? marca.nome : 'Marca', render: cx(() => CareerUI.marca(marca)) },
-        { id: 'prod', t: prod ? prod.nome : 'Produtora', render: () => (prod ? CareerUI.produtora(prod) : h('div.aco', CareerUI.produtora(null))) }],
-      { abre: !marca && prod ? 'prod' : 'marca' }));
+    t_negocios(el) { const b = S().player.brand; el.append(h('div.aco.aco-area', CareerUI.marca(b && !b.closed ? b : null))); },
+    /** só para abrir: a produtora em funcionamento mora em js/ui/produtora.js */
+    t_produtora(el) {
+      const D = rasc(), B = UZ.CFG.BIZ.produtora, p = S().player, K = UZ.CFG.PROD;
+      el.append(h('div.aco', h('section.aco-abre',
+        h('div', h('h3', 'Abrir sua produtora'), h('p.lead', 'Um estúdio independente, com caixa próprio, para descobrir e lançar outros artistas.'), medidor(Object.assign({}, B.req, { money: B.cost }))),
+        h('div.aco-form', nomeia('prod', 'Nome da produtora', 'Ex.: Fundo de Quintal Beats', D.prod, (v) => { D.prod = v; }), dados(dado('Abertura', U.money(B.cost)), dado('Já fica no caixa', U.money(B.giro)), dado('Aluguel do estúdio', U.money(K.aluguel(1)) + '/mês'), dado('Artistas no começo', 'Até ' + K.artistas(1))),
+          h('button.btn.red.block' + (UZ.Attr.meets(B.req).ok && p.money >= B.cost ? '' : '.off'), { onclick: () => { if (act(UZ.Prod.funda(D.prod)).ok) { D.prod = ''; UZ.ProdUI.open(); } } }, 'Abrir produtora')))));
     },
     meusEventos(evs) {
       return UI.paginas('meus-eventos', evs.slice().reverse().map((e) => { const v = UZ.World.poi(e.poi); return h('li' + (e.status === 'vendendo' ? '.vivo' : ''), h('span.aco-data', U.dname(e.day), h('b', String(U.dom(e.day)).padStart(2, '0')), U.mname(e.day)), h('div', h('b', e.nome), h('small', v ? v.nome : '')),
@@ -289,21 +292,6 @@
       } }, h('b', t.nome), h('small', `${U.money(t.unit)} por peça para produzir`), h('small', `Preço justo ~${U.money(t.price)}`))));
       upd();
       return h('div.aco-novo', h('h4', 'Novo drop'), linhas, h('div.aco-par', passo('Peças', { id: 'pecas', v: f.units, min: 30, pulo: 10, on: (v) => { f.units = v; upd(); } }), preco), res, ir);
-    },
-    produtora(prod) {
-      const st = S(), p = st.player, D = rasc(), E = UZ.Econ, B = UZ.CFG.BIZ.produtora;
-      if (!prod) return h('section.aco-abre',
-        h('div', h('h3', 'Abrir sua produtora'), medidor(Object.assign({}, B.req, { money: B.cost }))),
-        h('div.aco-form', nomeia('prod', 'Nome da produtora', 'Ex.: Fundo de Quintal Beats', D.prod, (v) => { D.prod = v; }), dados(dado('Abertura', U.money(B.cost)), dado('Operação', U.money(B.opMonthly) + '/mês'), dado('Por artista', U.money(B.artistSupport) + '/mês'), dado('Sua fatia do elenco', pc(B.share)), dado('Estúdio próprio', 'Qualidade ' + B.studioQ)),
-          h('button.btn.red.block' + (UZ.Attr.meets(B.req).ok && p.money >= B.cost ? '' : '.off'), { onclick: () => { if (act(E.createProdutora(D.prod)).ok) D.prod = ''; } }, 'Abrir produtora')));
-      const maxPop = B.popMax(p.attrs.inf), livres = UZ.Chars.activeArtists().filter((c) => { const x = UZ.Chars.artistPop(c); return !c.art.labelId && x >= B.popMin && x <= maxPop && UZ.Rel.level(c.id) < 1; }).length;
-      const cands = UZ.Chars.activeArtists().filter((c) => !c.art.labelId && UZ.Chars.artistPop(c) >= B.popMin && UZ.Rel.level(c.id) >= 1).sort((a, b) => (UZ.Chars.artistPop(a) > maxPop) - (UZ.Chars.artistPop(b) > maxPop)).slice(0, 8);
-      const elenco = prod.roster.map((id) => { const c = st.chars[id]; return h('li', rosto(c), h('div', h('b', c.nome), h('small', `${UZ.Chars.tierName(c)}, ${U.num(c.art.fans)} fãs`)), h('button.btn.sm.ghost', { onclick: () => act(E.releaseFromProdutora(id)) }, 'Liberar')); });
-      const novos = cands.map((c) => { const grande = UZ.Chars.artistPop(c) > maxPop; return h('li', rosto(c), h('div', h('b', c.nome), h('small', grande ? `Popularidade ${Math.round(UZ.Chars.artistPop(c))}, você contrata até ${Math.round(maxPop)}` : `${UZ.Chars.tierName(c)}, ${U.num(c.art.fans)} fãs`), UI.hearts(UZ.Rel.level(c.id))), h('button.btn.sm' + (grande ? '.off' : ''), { onclick: () => act(E.signToProdutora(c.id)) }, 'Contratar')); });
-      const col = (t, chave, l, vazio) => h('div', h('h4', t), vazio ? h('p.aco-dica', vazio) : null, l.length ? UI.paginas(chave, l, { tag: 'ul', cls: 'aco-gente' }) : null);
-      return [UI.nums([['Custo por mês', U.money(B.opMonthly + prod.roster.length * B.artistSupport)], ['Por artista', U.money(B.artistSupport)], ['Sua fatia dos royalties', pc(B.share)], ['A receber', U.money(Math.round(prod.pendingShare || 0))], ['Estúdio próprio', 'Q. ' + B.studioQ]]),
-        h('div.aco-lados', col(`Elenco (${prod.roster.length})`, 'elenco', elenco, elenco.length ? null : 'Ninguém assinado ainda.'), col('Sem contrato', 'sem-contrato', novos, `Para contratar: 1 coração com o artista, sem contrato, popularidade de ${B.popMin} a ${Math.round(maxPop)} (sobe com a sua influência). ${livres ? `${livres} ${livres === 1 ? 'artista serve e ainda não te conhece' : 'artistas servem e ainda não te conhecem'}: elogie no Socialgram ou encontre nos rolês.` : 'Hoje ninguém mais na cena cabe nisso.'}`)),
-        h('div.aco.aco-sair', h('button.btn.sm.ghost', { onclick: () => decide('Fechar produtora?', 'O elenco fica sem contrato.', [['Artistas liberados', String(prod.roster.length), prod.roster.length ? 'bad' : ''], ['Investimento de abertura', 'Não volta', 'bad'], ['Custo mensal', 'Deixa de ser cobrado', 'good']], () => act(E.closeProdutora()), 'Fechar produtora', true) }, 'Fechar produtora'))];
     },
     /** Trampos > Criar evento: local, atrações, equipe e serviços em abas; o cartaz ao lado faz a conta */
     criarEvento() {

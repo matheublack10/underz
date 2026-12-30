@@ -26,12 +26,18 @@
           { id: 'disco', label: 'Discografia' },
           { id: 'propostas', label: 'Propostas', badge: UZ.Career.offers().length || null },
           { id: 'selos', label: 'Gravadoras' },
-          { id: 'negocios', label: 'Negócios' },
+          { id: 'produtora', label: 'Produtora', badge: UZ.ProdUI.avisos() || null },
+          { id: 'negocios', label: 'Marca' },
           { id: 'equipe', label: 'Equipe' },
           { id: 'financas', label: 'Finanças' },
         ],
         tab: tab || 'geral',
-        render: (el, panel) => { CareerUI.casca(panel); (CareerUI['t_' + panel.tab] || CareerUI.t_geral)(el, panel); },
+        render: (el, panel) => {
+          // a produtora aberta tem tela própria: a aba é a porta
+          if (panel.tab === 'produtora' && UZ.Prod.minha()) { panel.tab = panel._antes || 'geral'; panel.draw(); return UZ.ProdUI.open(); }
+          panel._antes = panel.tab;
+          CareerUI.casca(panel); (CareerUI['t_' + panel.tab] || CareerUI.t_geral)(el, panel);
+        },
       });
     },
     /** abre direto na tela de um projeto */

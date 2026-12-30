@@ -229,6 +229,8 @@
       else if (p.money > monthly * 6) parts.push({ l: 'Reserva financeira', v: W.comfortMoney });
       // trabalho
       if (p.job) { const j = UZ.DATA.jobs.find((x) => x.id === p.job.id); if (j) parts.push({ l: 'Estresse do trampo', v: -j.stress }); }
+      const gest = UZ.Prod.sobrecarga(); // produtora grande sem equipe pesa em você
+      if (gest) parts.push({ l: 'Correria da produtora', v: Math.max(-14, -gest * 1.4) });
       // cansaço
       if (p.fatigue > C().ATTR.fatigueStart) parts.push({ l: 'Sobrecarga', v: Math.max(W.fatigueCap, (p.fatigue - C().ATTR.fatigueStart) * W.fatiguePer) });
       // fama cobra: exposição, agenda e cobrança

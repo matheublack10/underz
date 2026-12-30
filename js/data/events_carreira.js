@@ -551,16 +551,6 @@
       { t: 'Recusar: a marca é independente', passive: true, fx: () => X.fx({ resp: 0.8 }) },
     ],
   });
-  E({
-    id: 'produtora_aumento', cat: 'negocio', title: 'Pedido de aumento', weight: 1.2, cooldown: 120,
-    cond: () => { const p = UZ.Econ.myProdutora(); return p && p.roster.length > 0; },
-    bind: () => ({ npc: U.pick(UZ.Econ.myProdutora().roster) }),
-    text: (S, c) => `${X.n(c.npc)} quer uma porcentagem maior: "Tô trazendo resultado, mereço mais."`,
-    choices: [
-      { t: 'Dar o aumento', fx: (S, c) => { const p = UZ.Econ.myProdutora(); p.cut = (p.cut || 0) + 0.05; return X.fx({ rel: [[c.npc, 1.2]] }) + ' · Sua parte nos royalties dele(a) diminuiu.'; } },
-      { t: 'Negar', passive: true, fx: (S, c) => X.roll(0.4) ? (UZ.Econ.releaseFromProdutora(c.npc), X.fx({ rel: [[c.npc, -1.5, true]] }) + ' · Ele(a) saiu da produtora.') : X.fx({ rel: [[c.npc, -0.6]] }) },
-    ],
-  });
   const emerg = (c) => { const e = UZ.S().ownEvents.find((x) => x.id === c.evId); return Math.max(600, Math.round(UZ.World.poi(e.poi).rent * 0.12 / 50) * 50); };
   E({
     id: 'evento_vende_pouco', cat: 'negocio', title: 'Ingressos encalhados', trigger: true, cooldown: 0,

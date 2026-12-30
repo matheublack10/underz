@@ -180,6 +180,12 @@
         Object.values(por).forEach((ids) => ids.sort((a, b) => !!rel[b].dating - !!rel[a].dating || Math.abs(rel[b].aff) - Math.abs(rel[a].aff)).slice(1).forEach((id) => { if (!rel[id].dating && !rel[id].ex && !(zap[id] && (zap[id].length || (zap[id].msgs || []).length))) delete rel[id]; }));
         data.meta.version = 3;
       }
+      if (data.meta.version < 4) {
+        // v4: a produtora ganhou caixa, nível, contratos, equipe e estrutura
+        UZ.Prod.migra(data);
+        data.pending = (data.pending || []).filter((x) => x.id !== 'produtora_aumento');
+        data.meta.version = 4;
+      }
       const blank = UZ.blankState();
       for (const k of Object.keys(blank)) if (data[k] === undefined) data[k] = blank[k];
       return data;
