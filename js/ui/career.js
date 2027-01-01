@@ -9,7 +9,7 @@
   const S = () => UZ.S();
   const TYPE = { single: 'Single', ep: 'EP', album: 'Álbum' };
   const STAGE = { letra: 'Letra', beat: 'Beat', gravacao: 'Gravação', mix: 'Mix', feat: 'Feat', pronta: 'Pronta' };
-  const where = (id) => { const p = UZ.World.poi(id); return p ? p.nome : id === 'label' ? 'Estúdio do contrato' : id === 'produtora' ? 'Estúdio da produtora' : id === 'home' ? 'Casa' : '—'; };
+  const where = (id) => { const p = UZ.World.poi(id); return p ? p.nome : id === 'label' ? 'Estúdio do contrato' : id === 'produtora' ? 'Estúdio da produtora' : id === 'home' ? 'Celular' : '—'; };
   UI.whereName = where;
 
   const CareerUI = {

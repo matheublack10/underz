@@ -144,7 +144,7 @@ Tudo em `js/core/config.js`.
 - **`CASA`**: descanso 4 / 2 / 1 por dia (depois não rende), folga 3,4 por energia e zera o cansaço, treino 0,5 a 0,7 bruto.
 - **`TOQUE`** (só tela de toque): batalha com tempo × 1,6; setas com janela × 1,5, viagem × 1,35, menos notas, sem duplas.
 - **`NOTAS`**: dias até uma notificação comum vencer; propostas, faltas e avisos do sistema duram 30.
-- **`MUSIC`**: `promoTeto(inf)` vai de R$ 30 mil a R$ 3 mi pela influência; acima de `promoCheia` o real rende cada vez menos; `postAlcance` 5% dos seguidores dão play num post de divulgação; `capaCelular` para em 45; `selfBeatQ` e `selfVocalQ` somam o estúdio.
+- **`MUSIC`**: `promoTeto(inf)` vai de R$ 30 mil a R$ 3 mi pela influência; acima de `promoCheia` o real rende cada vez menos; `postAlcance` 5% dos seguidores dão play num post de divulgação; `capaCelular` para em 45; `selfBeatQ`, `selfVocalQ` e `selfMixQ` (sozinho, no celular) dependem só da habilidade e têm teto baixo.
 - **`SHOWS`**: `fansConv` e `fansEvento` definem quantos do público passam a seguir. O dinheiro não mudou.
 - Preços do topo (roupa, carro, imóvel) em `js/data/catalog.js`. Quem já tinha paga custo e revende pelo preço que pagou.
 

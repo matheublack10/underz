@@ -20,7 +20,7 @@
 | Time | systems/time.js | calendário, energia diária, compromissos (só executáveis na data), faltas, avanço (dia, até compromisso, rotina), temporizadores |
 | Character | systems/character.js | NPCs (artistas, profissionais, família, amigos, desconhecidos), geração do mundo, carreira autônoma dos artistas, aposentadoria e novatos |
 | Relationship | systems/relationship.js | afinidade −5…+5 (corações/capetinhas), memória, mensagens, visitas, encontros, namoro, rivalidades em níveis, iniciativa dos NPCs; MOBs |
-| Economy | systems/economy.js | extrato, contas mensais, salário, royalties, moradia (só aluguel), vagas de garagem, roupas, veículos, home studio, empregos, marca |
+| Economy | systems/economy.js | extrato, contas mensais, salário, royalties, moradia (só aluguel), vagas de garagem, roupas, veículos, empregos, marca |
 | Prod | systems/produtora.js | produtora do jogador: nível e XP, caixa, contratos, satisfação, projetos (single, EP, álbum, SET), funcionários, loja, serviços, shows do elenco, calendário |
 | ProdIA | systems/produtora_ia.js | produtoras concorrentes, relações de -100 a 100 com causas, conflitos, alianças, ranking |
 | Music | systems/music.js | projetos (single/EP/álbum), produção por faixa, lançamentos, streams diários, parada semanal, tendências, viralização, ressurgimento, premiação anual |
@@ -168,4 +168,5 @@ Os projetos da produtora ficam em `S.prodProjects` com `pj.org` e usam o mesmo `
 
 ## Capa da abertura (v61)
 - `assets/ui/capa.webp` dentro de `.tl-arte` (lado direito; nasce do fundo preto em degradê, variável `--some`). Passa por trás do letreiro e, no celular, também dos botões. Passeia para o lado em 56 s (`tl-passeio`), sem parar; com movimento reduzido fica parada no centro. Com campanha salva, `.tl-arte::after` escurece a ilustração e o avatar ganha contorno claro.
-- Casas (`UZ.DATA.homes`, `js/data/catalog.js`): QUARTO (pais) + 6 para alugar no Quarto Andar. Nomes e legendas são do autor, não corrigir; sem localização. `vagas` = carros (moto e bicicleta não ocupam, `Econ.vagas()`), `festa` = lotação, `clima` = bônus de nota e efeito da festa, `studio` = estúdio incluso. Não se muda para casa com menos vaga que carros (`Econ.semVaga`), a não ser por despejo. Não existe mais compra de imóvel: a v7 do save devolve o preço pago e troca a morada pela mais próxima. Teste: `node tools/casas.js`.
+- Casas (`UZ.DATA.homes`, `js/data/catalog.js`): QUARTO (pais) + 6 para alugar no Quarto Andar. Nomes e legendas são do autor, não corrigir; sem localização. `vagas` = carros (moto e bicicleta não ocupam, `Econ.vagas()`), `festa` = lotação, `clima` = bônus de nota e efeito da festa. Não se muda para casa com menos vaga que carros (`Econ.semVaga`), a não ser por despejo. Não existe mais compra de imóvel: a v7 do save devolve o preço pago e troca a morada pela mais próxima. Teste: `node tools/casas.js`.
+- Home studio: removido na v66 (compra de equipamento, nível, curso, estúdio das casas e o acontecimento Arrombamento). Beat, voz e mix por conta própria são feitos no celular e dependem só da habilidade. A v8 do save devolve o que foi pago.

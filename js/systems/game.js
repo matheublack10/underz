@@ -90,7 +90,7 @@
         fans: Math.max(80, C.fans + O.fans), buzz: 0, money: C.money + O.money,
         energy: 4, energyMax: 4, fatigue: 0,
         persona: { polemico: 0, reservado: 0, engajado: 0, extravagante: 0, comercial: 0, experimental: 0 },
-        wardrobe: [], homeId: 'h_familia', vehicles: [], gear: [], job: null, labelDeal: null, mobId: null, brand: null, manager: null,
+        wardrobe: [], homeId: 'h_familia', vehicles: [], job: null, labelDeal: null, mobId: null, brand: null, manager: null,
         heat: 0, last: { release: null, show: null, post: 0 }, royaltyPending: 0, flags: {}, moods: [], studied: 0, awards: [], giftBeats: [],
         beatmaker: O.flag === 'beatmaker',
       };
@@ -98,7 +98,6 @@
       UZ.Econ.tx(0, 'outros', 'Início da carreira', 'start');
       // roupas de quem está começando
       ['c01', 'c07', 'c15', 'c20'].forEach((id) => S.player.wardrobe.push({ uid: U.uid('w'), itemId: id, day: -U.ri(120, 400) }));
-      if (O.flag === 'beatmaker') S.player.gear.push('sg_mic');
 
       UZ.Chars.generateWorld();
       const fam = UZ.Chars.makeFamily(sur);

@@ -54,8 +54,7 @@
         dado('Life Style', aqui ? h('b', '+' + hm.ls) : h('b' + (muda >= 0 ? '.good' : '.bad'), L.s1(muda))),
         dado('Garagem', hm.vagas ? [h('b', hm.vagas), hm.vagas === 1 ? ' carro' : ' carros'] : 'não tem'),
         dado('Roupas', h('b', hm.roupas), ' peças'),
-        dado('Festa', h('b', hm.festa), ' pessoas'),
-        dado('Estúdio', hm.studio ? ['nível ', h('b', hm.studio)] : 'não tem')),
+        dado('Festa', h('b', hm.festa), ' pessoas')),
       h('div.qan-bts', botao(hm, aqui)));
   }
 

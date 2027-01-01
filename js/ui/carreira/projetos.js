@@ -168,7 +168,7 @@
       if (!t.booked) return { k: 'gravacao', txt: 'Gravar vozes', e: casa ? 0 : custoE('gravacao'), nota: 'com hora marcada', go: () => CareerUI.recordModal(pj, t, act) };
       const s = sessaoDe(pj, t); return { due: s && s.day, espera: s ? `Sessão ${falta(s.day)}, ${curto(s.day)}${s.data.nome ? ': ' + s.data.nome : ''}` : 'Sessão marcada' };
     }
-    if (st === 'mix') return t.mix ? { due: t.mix.due, espera: `Mix de ${nome(t.mix.proId)} chega até ${curto(t.mix.due)}` } : { k: 'mix', txt: 'Mixar', nota: varias(iguais((x) => x.vocal != null && !x.mix)) || 'em casa ou pago', go: () => CareerUI.mixModal(pj, t, act) };
+    if (st === 'mix') return t.mix ? { due: t.mix.due, espera: `Mix de ${nome(t.mix.proId)} chega até ${curto(t.mix.due)}` } : { k: 'mix', txt: 'Mixar', nota: varias(iguais((x) => x.vocal != null && !x.mix)) || 'você mesmo ou pago', go: () => CareerUI.mixModal(pj, t, act) };
     if (st === 'feat') return { due: t.feat.due, espera: t.feat.status === 'aceito' ? `Falta o verso de ${nome(t.feat.id)}${t.feat.due ? ', até ' + curto(t.feat.due) : ''}` : `${nome(t.feat.id)} ainda não respondeu o convite` };
     return { pronta: true };
   }
@@ -309,13 +309,13 @@
     },
     waiting(t, o) { return (o === 'beat' && t.beat && t.beat.status === 'encomendado') || (o === 'mix' && t.mix && t.mix.status === 'encomendado') || (o === 'gravacao' && t.booked); },
     beatModal(pj, t, act) {
-      const M = UZ.Music, p = S().player, C = UZ.CFG.MUSIC, studio = UZ.Econ.studioLevel(), org = !!pj.org;
+      const M = UZ.Music, p = S().player, C = UZ.CFG.MUSIC, org = !!pj.org;
       const tids = org ? pj.tracks.filter((x) => x.lyr != null && !x.beat).map((x) => x.id) : [t.id], nx = tids.length, todas = (f) => { let r; tids.forEach((x) => { const y = f(x); r = !r || y.ok === false ? y : r; }); return r; };
       UI.modal((box, close) => {
         const go = (r) => { close(); act(r); }, eb = custoE('beatProprio');
         const ops = (org ? [] : p.giftBeats || []).map((g, i) => ({ q: g.q, qt: g.q, nome: 'Beat de presente', sub: `De ${UZ.Chars.name(g.from)}`, prazo: 'na hora', preco: 'grátis', go: () => go(M.beatGift(pj.id, t.id, i)) })).sort((a, b) => b.q - a.q);
         if (org) ops.push({ q: UZ.Prod.tec(UZ.Prod.perfil(pj).skill).beat, nome: 'Fazer em casa', sub: UZ.Prod.hab('produtor') ? 'Com o seu produtor musical' : 'Sem produtor musical: o artista se vira', prazo: `${nx} a ${nx * 3} dias`, preco: 'grátis', go: () => go(UZ.Prod.beatCasa(pj, tids)) });
-        else ops.push({ q: C.selfBeatQ(p.attrs.skill, studio), nome: 'Você produz', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: custo(eb), trava: semEnergia(eb), go: () => go(M.beatSelf(pj.id, t.id)) });
+        else ops.push({ q: C.selfBeatQ(p.attrs.skill), nome: 'Você produz', sub: 'No celular, só com a sua habilidade', prazo: 'na hora', preco: custo(eb), trava: semEnergia(eb), go: () => go(M.beatSelf(pj.id, t.id)) });
         ops.push({ q: U.avg(C.internetBeatQ, (x) => x), qt: C.internetBeatQ.join(' a '), nome: 'Licença na internet', prazo: 'na hora', preco: U.money(C.internetBeatPrice * nx), trava: semGrana(C.internetBeatPrice * nx, pj), go: () => go(todas((x) => M.beatInternet(pj.id, x))) });
         const pros = UZ.Chars.pros('beatmaker').concat(Object.values(S().chars).filter((c) => !org && c.pro && c.pro.friend && c.pro.role === 'beatmaker' && !c.art)).filter((c, i, a) => a.indexOf(c) === i);
         pros.sort((a, b) => a.pro.skill - b.pro.skill).forEach((c) => {
@@ -328,11 +328,11 @@
       }, { cls: 'prj-modal.prj-largo' });
     },
     mixModal(pj, t, act) {
-      const M = UZ.Music, p = S().player, studio = UZ.Econ.studioLevel(), em = custoE('mixProprio'), org = !!pj.org;
+      const M = UZ.Music, p = S().player, em = custoE('mixProprio'), org = !!pj.org;
       const tids = org ? pj.tracks.filter((x) => x.vocal != null && !x.mix).map((x) => x.id) : [t.id], nx = tids.length;
       UI.modal((box, close) => {
         const go = (r) => { close(); act(r); };
-        const ops = [org ? { q: UZ.Prod.tec(UZ.Prod.perfil(pj).skill).mix, nome: 'Mixar na casa', sub: UZ.Prod.hab('engenheiro') ? 'Com o seu engenheiro de áudio' : 'Sem engenheiro: sai no básico', prazo: `${nx} a ${nx * 2} dias`, preco: 'grátis', go: () => go(UZ.Prod.mixCasa(pj, tids)) } : { q: UZ.CFG.MUSIC.selfMixQ(p.attrs.skill, studio), nome: 'Mixar em casa', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: custo(em), trava: semEnergia(em), go: () => go(M.mixSelf(pj.id, t.id)) }];
+        const ops = [org ? { q: UZ.Prod.tec(UZ.Prod.perfil(pj).skill).mix, nome: 'Mixar na casa', sub: UZ.Prod.hab('engenheiro') ? 'Com o seu engenheiro de áudio' : 'Sem engenheiro: sai no básico', prazo: `${nx} a ${nx * 2} dias`, preco: 'grátis', go: () => go(UZ.Prod.mixCasa(pj, tids)) } : { q: UZ.CFG.MUSIC.selfMixQ(p.attrs.skill), nome: 'Você mixa', sub: 'No celular, só com a sua habilidade', prazo: 'na hora', preco: custo(em), trava: semEnergia(em), go: () => go(M.mixSelf(pj.id, t.id)) }];
         UZ.Chars.pros('engenheiro').sort((a, b) => a.pro.skill - b.pro.skill).forEach((c) => {
           const av = M.proAvailable(c, pj), price = M.proPrice(c) * nx;
           ops.push({ q: c.pro.skill, nome: c.nome, sub: c.pro.trait, prazo: `2 a ${UZ.CFG.MUSIC.mixDays.pro + 1} dias`, preco: U.money(price), trava: av.ok ? semGrana(price, pj) : av.msg || 'Indisponível agora.', go: () => { let r; tids.forEach((x) => { const y = M.mixOrder(pj.id, x, c.id); r = !r || y.ok === false ? y : r; }); go(r); } });
@@ -366,19 +366,19 @@
       const M = UZ.Music, st = S(), p = st.player, max = UZ.CFG.MUSIC.tracksPerSession, eg = custoE('gravacao');
       const livres = M.recordableTracks(pj).filter((x) => !x.booked);
       const rec = [t].concat(livres.filter((x) => x !== t)).filter(Boolean).slice(0, max), tids = rec.map((x) => x.id);
-      const studio = UZ.Econ.studioLevel(), estudios = M.studios(pj), org = !!pj.org, quem = org ? UZ.Prod.perfil(pj).skill : p.attrs.skill;
+      const estudios = M.studios(pj), org = !!pj.org, quem = org ? UZ.Prod.perfil(pj).skill : p.attrs.skill;
       const cheio = (d) => (org ? sid === 'produtora' && UZ.Prod.sessoesNoDia(d) >= UZ.Prod.capSessao() : UZ.Time.busyDay(d));
       let sid = estudios[0].id, day = org ? st.time.day + 1 : UZ.Career.freeDay(st.time.day, 1, 3) || st.time.day + 1; while (org && cheio(day)) day++;
       UI.modal((box, close) => {
         const go = (r) => { close(); act(r); }, corpo = h('div');
         const draw = () => {
           const rola = box.scrollTop, casa = sid === 'home', s = estudios.find((x) => x.id === sid);
-          const ops = (org ? [] : [{ on: casa, q: UZ.CFG.MUSIC.selfVocalQ(p.attrs.skill, studio), nome: 'Em casa, agora', sub: `Home studio nível ${studio}`, prazo: 'na hora', preco: 'grátis', trava: semEnergia(eg), go: () => { sid = 'home'; draw(); } }])
+          const ops = (org ? [] : [{ on: casa, q: UZ.CFG.MUSIC.selfVocalQ(p.attrs.skill), nome: 'No celular, agora', sub: 'Só com a sua habilidade', prazo: 'na hora', preco: 'grátis', trava: semEnergia(eg), go: () => { sid = 'home'; draw(); } }])
             .concat(estudios.map((x) => ({ on: x.id === sid, q: quem * 0.72 + x.q * 0.32, nome: org && x.id === 'produtora' ? 'Estúdio da casa' : x.nome, sub: `Qualidade ${x.q}`, prazo: 'com hora marcada', preco: x.price ? U.money(x.price) : 'grátis', trava: semGrana(x.price, pj), go: () => { sid = x.id; draw(); } })));
           const cab = cabeca('Voz'); cab.children[1].textContent = 'Onde'; cab.children[2].textContent = 'Quando'; cab.children[3].textContent = 'Diária';
           corpo.replaceChildren(h('div', cab, UI.paginas('prj-est', ops.map(opcao), { cls: 'prj-ops', mostra: Math.max(0, ops.findIndex((x) => x.on)), alt: () => Math.max(150, innerHeight * .9 - (casa ? 290 : innerWidth < 641 ? 500 : 480)) })),
             casa ? '' : h('div', dias(st.time.day + 1, 14, day, (d) => { day = d; draw(); }, { ocupado: cheio, rotulo: 'Dia da sessão' })),
-            h('div.prj-pe', casa ? h('button.btn.red', { onclick: () => go(M.recordHome(pj.id, tids)) }, h('span', 'Gravar em casa agora', h('small', `${eg} energia`)))
+            h('div.prj-pe', casa ? h('button.btn.red', { onclick: () => go(M.recordHome(pj.id, tids)) }, h('span', 'Gravar no celular agora', h('small', `${eg} energia`)))
               : h('button.btn.red', { onclick: () => go(M.scheduleRecording(pj.id, tids, sid, day)) }, h('span', `Agendar sessão para ${curto(day)}`, h('small', org ? (s.price ? U.money(s.price) + ' agora' : 'Sem custo') : `${s.price ? U.money(s.price) + ' agora' : 'Sem custo'} e ${eg} energia no dia`)))));
           box.scrollTop = rola;
         };

@@ -9,7 +9,7 @@
 
   UZ.CFG = {
     VERSION: '1.0.0',
-    SAVE_VERSION: 7,
+    SAVE_VERSION: 8,
 
     START: {
       date: '2027-01-04', // segunda-feira
@@ -157,10 +157,10 @@
       mixDays: { self: 1, pro: 4 },
       internetBeatPrice: 80,
       internetBeatQ: [33, 44],
-      // em casa: a habilidade manda, e cada nível de estúdio soma sempre
-      selfBeatQ: (skill, studio) => Math.min(30 + studio * 0.55, 8 + skill * 0.55 + studio * 0.18),
-      selfVocalQ: (skill, studio) => Math.min(studio + 18, skill * 0.8 + 14 + studio * 0.12),
-      selfMixQ: (skill, studio) => studio * 0.6 + skill * 0.35,
+      // sozinho, no celular: só a habilidade conta e o teto é baixo. Para passar dele, estúdio e profissionais
+      selfBeatQ: (skill) => Math.min(46, 13 + skill * 0.55),
+      selfVocalQ: (skill) => Math.min(48, 10 + skill * 0.72),
+      selfMixQ: (skill) => 12 + skill * 0.35,
       capaCelular: { base: 15, life: 0.2, varia: [-5, 8], teto: 45 },
       postAlcance: 0.05, // fração dos seguidores que dá play quando você divulga uma música
       weights: { beat: 0.3, lyrics: 0.3, vocal: 0.25, mix: 0.15 },

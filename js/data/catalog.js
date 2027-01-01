@@ -1,5 +1,5 @@
 /* UNDERZ — Catálogos das lojas: PicadilhaStore (roupas), Quarto Andar (imóveis),
- * MyCar (veículos) e equipamentos de home studio. As roupas com peça no avatar vêm de js/data/roupas.js.
+ * MyCar (veículos). As roupas com peça no avatar vêm de js/data/roupas.js.
  * ls = valor de imagem (Life Style) antes dos ganhos decrescentes.
  */
 (function (G) {
@@ -73,15 +73,15 @@
 
   // ---------- Casas (Quarto Andar) ----------
   // nomes e legendas são do autor do jogo: não "corrigir". scene = imagem em assets/ambientes; comfort entra na linha de base do bem-estar
-  // roupas = peças no guarda-roupa; vagas = carros (moto e bicicleta não ocupam); festa = convidados; clima = quanto a casa melhora a festa; studio = estúdio incluso
+  // roupas = peças no guarda-roupa; vagas = carros (moto e bicicleta não ocupam); festa = convidados; clima = quanto a casa melhora a festa
   UZ.DATA.homes = [
     { id: 'h_familia', scene: 'quarto', kind: 'familia', nome: 'QUARTO', rent: 0, ls: 3, comfort: 3, roupas: 16, vagas: 0, festa: 10, clima: 0, desc: 'A casa do seus pais inicial, você ainda é um fudido' },
     { id: 'h_barraco', scene: 'barraco', kind: 'aluguel', nome: 'BARRACO', rent: 650, ls: 5, comfort: 2, roupas: 20, vagas: 0, festa: 14, clima: 0, desc: 'barraco simples de 1 cômodo, cê continuas um fudido, mas com liberdade' },
     { id: 'h_kitnet', scene: 'kitnet', kind: 'aluguel', nome: 'KITNET DAORA', rent: 1300, ls: 9, comfort: 4, roupas: 35, vagas: 0, festa: 20, clima: 0, desc: 'Uma casa simples com 3 cômodos, finalmente um lugar descente' },
     { id: 'h_goma', scene: 'goma', kind: 'aluguel', nome: 'GOMA DE ARTISTA', rent: 3200, ls: 17, comfort: 6, roupas: 55, vagas: 1, festa: 35, clima: 0, desc: 'Agora você pode ter um carro, essa goma é bonita e tem uma garagem' },
     { id: 'h_foda', scene: 'foda', kind: 'aluguel', nome: 'CASA FODA', rent: 6500, ls: 25, comfort: 8, roupas: 80, vagas: 2, festa: 60, clima: 0, desc: 'Agora você pode ter 2 carros, a casa... é quase a mesma coisa, mas é FODA' },
-    { id: 'h_casarao', scene: 'casarao', kind: 'aluguel', nome: 'CASARÃO', rent: 20000, ls: 33, comfort: 9, roupas: 220, vagas: 3, festa: 130, clima: 8, studio: 70, desc: 'AGORA TU VIROU PATRÃO DE VERDADE. Casa enorme, com 3 espaços pra carros, closet e um lugar onde suas festas ganharão outro sentido!' },
-    { id: 'h_mansao', scene: 'mansao', kind: 'aluguel', nome: 'MANSÃO DE ARTISTA', rent: 60000, ls: 40, comfort: 10, roupas: 600, vagas: 4, festa: 200, clima: 12, studio: 80, desc: 'CARALHO! PERDEU A HUMILDADE? Essa casa tem 4 espaços pra carro, uma piscina e um closet ENORME, você finalmente alcançou o pódio.' },
+    { id: 'h_casarao', scene: 'casarao', kind: 'aluguel', nome: 'CASARÃO', rent: 20000, ls: 33, comfort: 9, roupas: 220, vagas: 3, festa: 130, clima: 8, desc: 'AGORA TU VIROU PATRÃO DE VERDADE. Casa enorme, com 3 espaços pra carros, closet e um lugar onde suas festas ganharão outro sentido!' },
+    { id: 'h_mansao', scene: 'mansao', kind: 'aluguel', nome: 'MANSÃO DE ARTISTA', rent: 60000, ls: 40, comfort: 10, roupas: 600, vagas: 4, festa: 200, clima: 12, desc: 'CARALHO! PERDEU A HUMILDADE? Essa casa tem 4 espaços pra carro, uma piscina e um closet ENORME, você finalmente alcançou o pódio.' },
   ];
 
   // ---------- Veículos (MyCar) ----------
@@ -111,14 +111,4 @@
     V('v22', 'Moto esportiva Tamura RR', 'Moto', 120000, 13, 200, ''),
   ];
 
-  // ---------- Equipamentos de home studio (nível 0–80) ----------
-  UZ.DATA.studioGear = [
-    { id: 'sg_mic', nome: 'Microfone condensador de entrada', price: 420, lvl: 12 },
-    { id: 'sg_int', nome: 'Interface de áudio 2 canais', price: 590, lvl: 12 },
-    { id: 'sg_fone', nome: 'Fone fechado de referência', price: 350, lvl: 8 },
-    { id: 'sg_midi', nome: 'Controlador MIDI + plugins', price: 1100, lvl: 10 },
-    { id: 'sg_acust', nome: 'Tratamento acústico do quarto', price: 1800, lvl: 12 },
-    { id: 'sg_monit', nome: 'Par de monitores de referência', price: 4900, lvl: 12 },
-    { id: 'sg_valv', nome: 'Microfone valvulado', price: 7900, lvl: 14 },
-  ];
 })(typeof window !== 'undefined' ? window : globalThis);

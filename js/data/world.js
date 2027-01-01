@@ -160,7 +160,7 @@
     { id: 'g_garcom', nome: 'Garçom em festa', energy: 2, pay: [110, 170], well: -1.5, contacts: true },
     { id: 'g_carga', nome: 'Carga e descarga de evento', energy: 2, pay: [120, 180], well: -3 },
     { id: 'g_freela_beat', nome: 'Vender beat para MC iniciante', energy: 1, pay: [60, 220], well: 0, req: { skill: 30 } },
-    { id: 'g_freela_mix', nome: 'Mixar som de iniciante', energy: 1, pay: [80, 260], well: 0, req: { skill: 42, studio: 30 } },
+    { id: 'g_freela_mix', nome: 'Mixar som de iniciante', energy: 1, pay: [80, 260], well: 0, req: { skill: 42 } },
     { id: 'g_flyer', nome: 'Arte de flyer para festa', energy: 1, pay: [70, 140], well: 0, req: { life: 25 } },
     { id: 'g_seguranca', nome: 'Apoio de produção em show', energy: 2, pay: [130, 200], well: -2, contacts: true },
     { id: 'g_oficina', nome: 'Oficina de rima em escola', energy: 1, pay: [150, 300], well: 1, req: { resp: 30 } },
@@ -171,7 +171,7 @@
     { id: 'st_livre', nome: 'Estudar teoria e referências (grátis)', where: 'biblioteca', price: 0, energy: 1, skill: 0.4 },
     { id: 'st_oficina', nome: 'Oficina de escrita e rima', where: 'cultural', price: 50, energy: 1, skill: 0.65 },
     { id: 'st_canto', nome: 'Aula de técnica vocal', where: 'escola', price: 140, energy: 2, skill: 1.1 },
-    { id: 'st_prod', nome: 'Curso intensivo de produção musical', where: 'escola', price: 220, energy: 2, skill: 1.2, studioXp: 3 },
+    { id: 'st_prod', nome: 'Curso intensivo de produção musical', where: 'escola', price: 220, energy: 2, skill: 1.2 },
     { id: 'st_palco', nome: 'Workshop de presença de palco', where: 'escola', price: 180, energy: 2, skill: 1.0, stage: 1 },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

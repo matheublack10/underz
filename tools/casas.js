@@ -35,7 +35,11 @@ t('lotação', (p.homeId = 'h_casarao', UZ.Festa.cabe() === 130));
 const base = H.find((h) => h.id === 'h_casarao'), cl = base.clima, com = media('h_casarao'); base.clima = 0; const sem = media('h_casarao'); base.clima = cl; t('casarão melhora a festa', com > sem + 4, [com, sem]);
 // saves antigos
 const antigo = (homeId, owned) => { const d = JSON.parse(JSON.stringify(S)); d.meta.version = 6; d.player.homeId = homeId; d.player.ownedHomes = owned; d.player.money = 1000; return migra(d); };
-[['h_republica', 'h_barraco'], ['h_kit_leste', 'h_kitnet'], ['h_apto_sul', 'h_goma'], ['h_varanda', 'h_foda'], ['h_cob_aluguel', 'h_casarao'], ['h_familia', 'h_familia'], ['h_xyz', 'h_familia']].forEach(([a, b]) => { const d = antigo(a, []); t('save antigo ' + a, d.player.homeId === b && d.player.money === 1000 && d.meta.version === 7); });
+[['h_republica', 'h_barraco'], ['h_kit_leste', 'h_kitnet'], ['h_apto_sul', 'h_goma'], ['h_varanda', 'h_foda'], ['h_cob_aluguel', 'h_casarao'], ['h_familia', 'h_familia'], ['h_xyz', 'h_familia']].forEach(([a, b]) => { const d = antigo(a, []); t('save antigo ' + a, d.player.homeId === b && d.player.money === 1000 && d.meta.version === UZ.CFG.SAVE_VERSION); });
 { const d = antigo('h_mansao', [{ homeId: 'h_mansao', price: 38000000 }, { homeId: 'h_loft', price: 790000 }]); t('imóvel comprado volta em dinheiro', d.player.money === 1000 + 38790000 && d.player.homeId === 'h_mansao' && !d.player.ownedHomes && d.ledger[0].v === 38790000); t('migrar de novo não paga outra vez', migra(d).player.money === 1000 + 38790000); }
+// home studio: saiu do jogo na v8 do save
+{ const d = JSON.parse(JSON.stringify(S)); Object.assign(d.player, { money: 1000, beatmaker: true, gear: ['sg_mic', 'sg_int', 'sg_monit'], studioXp: 6 }); d.meta.version = 7; migra(d); t('equipamento volta em dinheiro', d.player.money === 1000 + 590 + 4900 && !d.player.gear && !('studioXp' in d.player)); t('devolve uma vez só', migra(d).player.money === 6490); }
+t('home studio saiu', !E.buyGear && !E.studioLevel && !UZ.DATA.studioGear && !UZ.Events.get('equipamento_roubado') && H.every((h) => !h.studio) && !('gear' in p));
+{ const M = UZ.CFG.MUSIC, pior = 48; [5, 30, 60, 100].forEach((k) => t('estúdio pago ganha do celular com habilidade ' + k, k * 0.72 + pior * 0.32 > M.selfVocalQ(k), [k * 0.72 + pior * 0.32, M.selfVocalQ(k)])); }
 for (let i = 0; i < 40; i++) { S.pending = []; p.energy = 9; UZ.Time.advanceDay(); } t('40 dias sem erro', true);
 console.log(`${ok} de ${tot} conferências passaram`); process.exit(ok === tot ? 0 : 1);

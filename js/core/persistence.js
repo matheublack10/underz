@@ -197,6 +197,15 @@
         delete p.ownedHomes;
         data.meta.version = 7;
       }
+      if (data.meta.version < 8 && data.player) {
+        // v8: o home studio saiu do jogo. O equipamento comprado volta em dinheiro (o microfone de quem nasceu Rato de estúdio era de graça)
+        const p = data.player, PAGO = { sg_mic: p.beatmaker ? 0 : 420, sg_int: 590, sg_fone: 350, sg_midi: 1100, sg_acust: 1800, sg_monit: 4900, sg_valv: 7900 };
+        const volta = (p.gear || []).reduce((a, id) => a + (PAGO[id] || 0), 0);
+        if (volta) { p.money += volta; (data.ledger = data.ledger || []).unshift({ id: 'v8_estudio', d: data.time.day, v: volta, c: 'venda', desc: 'Equipamento do home studio devolvido pelo preço pago' }); }
+        delete p.gear; delete p.studioXp;
+        data.pending = (data.pending || []).filter((x) => x.id !== 'equipamento_roubado');
+        data.meta.version = 8;
+      }
       const blank = UZ.blankState();
       for (const k of Object.keys(blank)) if (data[k] === undefined) data[k] = blank[k];
       return data;

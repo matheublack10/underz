@@ -160,24 +160,6 @@
     fare() { return Econ.hasVehicle() ? 0 : E().transportFare; },
     payFare(where) { const f = Econ.fare(); if (f) Econ.tx(-f, 'transporte', 'Transporte' + (where ? ': ' + where : '')); },
 
-    // ---------- equipamento ----------
-    buyGear(id) {
-      const p = UZ.S().player, g = UZ.DATA.studioGear.find((x) => x.id === id);
-      if (p.gear.includes(id)) return { ok: false, msg: 'Você já tem.' };
-      if (p.money < g.price) return { ok: false, msg: 'Saldo insuficiente.' };
-      Econ.tx(-g.price, 'equipamento', g.nome, 'gear_' + id);
-      p.gear.push(id);
-      return { ok: true, msg: `${g.nome} instalado. Home studio nível ${Econ.studioLevel()}.` };
-    },
-    /** o curso de produção também conta para o nível */
-    studioCurso() { return Math.min(9, UZ.S().player.studioXp || 0); },
-    studioLevel() {
-      const p = UZ.S().player;
-      const gear = U.sum(p.gear.map((id) => UZ.DATA.studioGear.find((g) => g.id === id)), (g) => g.lvl);
-      const h = Econ.home();
-      return Math.min(80, Math.max(gear + 6 + Econ.studioCurso(), h.studio || 0));
-    },
-
     // ---------- emprego CLT ----------
     job() { const p = UZ.S().player; return p.job ? UZ.DATA.jobs.find((j) => j.id === p.job.id) : null; },
     jobReqOk(j) {

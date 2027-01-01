@@ -477,15 +477,6 @@
     ],
   });
   E({
-    id: 'equipamento_roubado', cat: 'financeiro', title: 'Arrombamento', weight: 0.7, cooldown: 300,
-    cond: () => (X.p().gear || []).length > 1,
-    text: () => 'Entraram na sua casa e levaram parte do equipamento do home studio.',
-    choices: [
-      { t: 'Registrar B.O. e seguir', passive: true, fx: () => { const g = X.p().gear.pop(); return X.fx({ well: -6 }) + ` · Perdeu: ${UZ.DATA.studioGear.find((x) => x.id === g).nome}`; } },
-      { t: 'Pedir ajuda da quebrada para achar', fx: () => X.roll(0.4) ? 'A quebrada achou e devolveu. Respeito.' + X.fx({ well: 2 }) : (X.p().gear.pop(), X.fx({ well: -5 }) + ' · Não acharam.') },
-    ],
-  });
-  E({
     id: 'aluguel_reajuste', cat: 'financeiro', title: 'Reajuste do aluguel', weight: 1, cooldown: 365,
     cond: () => UZ.Econ.home().kind === 'aluguel',
     text: () => 'O contrato venceu e o proprietário quer uma taxa de renovação de R$ 500.',

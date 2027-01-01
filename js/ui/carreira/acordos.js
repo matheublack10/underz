@@ -336,17 +336,10 @@
 
     // ===================== EQUIPE =====================
     t_equipe(el) {
-      const p = S().player, E = UZ.Econ, nivel = E.studioLevel();
+      const p = S().player;
       const pros = (r) => UI.paginas('pros-' + r, UZ.Chars.pros(r).slice().sort((a, b) => (b.id === p.manager) - (a.id === p.manager) || a.pro.skill - b.pro.skill).map((c) => h('div.aco', CareerUI.pro(c))), { cls: 'aco-pros' });
-      const M = UZ.CFG.MUSIC, sk = p.attrs.skill, ef = (n) => [M.selfBeatQ(sk, n), M.selfVocalQ(sk, n), M.selfMixQ(sk, n)].map((x) => Math.round(U.clamp(x, 5, 95))), hoje = ef(nivel);
-      const ganho = (g) => { const d = ef(Math.min(80, Math.max(nivel, nivel + (UZ.Econ.home().studio ? 0 : g.lvl)))).map((x, i) => x - hoje[i]); return ['beat', 'voz', 'mix'].map((n, i) => (d[i] > 0 ? `${n} +${d[i]}` : null)).filter(Boolean).join(', ') || 'não muda nada agora'; };
-      const curso = E.studioCurso();
-      const estudio = () => [h('div.aco', h('div.aco-nivel', h('b', String(nivel)), h('span', 'nível, de 80' + (curso ? ` (curso de produção: +${curso})` : '')), barra(nivel, 80)), UI.nums([['Beat em casa', hoje[0]], ['Voz em casa', hoje[1]], ['Mix em casa', hoje[2]]])), UI.paginas('gear', UZ.DATA.studioGear.map((g) => {
-        const tem = p.gear.includes(g.id), da = p.money >= g.price;
-        return h('li' + (tem ? '.tem' : ''), h('div', h('b', g.nome), h('small', tem ? `+${g.lvl} de nível` : `+${g.lvl} de nível: ${ganho(g)}`)), tem ? h('span.aco-tem', icon('check'), 'Tem') : h('button.btn.sm' + (da ? '' : '.off'), { 'aria-label': `Comprar ${g.nome} por ${U.money(g.price)}`, onclick: () => act(E.buyGear(g.id)) }, U.money(g.price)));
-      }), { tag: 'ul', cls: 'aco-estudio' })];
       const palco = () => { const P = UZ.Palco, Q = UZ.PalcoUI; return UI.paginas('pros-palco', Object.keys(P.EQUIPE).flatMap((k) => { const l = UZ.Equipe.conhecidos(k); return [h('h3.pal-func.pag-cola', icon(P.EQUIPE[k].icon), P.EQUIPE[k].nome)].concat(l.length ? l.map((c) => h('div.pal-cargo', Q.rosto(c), h('span.grow', h('b', c.nome), h('small', P.EQUIPE[k].n[c.palco.n - 1])), Q.nv(c.palco.n))) : [h('p.pal-diz', 'Você ainda não conhece ninguém.')]); }), { cls: 'pal-turma' }); };
-      el.append(UI.abas('equipe', [{ id: 'palco', t: 'Palco', render: palco }].concat(Object.entries(ROLES).filter(([r]) => r !== 'dj').map(([r, n]) => ({ id: r, t: n, render: () => pros(r) })), { id: 'estudio', t: 'Home studio', render: estudio })));
+      el.append(UI.abas('equipe', [{ id: 'palco', t: 'Palco', render: palco }].concat(Object.entries(ROLES).filter(([r]) => r !== 'dj').map(([r, n]) => ({ id: r, t: n, render: () => pros(r) })))));
     },
     pro(c) {
       const p = S().player, r = c.pro.role, chefe = r === 'empresario', av = UZ.Music.proAvailable(c), lv = UZ.Rel.level(c.id), cheio = c.pro.price, preco = chefe ? cheio : UZ.Music.proPrice(c), seu = p.manager === c.id;

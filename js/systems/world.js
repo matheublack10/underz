@@ -107,7 +107,6 @@
       if (!S.daily.gigs) {
         const avail = UZ.DATA.gigs.filter((g) => {
           if (g.needs === 'vehicle' && !UZ.Econ.hasVehicle(true)) return false;
-          if (g.req && g.req.studio && UZ.Econ.studioLevel() < g.req.studio) return false;
           if (g.req && !UZ.Attr.meets({ skill: g.req.skill, resp: g.req.resp, life: g.req.life }).ok) return false;
           return true;
         });
@@ -141,7 +140,6 @@
       if (st.price) UZ.Econ.tx(-st.price, 'estudo', st.nome);
       const g = UZ.Attr.change('skill', st.skill * U.rf(0.85, 1.15), st.nome);
       p.studied = (p.studied || 0) + 1;
-      if (st.studioXp) p.studioXp = (p.studioXp || 0) + st.studioXp;
       if (st.stage) p.stage = (p.stage || 0) + st.stage;
       if (U.chance(0.15)) { const c = UZ.Chars.makeStranger(U.pick(['pessoa', 'artista'])); UZ.Rel.ensure(c.id, 0.5); return { ok: true, msg: `${st.nome}: habilidade +${U.round(g, 2)}. Conheceu ${c.nome} na aula.` }; }
       return { ok: true, msg: `${st.nome}: habilidade +${U.round(g, 2)}.` };

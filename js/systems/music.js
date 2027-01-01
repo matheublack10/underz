@@ -135,11 +135,10 @@
       const p = UZ.S().player, pj = Music.proj(pid), t = Music.findTrack(pid, tid);
       if (pj.org) return UZ.Prod.beatCasa(pj, [tid]);
       if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.beatProprio, 'Produzir beat')) return { ok: false, msg: 'Sem energia.' };
-      const studio = UZ.Econ.studioLevel();
-      const q = Math.round(U.clamp(M().selfBeatQ(p.attrs.skill, studio) + U.rf(-5, 6) + (p.origin === 'estudio' ? 6 : 0), 5, 95));
+      const q = Math.round(U.clamp(M().selfBeatQ(p.attrs.skill) + U.rf(-5, 6) + (p.origin === 'estudio' ? 6 : 0), 5, 95));
       t.beat = { src: 'self', q, status: 'pronto' };
       UZ.Attr.change('skill', 0.08, 'Produção');
-      return { ok: true, msg: `Beat próprio pronto (qualidade ${q}). Home studio nível ${studio}.` };
+      return { ok: true, msg: `Beat próprio pronto (qualidade ${q}).` };
     },
     beatInternet(pid, tid) {
       const pj = Music.proj(pid), t = Music.findTrack(pid, tid);
@@ -215,15 +214,14 @@
       const S = UZ.S(), p = S.player, pj = Music.proj(pid);
       tids = tids.slice(0, M().tracksPerSession);
       if (!tids.length) return { ok: false, msg: 'Nenhuma faixa pronta para gravar.' };
-      if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.gravacao, 'Gravar em casa')) return { ok: false, msg: 'Sem energia.' };
-      const studio = UZ.Econ.studioLevel();
+      if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.gravacao, 'Gravar no celular')) return { ok: false, msg: 'Sem energia.' };
       tids.forEach((tid) => {
         const t = Music.findTrack(pid, tid);
-        t.vocal = Math.round(U.clamp(M().selfVocalQ(p.attrs.skill, studio) + U.rf(-5, 5), 5, 95));
+        t.vocal = Math.round(U.clamp(M().selfVocalQ(p.attrs.skill) + U.rf(-5, 5), 5, 95));
         t.recAt = 'home';
       });
       UZ.Attr.change('skill', 0.15, 'Gravação');
-      return { ok: true, msg: `Gravou ${tids.length} faixa(s) em casa. O home studio limita a qualidade (nível ${studio}).` };
+      return { ok: true, msg: `Gravou ${tids.length} faixa(s) no celular. Num estúdio a voz sai melhor.` };
     },
     studios(pj) {
       const S = UZ.S(), p = S.player;
@@ -270,10 +268,9 @@
       const p = UZ.S().player, pj = Music.proj(pid), t = Music.findTrack(pid, tid);
       if (pj.org) return UZ.Prod.mixCasa(pj, [tid]);
       if (!UZ.Time.spend(UZ.CFG.ENERGY.cost.mixProprio, 'Mixar')) return { ok: false, msg: 'Sem energia.' };
-      const studio = UZ.Econ.studioLevel();
-      const q = Math.round(U.clamp(M().selfMixQ(p.attrs.skill, studio) + U.rf(-4, 5), 5, 92));
+      const q = Math.round(U.clamp(M().selfMixQ(p.attrs.skill) + U.rf(-4, 5), 5, 92));
       t.mix = { src: 'self', q, status: 'pronto' };
-      return { ok: true, msg: `Mix caseira pronta (qualidade ${q}).` };
+      return { ok: true, msg: `Mix pronta (qualidade ${q}).` };
     },
     mixOrder(pid, tid, proId) {
       const S = UZ.S(), pj = Music.proj(pid), t = Music.findTrack(pid, tid), c = S.chars[proId];
