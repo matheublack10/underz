@@ -344,7 +344,7 @@
       enquete: ['ENQUETE: quem leva o prêmio de revelação esse ano? Comenta aí 👇', 'Melhor flow da nova geração: {a} ou {b}?', 'Qual o hino do ano até agora?', 'Feat dos sonhos: {a} com {b}. Concorda?'],
       ranking: ['TOP 3 da semana no Musicton SP: 1. "{s1}" 2. "{s2}" 3. "{s3}"', '{a} lidera os ouvintes mensais em SP. Merecido?'],
       meme: ['Eu: vou dormir cedo hoje. Também eu, 3h da manhã: escrevendo rima', 'Beatmaker quando você pede "só mais um ajuste" 💀', 'Quando o MC esquece a letra e manda "aí, faz barulho!"', 'O open mic começa às 20h. Começa de verdade às 23h40', 'Ninguém: ... Rapper paulista: "garoa"', 'Todo grupo de amigos tem aquele que "vai lançar o álbum ano que vem"'],
-      loja: ['Coleção nova de bonés chegou na PicadilhaStore. Estoque limitado.', 'Frete grátis só hoje na PicadilhaStore 👟', 'Quarto Andar: kitnets e repúblicas na {z} com preço de quem tá começando.', 'MyCar: seminovos com parcela que cabe no bolso do artista independente.'],
+      loja: ['Coleção nova de bonés chegou na PicadilhaStore. Estoque limitado.', 'Frete grátis só hoje na PicadilhaStore 👟', 'Quarto Andar: do BARRACO à MANSÃO DE ARTISTA, tem casa pra todo bolso.', 'MyCar: seminovos com parcela que cabe no bolso do artista independente.'],
       agenda: ['AGENDA: {d} tem {e} aqui {nv}. Entrada {pr}.', '{D} a casa abre às 22h: {e}. Lista amiga até meia-noite.'],
     },
     comments: {

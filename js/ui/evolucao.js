@@ -27,7 +27,7 @@
     life: {
       nome: 'Life Style', ic: 'shirt', frase: 'O que você veste, onde mora, no que anda.',
       sobe: ['Roupas de categorias diferentes', 'Morar melhor', 'Veículos e marca própria'],
-      cai: ['Roupa que sai de moda', 'Vender roupa, imóvel ou veículo'],
+      cai: ['Roupa que sai de moda', 'Vender roupa ou veículo'],
     },
     well: {
       nome: 'Bem-estar', ic: 'heart', frase: 'Sua cabeça e seu corpo. Vira energia.',

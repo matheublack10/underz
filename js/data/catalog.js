@@ -71,27 +71,17 @@
     C('c54', 'Corta-vento Picadilha 10 anos', 'jaqueta', 'Picadilha', 560, 7, 'rua', '#c6ff3d'),
   ];
 
-  // ---------- Imóveis (Quarto Andar) ----------
-  // scene = cenário desenhado no HUB; comfort entra na linha de base do bem-estar
-  const P = (o) => o;
-  // roupas: quantas peças cabem no guarda-roupa
+  // ---------- Casas (Quarto Andar) ----------
+  // nomes e legendas são do autor do jogo: não "corrigir". scene = imagem em assets/ambientes; comfort entra na linha de base do bem-estar
+  // roupas = peças no guarda-roupa; vagas = carros (moto e bicicleta não ocupam); festa = convidados; clima = quanto a casa melhora a festa; studio = estúdio incluso
   UZ.DATA.homes = [
-    P({ id: 'h_familia', roupas: 16, nome: 'Casa da família', zone: null, kind: 'familia', rent: 0, price: 0, ls: 3, comfort: 3, scene: 'familia', desc: 'Seu quarto de sempre. Sem aluguel, mas você ajuda em casa e divide o espaço.', hidden: true }),
-    P({ id: 'h_republica', roupas: 10, nome: 'Quarto em república', zone: 'centro', kind: 'aluguel', rent: 750, ls: 5, comfort: 1, scene: 'republica', desc: 'Barulho, gente entrando e saindo, liberdade total.' }),
-    P({ id: 'h_kit_leste', roupas: 20, nome: 'Kitnet na Vila Esperança', zone: 'leste', kind: 'aluguel', rent: 950, ls: 7, comfort: 3, scene: 'kitnet', desc: 'Pequena e sua. Perto da batalha de domingo.' }),
-    P({ id: 'h_kit_centro', roupas: 24, nome: 'Kitnet perto do viaduto', zone: 'centro', kind: 'aluguel', rent: 1300, ls: 9, comfort: 3, scene: 'kitnet', desc: 'Prédio antigo, vista da cidade acesa.' }),
-    P({ id: 'h_apto_norte', roupas: 32, nome: 'Apto 1 dormitório na Ladeira', zone: 'norte', kind: 'aluguel', rent: 1650, ls: 12, comfort: 5, scene: 'apto', desc: 'Quarto, sala e um cantinho para o estúdio.' }),
-    P({ id: 'h_apto_sul', roupas: 40, nome: 'Apto 2 dormitórios na Caixa d\'Água', zone: 'sul', kind: 'aluguel', rent: 2150, ls: 14, comfort: 6, scene: 'apto', desc: 'Espaço para receber os parceiros.' }),
-    P({ id: 'h_studio_oeste', roupas: 48, nome: 'Studio moderno no Pinheiral', zone: 'oeste', kind: 'aluguel', rent: 3400, ls: 20, comfort: 6, scene: 'loft', desc: 'Prédio novo com academia e coworking.' }),
-    P({ id: 'h_varanda', roupas: 60, nome: 'Apto com varanda no Centro', zone: 'centro', kind: 'aluguel', rent: 5300, ls: 25, comfort: 8, scene: 'apto_bom', desc: 'Varanda gourmet e vista do skyline.' }),
-    P({ id: 'h_cob_aluguel', roupas: 100, nome: 'Cobertura alugada na Oeste', zone: 'oeste', kind: 'aluguel', rent: 14500, ls: 33, comfort: 9, scene: 'cobertura', desc: 'Piscina, terraço e vizinhos famosos.' }),
-    P({ id: 'h_casa_leste', roupas: 45, nome: 'Casa térrea na Leste', zone: 'leste', kind: 'compra', price: 215000, ls: 12, comfort: 6, scene: 'casa', desc: 'Quintal, churrasqueira e a quebrada inteira perto.' }),
-    P({ id: 'h_apto_compra', roupas: 45, nome: 'Apto 2 dormitórios na Norte', zone: 'norte', kind: 'compra', price: 345000, ls: 15, comfort: 6, scene: 'apto', desc: 'Primeiro imóvel próprio com cara de vitória.' }),
-    P({ id: 'h_sobrado', roupas: 65, nome: 'Sobrado na Sul', zone: 'sul', kind: 'compra', price: 530000, ls: 20, comfort: 8, scene: 'sobrado', desc: 'Dois andares, garagem e espaço de ensaio.' }),
-    P({ id: 'h_loft', roupas: 75, nome: 'Loft industrial no Centro', zone: 'centro', kind: 'compra', price: 790000, ls: 26, comfort: 7, scene: 'loft', desc: 'Tijolo aparente, pé-direito alto, cara de clipe.' }),
-    P({ id: 'h_alto', roupas: 100, nome: 'Apto alto padrão na Oeste', zone: 'oeste', kind: 'compra', price: 2400000, ls: 32, comfort: 9, scene: 'apto_bom', desc: 'Porteiro 24h, vista para o parque.' }),
-    P({ id: 'h_cobertura', roupas: 160, nome: 'Cobertura duplex na Oeste', zone: 'oeste', kind: 'compra', price: 11500000, ls: 38, comfort: 10, scene: 'cobertura', desc: 'Terraço com piscina e skyline inteiro.' }),
-    P({ id: 'h_mansao', roupas: 300, nome: 'Mansão com estúdio na Serra', zone: 'norte', kind: 'compra', price: 38000000, ls: 40, comfort: 10, scene: 'mansao', studio: 80, desc: 'Estúdio profissional dentro de casa e mata ao redor.' }),
+    { id: 'h_familia', scene: 'quarto', kind: 'familia', nome: 'QUARTO', rent: 0, ls: 3, comfort: 3, roupas: 16, vagas: 0, festa: 10, clima: 0, desc: 'A casa do seus pais inicial, você ainda é um fudido' },
+    { id: 'h_barraco', scene: 'barraco', kind: 'aluguel', nome: 'BARRACO', rent: 650, ls: 5, comfort: 2, roupas: 20, vagas: 0, festa: 14, clima: 0, desc: 'barraco simples de 1 cômodo, cê continuas um fudido, mas com liberdade' },
+    { id: 'h_kitnet', scene: 'kitnet', kind: 'aluguel', nome: 'KITNET DAORA', rent: 1300, ls: 9, comfort: 4, roupas: 35, vagas: 0, festa: 20, clima: 0, desc: 'Uma casa simples com 3 cômodos, finalmente um lugar descente' },
+    { id: 'h_goma', scene: 'goma', kind: 'aluguel', nome: 'GOMA DE ARTISTA', rent: 3200, ls: 17, comfort: 6, roupas: 55, vagas: 1, festa: 35, clima: 0, desc: 'Agora você pode ter um carro, essa goma é bonita e tem uma garagem' },
+    { id: 'h_foda', scene: 'foda', kind: 'aluguel', nome: 'CASA FODA', rent: 6500, ls: 25, comfort: 8, roupas: 80, vagas: 2, festa: 60, clima: 0, desc: 'Agora você pode ter 2 carros, a casa... é quase a mesma coisa, mas é FODA' },
+    { id: 'h_casarao', scene: 'casarao', kind: 'aluguel', nome: 'CASARÃO', rent: 20000, ls: 33, comfort: 9, roupas: 220, vagas: 3, festa: 130, clima: 8, studio: 70, desc: 'AGORA TU VIROU PATRÃO DE VERDADE. Casa enorme, com 3 espaços pra carros, closet e um lugar onde suas festas ganharão outro sentido!' },
+    { id: 'h_mansao', scene: 'mansao', kind: 'aluguel', nome: 'MANSÃO DE ARTISTA', rent: 60000, ls: 40, comfort: 10, roupas: 600, vagas: 4, festa: 200, clima: 12, studio: 80, desc: 'CARALHO! PERDEU A HUMILDADE? Essa casa tem 4 espaços pra carro, uma piscina e um closet ENORME, você finalmente alcançou o pódio.' },
   ];
 
   // ---------- Veículos (MyCar) ----------

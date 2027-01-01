@@ -70,7 +70,7 @@
   }
 
   function anuncio(v) {
-    const E = UZ.Econ, pl = S().player, falta = v.price - pl.money, tem = pl.vehicles.filter((x) => x.id === v.id).length;
+    const E = UZ.Econ, g = E.vagas(), lotado = E.ocupaVaga(v.id) && g.cheio, pl = S().player, falta = v.price - pl.money, tem = pl.vehicles.filter((x) => x.id === v.id).length;
     const sim = L.simula((p) => { p.vehicles.push({ uid: '_', id: v.id, day: S().time.day, price: v.price }); });
     return h('article.myc-anuncio',
       h('div.myc-pista', nave(v), tem ? h('span.myc-tem', icon('check'), 'Na sua garagem') : null),
@@ -80,6 +80,7 @@
         h('dl.myc-dados', dado('Custo por mês', U.money(mes(v, v.price))), dado('Life Style', L.s1(sim.depois.life - sim.antes.life))),
         v.perk ? h('p.myc-perk', icon('bolt'), v.perk) : null,
         falta > 0 ? h('button.btn.off', { 'aria-label': `${L.falta(falta)} para ${v.nome}`, onclick: () => act(E.buyVehicle(v.id)) }, L.falta(falta))
+          : lotado ? h('button.btn.off', { 'aria-label': `${g.cabe ? 'Garagem cheia' : 'Sem garagem'} para ${v.nome}`, onclick: () => act(E.buyVehicle(v.id)) }, g.cabe ? 'Garagem cheia' : 'Sem garagem')
           : h('button.btn', { 'aria-label': 'Comprar ' + v.nome, onclick: () => comprar(v) }, tem ? 'Comprar outro' : 'Comprar')));
   }
 
@@ -90,7 +91,8 @@
   }
 
   function garagem(b, pl) {
-    const E = UZ.Econ;
+    const E = UZ.Econ, g = E.vagas();
+    b.append(h('p.myc-vagas', h('b', `${g.tem} de ${g.cabe}`), g.cabe || g.tem ? ' vagas de carro ocupadas. Moto e bicicleta não ocupam.' : ' vagas: sua casa não tem garagem. Moto e bicicleta cabem em qualquer lugar.'));
     if (!pl.vehicles.length) {
       b.append(h('section.myc-vaga', desenhoVaga(), h('h3', 'Garagem vazia'), h('p', `Transporte público por enquanto: ${U.money(UZ.CFG.ECON.transportFare)} por saída.`)));
       return;

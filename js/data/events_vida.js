@@ -420,8 +420,8 @@
     id: 'despejo', cat: 'financeiro', title: 'Aviso de despejo', trigger: true, cooldown: 30,
     text: () => 'O proprietário mandou notificação: aluguel atrasado. Ou paga, ou desocupa em uma semana.',
     choices: [
-      { t: 'Voltar para a casa da família', fx: () => { const r = UZ.Econ.moveTo('h_familia'); if (!r.ok) { X.p().homeId = 'h_republica'; UZ.Attr.recalc(); return 'Sua família não pôde te receber: você foi para uma república barata. ' + X.fx({ well: -6 }); } return X.fx({ well: -6 }) + '. Mudança de volta para casa.'; } },
-      { t: 'Ir para uma república barata', fx: () => { X.p().homeId = 'h_republica'; UZ.Attr.recalc(); return X.fx({ well: -4 }); } },
+      { t: 'Voltar para a casa da família', fx: () => { const r = UZ.Econ.moveTo('h_familia', true); if (!r.ok) { X.p().homeId = 'h_barraco'; UZ.Attr.recalc(); return 'Sua família não pôde te receber: você foi para um barraco. ' + X.fx({ well: -6 }); } return X.fx({ well: -6 }) + '. Mudança de volta para casa.'; } },
+      { t: 'Ir para um barraco', fx: () => { X.p().homeId = 'h_barraco'; UZ.Attr.recalc(); return X.fx({ well: -4 }); } },
       { t: 'Pedir ajuda a um amigo próximo', req: () => !!X.friend(4) || 'Ninguém tão próximo', fx: () => { const f = X.friend(4); return X.fx({ money: [1500, 'familia', 'Ajuda de amigo'], rel: [[f.id, -0.3]], well: 2 }) + ' · Você vai ficar devendo essa.'; } },
     ],
   });

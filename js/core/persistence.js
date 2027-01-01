@@ -188,6 +188,15 @@
       }
       if (data.meta.version < 5) { UZ.YouClip.migra(data); data.meta.version = 5; } // v5: YouClip
       if (data.meta.version < 6) { UZ.Visual.migra(data); data.meta.version = 6; } // v6: avatares novos
+      if (data.meta.version < 7 && data.player) {
+        // v7: só existem as 7 casas do jogo, todas de aluguel. Cada morada antiga vira a mais próxima e imóvel comprado volta em dinheiro pelo preço pago
+        const p = data.player, VIRA = { h_republica: 'h_barraco', h_kit_leste: 'h_kitnet', h_kit_centro: 'h_kitnet', h_apto_norte: 'h_goma', h_apto_sul: 'h_goma', h_casa_leste: 'h_goma', h_apto_compra: 'h_goma', h_studio_oeste: 'h_foda', h_varanda: 'h_foda', h_sobrado: 'h_foda', h_loft: 'h_foda', h_cob_aluguel: 'h_casarao', h_alto: 'h_casarao', h_cobertura: 'h_mansao', h_mansao: 'h_mansao' };
+        p.homeId = VIRA[p.homeId] || 'h_familia';
+        const volta = (p.ownedHomes || []).reduce((a, o) => a + (o.price || 0), 0);
+        if (volta) { p.money += volta; (data.ledger = data.ledger || []).unshift({ id: 'v7_imoveis', d: data.time.day, v: volta, c: 'venda', desc: 'Imóveis devolvidos pelo preço pago' }); }
+        delete p.ownedHomes;
+        data.meta.version = 7;
+      }
       const blank = UZ.blankState();
       for (const k of Object.keys(blank)) if (data[k] === undefined) data[k] = blank[k];
       return data;

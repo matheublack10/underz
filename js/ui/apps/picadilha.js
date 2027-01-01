@@ -25,9 +25,9 @@
   /** Calcula o efeito de uma mudança sem aplicar nada: muda cópias, lê os managers e devolve tudo ao lugar. */
   function simula(muda) {
     const p = S().player, antes = foto();
-    const g = { homeId: p.homeId, ownedHomes: p.ownedHomes, vehicles: p.vehicles, wardrobe: p.wardrobe, money: p.money };
+    const g = { homeId: p.homeId, vehicles: p.vehicles, wardrobe: p.wardrobe, money: p.money };
     try {
-      p.ownedHomes = [...p.ownedHomes]; p.vehicles = [...p.vehicles]; p.wardrobe = [...p.wardrobe];
+      p.vehicles = [...p.vehicles]; p.wardrobe = [...p.wardrobe];
       muda(p);
       return { antes, depois: foto() };
     } finally { Object.assign(p, g); }

@@ -54,7 +54,7 @@
     },
     homeScore(p) {
       const h = UZ.Econ.home();
-      return Math.min(C().LIFE.homeCap, h ? h.ls : 0) + Math.min(4, Math.max(0, (p.ownedHomes || []).length - 1) * 2);
+      return Math.min(C().LIFE.homeCap, h ? h.ls : 0);
     },
     vehicleScore(p) {
       const vals = (p.vehicles || []).map((v) => (UZ.DATA.vehicles.find((x) => x.id === v.id) || { ls: 0 }).ls).sort((a, b) => b - a);

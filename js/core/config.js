@@ -9,7 +9,7 @@
 
   UZ.CFG = {
     VERSION: '1.0.0',
-    SAVE_VERSION: 6,
+    SAVE_VERSION: 7,
 
     START: {
       date: '2027-01-04', // segunda-feira
@@ -114,9 +114,6 @@
       vehicleDepreciationYear: 0.13,
       vehicleUpkeepMonthly: 0.0065, // manutenção + IPVA sobre valor
       vehicleLuxury: [500000, 0.014], // a parte acima deste valor paga esta taxa (seguro, blindagem, peça importada)
-      propertyUpkeepMonthly: 0.0028, // IPTU + condomínio + manutenção sobre valor
-      propertyLuxury: [2000000, 0.007], // idem para imóveis: equipe, segurança, piscina
-      propertyResale: 0.9,
       salaryDay: 5,
       billsDay: 1,
       royaltyDay: 15,

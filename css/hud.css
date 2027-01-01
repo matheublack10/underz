@@ -194,7 +194,7 @@
 @media (orientation: portrait) {
   .hud { --m: clamp(.9px, calc(100vw / 390), 1.7px); --pad: calc(14 * var(--m)); --vao: calc(8 * var(--m)); --topo: max(calc(48 * var(--m)), 46px); --bq: calc(16 * var(--m)); --fone-w: calc(112 * var(--m)); --fone-h: calc(204 * var(--m)); --fone-r: var(--pad); --fone-aberto: 100%; --base: calc(12px + var(--sb)); --qa: calc(82 * var(--m)); --ca: calc(98 * var(--m)); }
   .hud-dia { left: var(--pad); right: var(--pad); top: calc(12px + var(--st)); }
-  .dia-linha { flex-direction: column; gap: calc(5 * var(--m)); align-items: flex-start; } .dia-n { font-size: calc(40 * var(--m)); } .dia-local { font-size: calc(23 * var(--m)); } .dia-local.longo { font-size: calc(19 * var(--m)); }
+  .dia-linha { flex-direction: column; gap: calc(5 * var(--m)); align-items: flex-start; } .dia-n { font-size: calc(40 * var(--m)); } .dia-local { font-size: calc(23 * var(--m)); } .dia-local.longo { font-size: calc(19 * var(--m)); } .dia-local.maior { font-size: calc(16.5 * var(--m)); }
   .dia-info { margin-top: calc(6 * var(--m)); } .dia-data { margin: 0; font-size: calc(20 * var(--m)); position: relative; } .dia-data::after { content: ''; position: absolute; inset: -10px -8px; } .dia-grana { font-size: calc(26 * var(--m)); }
   .dia-tempo { margin-top: calc(10 * var(--m)); width: 100%; } .hbt { font-size: calc(15.5 * var(--m)); gap: 8px; } .hbt-av { padding: 0 18px 0 15px; } .hbt-ag { padding: 0 2px 0 6px; } .tempo-menu { width: min(100%, 420px); }
   .hud-dir { right: var(--pad); top: calc(14px + var(--st)); grid-template-columns: var(--topo) var(--topo); gap: calc(12 * var(--m)) calc(10 * var(--m)); }

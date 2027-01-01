@@ -10,8 +10,8 @@
   'use strict';
   const UZ = (G.UZ = G.UZ || {});
   const UI = UZ.UI, h = UI.h, icon = UI.icon;
-  /** scene -> caminho da imagem (null = espaço vazio, ainda sem arte) */
-  const CENAS = { familia: null, republica: null, kitnet: null, apto: null, apto_bom: null, loft: null, cobertura: null, casa: null, sobrado: null, mansao: null };
+  /** scene -> caminho da imagem (sem imagem = espaço vazio) */
+  const CENAS = Object.fromEntries(['quarto', 'barraco', 'kitnet', 'goma', 'foda', 'casarao', 'mansao'].map((k) => [k, `assets/ambientes/${k}.webp`]));
 
   const MW = 873, MH = 667;              // caixa da cena no esboço (x 320..1193, y 150..817 de 1920x1080)
   const LADRILHO = [96, 48];             // malha isométrica do chão

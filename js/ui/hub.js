@@ -10,7 +10,6 @@
 
   let root = null, reg = {}, chaves = {};
   let grana = null, granaAnim = 0, energia = null, vistas = null, base = 0, vigia = null;
-  const LOCAL = { familia: 'Casa da família', republica: 'República', kitnet: 'Kitnet', apto: 'Apartamento', apto_bom: 'Apartamento', loft: 'Loft', cobertura: 'Cobertura', casa: 'Casa', sobrado: 'Sobrado', mansao: 'Mansão' };
   const ICONE = { zap: 'chat', agenda: 'cal', sistema: 'star', carreira: 'mic', noticias: 'news', musicton: 'music', youclip: 'play', socialgram: 'camera' };
 
   // ---------- glifos do HUD: sólidos, com partes que se mexem no hover (.vz = vazado, pega a cor do fundo) ----------
@@ -92,7 +91,7 @@
       chaves[k] = c;
       reg[k].replaceChildren(...[build()].flat().filter(Boolean));
     },
-    localAtual() { const e = UZ.Econ.home(); return LOCAL[e.scene] || e.nome; },
+    localAtual() { return UZ.Econ.home().nome; },
 
     draw() {
       if (!root || !UZ.S()) return;
@@ -120,7 +119,7 @@
       const d = U.date(S.time.day), dd = (n) => String(n).padStart(2, '0');
       const local = Hub.localAtual();
       return [
-        h('div.dia-linha', h('b.dia-n.disp', 'Dia ' + (S.time.day + 1)), h('span.dia-local.disp' + (local.length > 11 ? '.longo' : ''), local)),
+        h('div.dia-linha', h('b.dia-n.disp', 'Dia ' + (S.time.day + 1)), h('span.dia-local.disp' + (local.length > 11 ? '.longo' : '') + (local.length > 15 ? '.maior' : ''), local)),
         h('div.dia-info',
           h('button.dia-data.mono', { 'aria-label': `${U.fmtDateLong(S.time.day)}. Abrir calendário`, title: 'Calendário', onclick: ir(() => UZ.AgendaUI.open()) }, h('b', U.dname(S.time.day)), ` ${dd(d.getUTCDate())}.${dd(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`),
           h('div.dia-grana.disp', h('span.dia-valor'))),

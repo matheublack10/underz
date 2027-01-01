@@ -50,7 +50,7 @@
     { id: 'g_100k', t: 'Chegar a 100.000 seguidores', chk: (S) => S.player.fans >= 100000, r: { well: 6 } },
     { id: 'g_premio', t: 'Ganhar um Prêmio Underz da Cena', chk: (S) => (S.stats.premios || 0) >= 1, r: { well: 6 } },
     { id: 'g_negocio', t: 'Abrir uma marca ou produtora', chk: (S) => !!S.player.brand || !!UZ.Econ.myProdutora(), r: { resp: 1 } },
-    { id: 'g_imovel', t: 'Comprar um imóvel', chk: (S) => (S.player.ownedHomes || []).length >= 1, r: { well: 6 } },
+    { id: 'g_imovel', t: 'Morar numa casa com garagem', chk: () => UZ.Econ.home().vagas >= 1, r: { well: 6 } },
     { id: 'g_1m', t: 'Chegar a 1 milhão de seguidores', chk: (S) => S.player.fans >= 1e6, r: { well: 8 } },
     // depois do milhão: o que separa quem estourou de quem fica na história
     { id: 'g_numero1', t: 'Chegar ao #1 da parada', chk: (S) => (S.stats.numero1 || 0) >= 1, r: { resp: 2 } },
@@ -61,7 +61,7 @@
     { id: 'g_elenco', t: 'Ter 3 artistas na sua produtora', chk: () => { const x = UZ.Econ.myProdutora(); return !!x && x.roster.length >= 3; }, r: { resp: 2 } },
     { id: 'g_200m', t: 'Somar 200 milhões de streams', chk: (S) => (S.stats.streams || 0) >= 2e8, r: { fans: 5000 } },
     { id: 'g_10premios', t: 'Juntar 10 Prêmios Underz da Cena', chk: (S) => (S.stats.premios || 0) >= 10, r: { resp: 3 } },
-    { id: 'g_mansao', t: 'Comprar um imóvel de mais de R$ 2 milhões', chk: (S) => (S.player.ownedHomes || []).some((x) => x.price >= 2e6), r: { well: 6 } },
+    { id: 'g_mansao', t: 'Morar na MANSÃO DE ARTISTA', chk: (S) => S.player.homeId === 'h_mansao', r: { well: 6 } },
     { id: 'g_3m', t: 'Chegar a 3 milhões de seguidores', chk: (S) => S.player.fans >= 3e6, r: { well: 8 } },
     { id: 'g_topo', t: 'Ser o artista mais seguido da cena', chk: (S) => S.player.fans >= 1e6 && UZ.Chars.activeArtists().every((c) => c.art.fans < S.player.fans), r: { resp: 5 } },
   ];
@@ -90,7 +90,7 @@
         fans: Math.max(80, C.fans + O.fans), buzz: 0, money: C.money + O.money,
         energy: 4, energyMax: 4, fatigue: 0,
         persona: { polemico: 0, reservado: 0, engajado: 0, extravagante: 0, comercial: 0, experimental: 0 },
-        wardrobe: [], homeId: 'h_familia', ownedHomes: [], vehicles: [], gear: [], job: null, labelDeal: null, mobId: null, brand: null, manager: null,
+        wardrobe: [], homeId: 'h_familia', vehicles: [], gear: [], job: null, labelDeal: null, mobId: null, brand: null, manager: null,
         heat: 0, last: { release: null, show: null, post: 0 }, royaltyPending: 0, flags: {}, moods: [], studied: 0, awards: [], giftBeats: [],
         beatmaker: O.flag === 'beatmaker',
       };

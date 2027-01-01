@@ -19,7 +19,7 @@ const le = (f) => (f.endsWith('.txt') ? decodeURIComponent(escape(atob(fs.readFi
 for (const f of ['tools/saves/novo.json', 'tools/saves/meio.json', 'tools/saves/topo.json', 'save-rico.txt', 'save-maximo.txt']) {
   if (!fs.existsSync(path.join(ROOT, f))) continue;
   const a = UZ.Save.migrate(JSON.parse(le(f))), b = UZ.Save.migrate(JSON.parse(le(f))), cs = Object.values(a.chars);
-  ok(f + ' versão', a.meta.version === 6); ok(f + ' jogador', certo(a.player.look), a.player.look);
+  ok(f + ' versão', a.meta.version === 7); ok(f + ' jogador', certo(a.player.look), a.player.look);
   ok(f + ' personagens', cs.every((x) => !x.look || certo(x.look)), cs.filter((x) => x.look && !certo(x.look)).slice(0, 2).map((x) => x.look));
   ok(f + ' sempre igual', cs.filter((x) => x.role !== 'pro' || x.look).every((x) => JSON.stringify(x.look) === JSON.stringify(b.chars[x.id] && b.chars[x.id].look)));
   ok(f + ' nenhum visual antigo', !/"look":\{"skin"/.test(JSON.stringify(a)));

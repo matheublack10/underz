@@ -50,9 +50,10 @@ clipe 2, descansar 1, procurar emprego 1. Ações gratuitas com limite diário: 
 | Cheque especial | 6% a.m., incidindo no máximo sobre R$ 8 mil |
 | Limite de crédito | −R$ 2.500 (compras bloqueadas abaixo) |
 | Despejo | dívida de −R$ 4.000 em imóvel alugado |
+| Aluguel por mês | barraco R$ 650, kitnet R$ 1.300, goma R$ 3.200, casa foda R$ 6.500, casarão R$ 20.000, mansão R$ 60.000 (entrada de 2 aluguéis) |
 | Royalties | R$ 0,018 por stream (pagos dia 15) |
-| Revenda | roupas 25%, imóveis 90%, veículos depreciam 13%/ano |
-| Manutenção | veículo 0,65% do valor/mês (1,4% na parte acima de R$ 500 mil), imóvel 0,28%/mês (0,7% na parte acima de R$ 2 mi) |
+| Revenda | roupas 25%, veículos depreciam 13%/ano |
+| Manutenção | veículo 0,65% do valor/mês (1,4% na parte acima de R$ 500 mil) |
 
 ## Música (`MUSIC`)
 

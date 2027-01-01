@@ -10,9 +10,9 @@
 /* folha de confirmação */
 .loj-modal h2 { font-size: clamp(24px, 6vw, 34px); padding-top: 4px; }
 .loj-nome { margin-top: 8px; font-weight: 700; color: var(--tinta-2); }
-.loj-modal > :is(.myc-nave, .qan-fachada) { margin-top: 16px; background: var(--muro); }
-.loj-modal > .myc-nave { padding: 14px 24px 0; } .loj-modal > .qan-fachada { padding-top: 10px; }
-.loj-modal > :is(.myc-nave, .qan-fachada) svg { max-height: 130px; }
+.loj-modal > :is(.myc-nave) { margin-top: 16px; background: var(--muro); }
+.loj-modal > .myc-nave { padding: 14px 24px 0; }
+.loj-modal > :is(.myc-nave) svg { max-height: 130px; }
 .loj-conta { width: 100%; margin: 16px 0; border-collapse: collapse; }
 .loj-conta :is(th, td) { padding: 9px 0; text-align: right; }
 .loj-conta thead th { padding: 0 0 4px; font-size: 14px; font-weight: 500; color: var(--tinta-3); }
@@ -72,30 +72,16 @@
 .pic-quem b { display: block; line-height: 1.2; } .pic-quem .chip { margin-left: 8px; } .pic-det { display: block; margin-top: 2px; font-size: 14px; line-height: 1.3; color: var(--tinta-3); } .pic-peso { display: block; font-size: 14px; font-weight: 700; color: var(--mag-claro); }
 @container tela (max-width: 420px) { .pic-usa, .pic-peca-linha { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; } .pic-usa .pic-placa { width: 64px; height: 80px; } .pic-usa .pic-peca { width: 58px; height: 58px; } .pic-peca-linha .btn { padding-inline: 10px; } }
 
-/* ---------- Quarto Andar ---------- */
-.qan-fachada { display: block; line-height: 0; } .qan-fachada svg { display: block; width: 100%; height: auto; }
-.qan-fachada .f { fill: var(--tinta); } .qan-fachada .j { fill: #2c2536; } .qan-fachada .m { fill: var(--mag); } .qan-fachada .v { fill: var(--risco); } .qan-fachada .d { fill: var(--preto); }
-.qan-fachada .t { fill: none; stroke: var(--tinta); stroke-width: 2.5; } .qan-fachada .l { fill: none; stroke: #2c2536; stroke-width: 2; } .qan-fachada .m + .l { stroke: var(--tinta); }
-.qan-atual { position: relative; margin: -16px -16px 24px; background: var(--preto); }
-.qan-atual .qan-fachada { padding-top: 16px; } .qan-atual .qan-fachada svg { max-height: 190px; }
-.qan-atual-txt { position: relative; padding: 16px 16px 18px; background: var(--tinta); color: var(--preto); margin-top: -1px; }
-.qan-onde { font-weight: 700; font-size: 15px; } .qan-atual h3 { margin: 2px 0 8px; font-size: clamp(24px, 7cqi, 40px); line-height: .98; }
-.qan-custo b { font: 700 20px/1 var(--f-dado); } .qan-atual-n { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 6px; font-size: 15px; } .qan-atual-n b { font-family: var(--f-dado); }
-.qan-mini { display: grid; grid-template-columns: 42% 58%; align-items: end; } .qan-mini .qan-fachada { overflow: hidden; align-self: end; } .qan-mini .qan-fachada svg { width: 150%; margin-left: -25%; max-height: none; } .qan-mini h3 { font-size: clamp(20px, 5cqi, 30px); } .qan-mini .qan-atual-txt { align-self: stretch; margin: 0; padding: 14px; }
-.qan-lista { display: grid; gap: 28px; }
-.qan-anuncio { display: grid; } .qan-foto { position: relative; padding-top: 14px; background: var(--muro); overflow: hidden; } .qan-foto .qan-fachada { transform-origin: 50% 100%; transition: transform var(--lento) var(--sai); }
-.qan-zona { position: absolute; left: 0; top: 0; padding: 4px 14px 4px 10px; background: var(--preto); font-size: 14px; font-weight: 700; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-.qan-info { display: flex; flex-direction: column; align-items: flex-start; padding-top: 12px; }
-.qan-preco { margin-top: 6px; color: var(--tinta-2); } .qan-preco b { margin-right: 7px; font: 700 27px/1.1 var(--f-dado); color: var(--tinta); }
-.qan-desc { margin-top: 4px; font-size: 15px; color: var(--tinta-2); } .qan-desc b { color: var(--mag-claro); }
-.qan-dados { display: grid; gap: 5px; width: 100%; margin: 12px 0 14px; font-size: 15px; } .qan-dados > div { display: grid; grid-template-columns: 102px minmax(0, 1fr); gap: 8px; } .qan-dados dt { color: var(--tinta-3); } .qan-dados dd { margin: 0; color: var(--tinta-2); } .qan-dados dd b { font-family: var(--f-dado); color: var(--tinta); } .qan-dados b.good { color: var(--ok); } .qan-dados b.bad { color: var(--ruim); }
-.qan-conf { display: inline-flex; gap: 2px; margin-right: 6px; } .qan-conf i { width: 8px; height: 12px; background: var(--risco); transform: skewX(-14deg); } .qan-conf i.on { background: var(--tinta); }
-.qan-selo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; color: var(--mag-claro); } .qan-selo svg { width: 24px; height: 24px; } .qan-bts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-left: 4px; }
-.qan-familia { margin-top: 32px; background: var(--muro); } .qan-familia .qan-fachada { padding: 14px 0 0; background: var(--muro); } .qan-familia > div { display: grid; justify-items: start; gap: 8px; padding: 14px 18px 20px; } .qan-familia .btn { margin-top: 8px; }
-@container tela (min-width: 520px) {
-  .qan-anuncio { grid-template: 'foto info' auto 'acao info' 1fr / 44% minmax(0, 1fr); gap: 14px 20px; } .qan-foto { grid-area: foto; } .qan-info { grid-area: info; } .qan-dados { margin-bottom: 0; } .qan-bts { grid-area: acao; align-self: start; padding: 0 4px; } .qan-bts > .btn { flex: 1; }  .qan-foto { align-self: start; padding-top: 34px; } .qan-foto .qan-fachada svg { width: 128%; margin-left: -14%; } .qan-info { padding: 0; }
-  .qan-familia { display: grid; grid-template-columns: 44% 1fr; align-items: end; }
-}
+/* ---------- Quarto Andar: a foto é o ambiente da casa ---------- */
+.qan-casa { display: block; line-height: 0; background: #000; } .qan-casa img { display: block; width: 100%; height: clamp(150px, 46cqi, 250px); object-fit: contain; padding: 8px; }
+.qan-lista { display: grid; gap: 22px; } .qan-anuncio { display: flex; flex-direction: column; } .qan-anuncio.aqui .qan-casa { box-shadow: inset 0 0 0 3px var(--mag); }
+.qan-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin-top: 12px; } .qan-topo h3 { font-size: clamp(21px, 6cqi, 32px); line-height: 1; }
+.qan-preco { color: var(--tinta-2); font-size: 14px; } .qan-preco b { margin-right: 6px; font: 700 21px/1.1 var(--f-dado); color: var(--tinta); }
+.qan-desc { margin-top: 6px; font-size: 15px; line-height: 1.35; color: var(--tinta-2); }
+.qan-dados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin: 12px 0 12px; font-size: 14px; } .qan-dados dt { font-size: 13px; color: var(--tinta-3); } .qan-dados dd { margin: 0; line-height: 24px; color: var(--tinta-2); } .qan-dados dd b { font-family: var(--f-dado); font-size: 17px; color: var(--tinta); } .qan-dados b.good { color: var(--ok); } .qan-dados b.bad { color: var(--ruim); }
+.qan-bts { display: grid; padding: 0 4px; } .qan-selo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-weight: 800; color: var(--mag-claro); } .qan-selo svg { width: 24px; height: 24px; }
+.loj-modal > .qan-casa { margin-top: 14px; } .loj-modal > .qan-casa img { height: 150px; }
+.myc-vagas { margin-bottom: 12px; font-size: 15px; color: var(--tinta-2); } .myc-vagas b { font-family: var(--f-dado); color: var(--tinta); }
 
 /* ---------- MyCar ---------- */
 .myc-nave { display: block; line-height: 0; } .myc-nave svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -122,11 +108,10 @@
 @media (hover: hover) {
   .pic-prat:hover:not(.on) { background: var(--muro-2); color: var(--tinta); --c: var(--tinta); --d: var(--muro-2); } .pic-prat:hover .pic-peca { transform: translateY(-3px) rotate(-5deg); }
   .pic-prod:hover .pic-peca { transform: scale(1.08) rotate(-4deg); } .pic-capa:hover .pic-peca { transform: scale(1.06) rotate(2deg); }
-  .qan-anuncio:hover .qan-fachada { transform: scale(1.05); }
   .myc-anuncio:hover .myc-nave, .myc-meu:hover .myc-nave { transform: translateX(3%); } :is(.myc-anuncio, .myc-meu):hover .roda { transform: rotate(90deg); }
   .myc-patio:hover:not(.on) { color: var(--tinta); border-color: var(--mag); }
 }
-@container tela (min-width: 560px) { .qan-atual { margin-inline: -24px; } .pic-prats, .myc-patios { margin-inline: -24px; padding-inline: 24px; } .qan-mini .qan-atual-txt { padding-right: 24px; } }
+@container tela (min-width: 560px) { .pic-prats, .myc-patios { margin-inline: -24px; padding-inline: 24px; } }
 .myc-meu :is(.myc-nome, .myc-dados, .myc-perk) { grid-column: 1 / -1; } .myc-meu .myc-dados { flex-wrap: wrap; gap: 10px 28px; } .myc-meu .myc-info > .btn { grid-column: 1; grid-row: auto; justify-self: start; margin: 4px 0 0 4px; }
 @container tela (max-width: 420px) { .myc-patio { padding-inline: 8px; font-size: 14px; } }
 
@@ -137,15 +122,11 @@
 .pic-prod .pic-placa { width: 78px; height: 84px; aspect-ratio: auto; } .pic-tem { left: 0; top: auto; bottom: 0; right: 0; padding: 2px 4px; font-size: 12px; gap: 3px; clip-path: none; } .pic-tem svg { width: 12px; height: 12px; flex: none; }
 .pic-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; padding: 0; align-items: center; } .pic-info > :not(.btn) { grid-column: 1; margin: 0; padding: 0; } .pic-preco { font-size: 18px; } .pic-prod .btn { grid-column: 2; grid-row: 1 / span 4; width: auto; max-width: 118px; margin: 0; padding-inline: 12px; font-size: 14px; }
 .pic-desc { font-weight: 700; color: var(--ok); }
-.qan-lista { gap: 16px; } .qan-anuncio { grid-template: 'foto info' auto 'acao info' 1fr / 38% minmax(0, 1fr); gap: 10px 14px; } .qan-foto { grid-area: foto; align-self: start; } .qan-info { grid-area: info; padding: 0; } .qan-bts { grid-area: acao; align-self: start; padding: 0 4px; gap: 8px; } .qan-bts > .btn { flex: 1; padding-inline: 8px; font-size: 14px; }
-.qan-info h3 { font-size: 18px; } .qan-desc { display: none; } .qan-dados { margin: 6px 0 0; gap: 2px; font-size: 14px; } .qan-dados > div { grid-template-columns: 78px minmax(0, 1fr); gap: 6px; } .qan-conf { display: none; } .qan-zona { font-size: 12px; }
-.qan-familia { display: grid; grid-template-columns: 38% minmax(0, 1fr); align-items: center; margin: 0; } .qan-familia > div { padding: 12px 14px; } .qan-familia h3 { font-size: 18px; }
 .myc-lista, .myc-garagem { gap: 0; } .myc-anuncio, .myc-meu { display: grid; grid-template-columns: 36% minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 0; border-bottom: 2px solid var(--muro-2); }
 .myc-info { padding: 0; gap: 4px 10px; } .myc-pista, .myc-principal .myc-pista { padding: 14px 6% 0; } .myc-nome h3, .myc-principal h3 { font-size: 17px; } .myc-nome p { margin-top: 1px; } .myc-preco { font-size: 19px; }
 .myc-info > :is(.myc-nome, .myc-preco, .myc-dados, .myc-perk) { grid-column: 1 / -1; } .myc-dados { gap: 4px 16px; } .myc-dados dd { font-size: 16px; } .myc-dados dt { font-size: 13px; } .myc-perk { font-size: 13px; margin: 0; } .myc-info > .btn, .myc-meu .myc-info > .btn { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin: 2px 0 0 4px; } .myc-tem { font-size: 12px; }
 .myc-info > .myc-nome { grid-column: 1; } .myc-info > .myc-preco { grid-column: 2; grid-row: 1; margin: 0; } .myc-anuncio .myc-info > .myc-dados { grid-column: 1; } .myc-anuncio .myc-info > .btn { grid-column: 2; grid-row: 2; justify-self: end; margin: 0 4px 0 0; }
-.qan-dados > div { grid-template-columns: 84px minmax(0, 1fr); } .qan-dados dt { white-space: nowrap; }
-@container tela (max-width: 420px) { .pic-prat { font-size: 11.5px; letter-spacing: -.03em; } .myc-anuncio, .myc-meu { grid-template-columns: 27% minmax(0, 1fr); gap: 10px; } .myc-nome h3, .myc-principal h3 { font-size: 14px; } .myc-preco { font-size: 17px; } .myc-dados { gap: 4px 10px; } .myc-info > .btn { padding-inline: 10px; font-size: 14px; } .qan-dados { font-size: 13px; } .qan-anuncio { grid-template-columns: 34% minmax(0, 1fr); } }
+@container tela (max-width: 420px) { .pic-prat { font-size: 11.5px; letter-spacing: -.03em; } .myc-anuncio, .myc-meu { grid-template-columns: 27% minmax(0, 1fr); gap: 10px; } .myc-nome h3, .myc-principal h3 { font-size: 14px; } .myc-preco { font-size: 17px; } .myc-dados { gap: 4px 10px; } .myc-info > .btn { padding-inline: 10px; font-size: 14px; } }
 
 /* peça do avatar novo: a mesma imagem que aparece no corpo */
 .pic-foto img { display: block; width: 100%; height: 100%; object-fit: contain; } .pic-placa:has(.pic-foto) { background: var(--tinta); }

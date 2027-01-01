@@ -46,49 +46,30 @@
 
     // ---------- moradia ----------
     home() { const p = UZ.S().player; return UZ.DATA.homes.find((h) => h.id === p.homeId) || UZ.DATA.homes[0]; },
-    ownsHome(id) { return (UZ.S().player.ownedHomes || []).some((h) => h.homeId === id); },
     rentHome(id) {
       const S = UZ.S(), p = S.player, h = UZ.DATA.homes.find((x) => x.id === id);
       if (!h || h.kind !== 'aluguel') return { ok: false };
       if (p.homeId === id) return { ok: false, msg: 'Você já mora aqui.' };
+      const sobra = Econ.semVaga(h); if (sobra) return { ok: false, msg: sobra };
       const deposit = h.rent * 2;
       if (p.money < deposit) return { ok: false, msg: `Precisa de ${U.money(deposit)} (caução de 2 aluguéis).` };
       Econ.tx(-deposit, 'moradia', 'Caução + 1º aluguel: ' + h.nome, U.uid('rent'));
       const from = Econ.home();
       p.homeId = id; p.rentSince = S.time.day;
       Econ._moved(from, h);
+      if (h.ls >= 30 && h.ls > from.ls) UZ.Media.news('vida', `${p.artName} está de casa nova: ${h.nome}`, 'A mudança já virou assunto nas redes.', { minInf: 25 });
       return { ok: true, msg: `Você se mudou para: ${h.nome}.` };
     },
-    buyHome(id) {
-      const S = UZ.S(), p = S.player, h = UZ.DATA.homes.find((x) => x.id === id);
-      if (!h || h.kind !== 'compra') return { ok: false };
-      if (Econ.ownsHome(id)) return { ok: false, msg: 'Você já tem esse imóvel.' };
-      if (p.money < h.price) return { ok: false, msg: 'Saldo insuficiente.' };
-      Econ.tx(-h.price, 'imoveis', 'Compra: ' + h.nome, U.uid('home'));
-      p.ownedHomes.push({ homeId: id, day: S.time.day, price: h.price });
-      S.stats.imoveis = (S.stats.imoveis || 0) + 1;
-      UZ.Media.news('vida', `${p.artName} compra imóvel: ${h.nome}`, 'Conquista registrada nas redes.', { minInf: 25 });
-      return Econ.moveTo(id, true);
-    },
-    sellHome(id) {
-      const S = UZ.S(), p = S.player, i = p.ownedHomes.findIndex((h) => h.homeId === id);
-      if (i < 0) return { ok: false };
-      const h = UZ.DATA.homes.find((x) => x.id === id);
-      const val = Math.round(Math.min(h.price, p.ownedHomes[i].price || h.price) * E().propertyResale * U.rf(0.95, 1.08));
-      p.ownedHomes.splice(i, 1);
-      Econ.tx(val, 'venda', 'Venda: ' + h.nome, U.uid('sellh'));
-      if (p.homeId === id) { p.homeId = 'h_familia'; Econ._moved(h, UZ.DATA.homes[0]); }
-      UZ.Attr.recalc();
-      return { ok: true, msg: `Imóvel vendido por ${U.money(val)}.` };
-    },
-    moveTo(id, silent) {
+    /** sair do aluguel sem alugar outra (voltar para os pais); forca = despejo, leva os carros mesmo sem vaga */
+    moveTo(id, forca) {
       const S = UZ.S(), p = S.player;
       const h = UZ.DATA.homes.find((x) => x.id === id);
       if (!h) return { ok: false };
       if (id === 'h_familia') {
         const pais = UZ.Rel.contacts().filter((x) => x.c.role === 'familia' && (x.c.sub === 'mãe' || x.c.sub === 'pai'));
         if (!pais.some((x) => x.lv >= 2)) return { ok: false, msg: 'Sua família não está aceitando você de volta agora.' };
-      } else if (h.kind === 'compra' && !Econ.ownsHome(id)) return { ok: false };
+      }
+      const sobra = !forca && Econ.semVaga(h); if (sobra) return { ok: false, msg: sobra };
       const from = Econ.home();
       p.homeId = id;
       Econ._moved(from, h);
@@ -97,7 +78,6 @@
     _moved(from, to) {
       const S = UZ.S(), p = S.player;
       S.stats.mudancas = (S.stats.mudancas || 0) + 1;
-      if (to.zone) p.zone = to.zone;
       if (from.id === 'h_familia' && to.id !== 'h_familia') {
         UZ.Attr.change('well', 4, 'Independência');
         UZ.Rel.contacts().filter((x) => x.c.role === 'familia').forEach((x) => UZ.Rel.touch(x.id));
@@ -142,6 +122,10 @@
     },
 
     // ---------- veículos ----------
+    /** vagas da casa: só carro ocupa. Quem já tinha carro a mais continua com ele, só não compra outro */
+    ocupaVaga(id) { return !['Bicicleta', 'Elétrico leve', 'Moto'].includes(UZ.DATA.vehicles.find((x) => x.id === id).cat); },
+    vagas() { const tem = UZ.S().player.vehicles.filter((v) => Econ.ocupaVaga(v.id)).length, cabe = Econ.home().vagas; return { tem, cabe, cheio: tem >= cabe }; },
+    semVaga(h) { const v = Econ.vagas(); return v.tem > h.vagas && h.vagas < v.cabe ? `Você tem ${v.tem} ${v.tem === 1 ? 'carro' : 'carros'} e lá ${h.vagas ? 'só cabe ' + h.vagas : 'não tem garagem'}. Venda no MyCar antes de mudar.` : null; },
     vehicleValue(v) {
       const base = UZ.DATA.vehicles.find((x) => x.id === v.id);
       const yrs = (UZ.S().time.day - v.day) / 365;
@@ -149,6 +133,8 @@
     },
     buyVehicle(id) {
       const S = UZ.S(), p = S.player, v = UZ.DATA.vehicles.find((x) => x.id === id);
+      const g = Econ.vagas();
+      if (Econ.ocupaVaga(id) && g.cheio) return { ok: false, msg: g.cabe ? `Sua garagem está cheia: ${g.tem} de ${g.cabe}. Venda um carro ou mude para uma casa com mais vagas.` : 'Sua casa não tem garagem. Alugue uma com vaga no Quarto Andar.' };
       if (p.money < v.price) return { ok: false, msg: 'Saldo insuficiente.' };
       Econ.tx(-v.price, 'veiculos', 'Compra: ' + v.nome, U.uid('veh'));
       p.vehicles.push({ uid: U.uid('v'), id, day: S.time.day, price: v.price });
@@ -233,7 +219,6 @@
 
     // ---------- custos mensais ----------
     faixa(v, taxa, luxo) { return Math.min(v, luxo[0]) * taxa + Math.max(0, v - luxo[0]) * luxo[1]; },
-    iptu(v) { return Econ.faixa(v, E().propertyUpkeepMonthly, E().propertyLuxury); },
     manutencao(v) { return Econ.faixa(v, E().vehicleUpkeepMonthly, E().vehicleLuxury); },
     monthlyCosts() {
       const S = UZ.S(), p = S.player, h = Econ.home();
@@ -244,8 +229,6 @@
       parts.push({ l: 'Custo de vida (padrão)', v: Math.round(living - (j && j.costCut ? j.costCut : 0)) });
       if (h.id === 'h_familia' && p.money > 0) parts.push({ l: 'Ajuda em casa', v: UZ.CFG.START.familyContribution });
       if (h.kind === 'aluguel') parts.push({ l: 'Aluguel', v: h.rent });
-      const propUp = U.sum(p.ownedHomes, (o) => Econ.iptu(o.price));
-      if (propUp) parts.push({ l: 'IPTU / condomínio / manutenção', v: Math.round(propUp) });
       const vehUp = U.sum(p.vehicles, (v) => Econ.manutencao(Econ.vehicleValue(v)) + UZ.DATA.vehicles.find((x) => x.id === v.id).fuel);
       if (vehUp) parts.push({ l: 'Veículos (manutenção, IPVA, combustível)', v: Math.round(vehUp) });
       if (p.brand && !p.brand.closed) parts.push({ l: 'Operação da marca', v: UZ.CFG.BIZ.brand.opMonthly + Math.round((p.brand.rep || 0) * 15) });
@@ -254,7 +237,7 @@
     },
     netWorth() {
       const p = UZ.S().player;
-      return p.money + U.sum(p.ownedHomes, (o) => o.price * E().propertyResale) + U.sum(p.vehicles, (v) => Econ.vehicleValue(v)) + U.sum(p.wardrobe, (w) => Econ.clothesValue(w));
+      return p.money + U.sum(p.vehicles, (v) => Econ.vehicleValue(v)) + U.sum(p.wardrobe, (w) => Econ.clothesValue(w));
     },
 
     // ---------- tick diário ----------
@@ -265,7 +248,7 @@
       if (wd === 1) Econ.tx(-Math.round(living / 4.33), 'custo_vida', 'Custo de vida da semana', 'cv_' + day);
       if (dom === E().billsDay) {
         mc.parts.slice(1).forEach((x) => {
-          const cat = /Aluguel|casa|IPTU/.test(x.l) ? 'moradia' : /Veículos/.test(x.l) ? 'veiculos' : /academia/.test(x.l) ? 'lazer' : 'negocios';
+          const cat = /Aluguel|casa/.test(x.l) ? 'moradia' : /Veículos/.test(x.l) ? 'veiculos' : /academia/.test(x.l) ? 'lazer' : 'negocios';
           Econ.tx(-x.v, cat, x.l, 'bill_' + day + '_' + x.l);
         });
         if (p.money < 0) Econ.tx(Math.round(Math.max(p.money, E().interestCap) * E().overdraftInterest), 'juros', 'Juros do cheque especial', 'juros_' + day);
