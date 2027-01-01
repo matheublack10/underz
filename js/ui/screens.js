@@ -12,13 +12,6 @@
   const medeNome = (el, txt) => { el.textContent = txt; el.style.setProperty('--letras', Math.max(6, ...String(txt).split(/\s+/).map((x) => x.length))); return el; };
   const dataHora = (t) => { const d = new Date(t); return `${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
 
-  // elenco da capa quando ainda não existe campanha
-  const ELENCO = [
-    ['f', '#833314', 10, 0, { torso: 203, pernas: 53, calcados: 95, brincos: 139, pescoco: 79 }],
-    ['m', '#be5e38', 4, 3, { torso: 1201, pernas: 1055, calcados: 1073, pescoco: 1139 }],
-    ['m', '#4a1a07', 1, 0, { torso: 1200, pernas: 1061, calcados: 1065, oculos: 1118 }],
-  ].map(([g, pele, tipo, barba, roupas]) => ({ v: 2, g, pele, cabelo: { tipo, cor: '#262223' }, barba: { tipo: barba, cor: '#262223' }, sobrancelha: '', olhos: '#4a2a17', roupas }));
-
   const Screens = {
     async title() {
       UI.drawHub = null;
@@ -38,15 +31,17 @@
           h('button.btn', { onclick: () => Screens.importModal() }, icon('save'), 'Importar'),
           h('button.btn', { onclick: () => UZ.HelpUI.open() }, icon('livro'), 'Como jogar')));
 
+      // a ilustração passeia devagar dentro do recorte; com campanha salva ela escurece e o avatar vem para a frente
+      const arte = h('div.tl-arte', { 'aria-hidden': 'true' }, h('img', { src: 'assets/ui/capa.webp', alt: '', width: '1086', height: '1448' }));
       const palco = m
-        ? h('section.tl-palco', { 'aria-label': 'Última campanha' },
+        ? h('section.tl-palco', { 'aria-label': 'Última campanha' }, arte,
           h('div.tl-figura', { html: avatar(m.look, null, true) }),
           h('div.tl-ficha',
             medeNome(h('h2.tl-nome'), m.nome),
             h('p.tl-dados.mono', h('span', 'Dia ' + (m.day + 1)), h('span', U.money(m.money)), h('span', U.num(m.fans) + ' seguidores')),
             h('button.btn.ink.big.tl-continuar', { onclick: (e) => Screens.load(m.id, e.currentTarget) }, icon('play'), 'Continuar'),
             h('div.tl-salvo', h('span', 'Salvo em ' + dataHora(m.savedAt)), Screens.botaoExcluir(m))))
-        : h('section.tl-palco.tl-vazio', { 'aria-hidden': 'true' }, ELENCO.map((l, i) => h('div.tl-figura.f' + i, { html: avatar(l, null, true) })));
+        : h('section.tl-palco.tl-vazio', { 'aria-hidden': 'true' }, arte);
 
       root.append(h('div.tl-capa' + (m ? '' : '.primeira') + (outras.length ? '.com-lista' : ''), marca, acoes, palco));
       if (outras.length) root.append(h('section.tl-camps',

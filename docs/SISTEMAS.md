@@ -136,9 +136,11 @@ Os projetos da produtora ficam em `S.prodProjects` com `pj.org` e usam o mesmo `
 
 ## Avatares (v55)
 - `js/systems/visual.js` (`UZ.Visual`): dono do visual. `look` v2 = `{ g (corpo m/f), pele, cabelo, barba, sobrancelha, olhos, roupas }`. `Visual.de(c)` sorteia pela semente id+nome (sempre igual) combinando com idade, papel e família; `Visual.migra` converte saves anteriores ao v6; `Visual.normal` aceita look antigo em qualquer tela.
-- `Visual.INICIO`: peças livres na criação. Todas as 408 estão à venda, menos as que o jogador escolheu na criação: `js/data/roupas.js`, item `'p' + número`, com marca real e preço estipulado por pesquisa; `ls` sai do preço (`CURVA`). `Visual.vitrine(look)` = o que a PicadilhaStore vende; a criação mostra com cadeado as que não são livres. `Visual.LOJA` só serve às roupas antigas `cNN` de quem já comprou; delas, seguem à venda as sem peça (bolsas, anel, grillz, chinelo). `player.veste[lugar]` = uid vestido ou `'base'` (roupa da criação); comprar já veste.
+- `Visual.INICIO`: peças livres na criação. Todas as 521 estão à venda, menos as que o jogador escolheu na criação: `js/data/roupas.js`, item `'p' + número`, com marca real e preço por pesquisa (as sem marca ou fictícias, por estimativa); `ls` sai do preço (`CURVA`). `Visual.vitrine(look)` = o que a PicadilhaStore vende; a criação mostra com cadeado as que não são livres. `Visual.LOJA` só serve às roupas antigas `cNN` de quem já comprou; delas, seguem à venda as sem peça (bolsas, anel, grillz, chinelo). `player.veste[lugar]` = uid vestido ou `'base'` (roupa da criação); comprar já veste.
 - `js/ui/avatar/pintura.js` e `motor.js`: cópia do painel de personalização; **não mudar ordem de camadas nem encaixes**. Pinta em Worker (sem ele, na página), um por vez, só o que está perto de aparecer; imagens prontas ficam no IndexedDB `underz-avatar`. Mudou a pintura ou uma peça? Suba `VERSAO` em motor.js.
-- `avatar/`: corpos, cabelos e 408 peças (`roupas/<id>.js`, carregadas sob demanda por `<script>`, funciona em file://) e `mini/` com as miniaturas usadas na loja e na criação.
+- `js/ui/avatar/encaixe.js` (v64): lugar de cada calçado em cada calça comprida (`ENCAIXE`) e boca do cano de botas e tênis de cano alto (`ABERTURA`). Gerado no painel, não editar à mão. Bota e cano alto por cima da calça; calçado baixo segue a boca da calça; em short e saia fica no pé.
+- `MODOS.corpo.sobra`: a imagem de corpo inteiro é mais larga que a caixa 200x420 e passa dela dos dois lados, para não cortar calçados sem encolher o personagem (o svg tem overflow visível).
+- `avatar/`: corpos, cabelos e 521 peças (`roupas/<id>.js`, carregadas sob demanda por `<script>`, funciona em file://) e `mini/` com as miniaturas usadas na loja e na criação.
 - `UZ.Art.avatar(look, peças, {full})` continua devolvendo texto SVG: um lugar reservado que se preenche sozinho.
 - Guarda-roupa (`js/ui/guarda.js`, aberto por CASA): mostra, veste e vende as peças; a PicadilhaStore só vende. `homes[].roupas` = quantas peças cabem; `Econ.guarda()` devolve `{ tem, cabe, cheio }` e `buyClothes` recusa quando está cheio. Mudar para um lugar menor não tira peça. As roupas da criação aparecem lá sem ocupar vaga e não se vendem.
 - Teste: `node tools/visual.js`.
@@ -163,3 +165,6 @@ Os projetos da produtora ficam em `S.prodProjects` com `pj.org` e usam o mesmo `
 
 ## Balão do MyLarica (v60)
 - `js/ui/dica.js`: na primeira vez em que há compromisso hoje e a energia não basta, um balão apresenta o MyLarica e abre o app. Uma vez por campanha (`S.flags.dicaLarica`). Conferido em `Hub.checkPending`, então nunca aparece por cima de decisão, resultado ou minigame.
+
+## Capa da abertura (v61)
+- `assets/ui/capa.webp` dentro de `.tl-arte` (lado direito; nasce do fundo preto em degradê, variável `--some`). Passa por trás do letreiro e, no celular, também dos botões. Passeia para o lado em 56 s (`tl-passeio`), sem parar; com movimento reduzido fica parada no centro. Com campanha salva, `.tl-arte::after` escurece a ilustração e o avatar ganha contorno claro.

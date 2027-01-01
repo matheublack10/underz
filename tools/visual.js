@@ -9,7 +9,7 @@ Object.entries(V.LOJA).forEach(([k, [m, f]]) => { ok('loja ' + k, UZ.DATA.clothe
 for (const g of ['f', 'm']) for (const [k, l] of Object.entries(V.INICIO[g])) l.forEach(([id]) => ok('criação ' + id, !id || (V.tipo(id) === k && tem(id, 1))));
 { // toda peça do painel está à venda uma vez só; a escolhida na criação sai da vitrine
   const todas = fs.readdirSync(path.join(ROOT, 'avatar/roupas')).map((f) => parseInt(f, 10)), venda = UZ.DATA.clothes.filter((x) => x.peca);
-  ok('408 peças', todas.length === 408, todas.length); ok('ids da loja sem repetir', new Set(UZ.DATA.clothes.map((x) => x.id)).size === UZ.DATA.clothes.length);
+  ok('521 peças', todas.length === 521, todas.length); ok('ids da loja sem repetir', new Set(UZ.DATA.clothes.map((x) => x.id)).size === UZ.DATA.clothes.length);
   todas.forEach((id) => ok('peça ' + id + ' à venda', venda.filter((x) => x.peca === id).length === 1 && tem(id, 1)));
   venda.forEach((x) => { const g = x.peca > 1000 ? 'm' : 'f'; ok('item ' + x.id, x.price > 0 && x.ls >= 1 && x.ls <= 25 && x.nome && x.marca && UZ.DATA.clothingCats[x.cat] && V.peca(x.id, g) === x.peca && !V.peca(x.id, g === 'm' ? 'f' : 'm') && V.vitrine({ g, roupas: {} }).includes(x) && !V.vitrine({ g, roupas: { a: x.peca } }).includes(x) && !V.vitrine({ g: g === 'm' ? 'f' : 'm', roupas: {} }).includes(x), x); });
 }

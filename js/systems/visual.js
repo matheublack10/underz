@@ -1,6 +1,6 @@
 /* UNDERZ — VISUAL: o que cada personagem veste e como é por fora.
  * look = { v:2, g:'m'|'f' (corpo), pele, cabelo:{tipo,cor}, barba:{tipo,cor}, sobrancelha ('' = cor do cabelo), olhos, roupas:{ torso, pernas, ... } }
- * As peças são números do painel de personalização: femininas de 1 a 205, masculinas de 1001 a 1203. Quem pinta é js/ui/avatar/motor.js.
+ * As peças são números do painel de personalização: femininas de 1 a 247, masculinas de 1001 a 1274. Quem pinta é js/ui/avatar/motor.js.
  */
 (function (G) {
   'use strict';
@@ -18,7 +18,8 @@
   const BARBAS = ['Sem barba', 'Bigode e mosca', 'Bigode', 'Cavanhaque', 'Queixo', 'Cavanhaque cheio', 'Barba cheia'];
 
   // de qual tipo é cada peça, pelo número
-  const FAIXAS = [[1, 30, 0], [31, 60, 1], [61, 77, 7], [78, 92, 4], [93, 112, 2], [113, 142, 5], [143, 162, 3], [163, 192, 6], [193, 199, 7], [200, 205, 0], [1001, 1032, 0], [1033, 1062, 1], [1063, 1082, 2], [1083, 1112, 6], [1113, 1137, 7], [1138, 1157, 4], [1158, 1177, 5], [1178, 1197, 3], [1198, 1203, 0]];
+  const FAIXAS = [[1, 30, 0], [31, 60, 1], [61, 77, 7], [78, 92, 4], [93, 112, 2], [113, 142, 5], [143, 162, 3], [163, 192, 6], [193, 199, 7], [200, 205, 0], [1001, 1032, 0], [1033, 1062, 1], [1063, 1082, 2], [1083, 1112, 6], [1113, 1137, 7], [1138, 1157, 4], [1158, 1177, 5], [1178, 1197, 3], [1198, 1203, 0],
+    [206, 225, 0], [226, 240, 1], [241, 244, 2], [245, 245, 4], [246, 247, 6], [1204, 1234, 0], [1235, 1253, 1], [1254, 1260, 2], [1261, 1261, 3], [1262, 1264, 4], [1265, 1272, 6], [1273, 1274, 7]];
   const tipo = (id) => { const f = FAIXAS.find(([a, b]) => id >= a && id <= b); return f ? TIPOS[f[2]] : null; };
 
   // roupas antigas da loja -> [peça masculina, peça feminina]; as novas têm peça própria (js/data/roupas.js, item 'p' + número)
@@ -61,15 +62,15 @@
   const faixa = (a, b, menos = []) => Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((x) => !menos.includes(x));
   const CIDADE = {
     m: {
-      rua: { torso: [...faixa(1001, 1032), ...faixa(1198, 1203)], pernas: faixa(1033, 1062), calcados: faixa(1063, 1082) },
+      rua: { torso: [...faixa(1001, 1032), ...faixa(1198, 1234, [1211])], pernas: [...faixa(1033, 1062), ...faixa(1235, 1253)], calcados: [...faixa(1063, 1082), ...faixa(1254, 1260)] },
       sobrio: { torso: [1003, 1007, 1008, 1025, 1028, 1031, 1200, 1201, 1202, 1203], pernas: [1034, 1036, 1039, 1055, 1056], calcados: [1063, 1064, 1074, 1075, 1076] },
-      cabeca: faixa(1083, 1112), oculos: faixa(1113, 1137), grau: faixa(1133, 1137), pescoco: faixa(1138, 1157), brincos: faixa(1158, 1177), pulso: faixa(1178, 1197),
+      cabeca: [...faixa(1083, 1112), ...faixa(1265, 1272)], oculos: [...faixa(1113, 1137), 1273, 1274], grau: faixa(1133, 1137), pescoco: [...faixa(1138, 1157), ...faixa(1262, 1264)], brincos: faixa(1158, 1177), pulso: [...faixa(1178, 1197), 1261],
     },
     f: {
-      rua: { torso: [...faixa(1, 24, [12]), ...faixa(202, 205)], pernas: faixa(31, 60, [39, 41]), calcados: faixa(93, 112) },
+      rua: { torso: [...faixa(1, 24, [12]), ...faixa(202, 225)], pernas: [...faixa(31, 60, [39, 41]), ...faixa(226, 240)], calcados: [...faixa(93, 112), ...faixa(241, 244)] },
       sobrio: { torso: [6, 17, 202, 203], pernas: [32, 49, 51, 52, 53, 60], calcados: [93, 94, 109, 112] },
-      jovem: { torso: [1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 20, 202, 203], pernas: [32, 35, 36, 37, 38, 42, 43, 44, 53, 54, 57], calcados: [93, 94, 95, 96, 97, 98, 99, 100] },
-      cabeca: faixa(163, 192), oculos: [...faixa(61, 77), ...faixa(193, 199)], grau: faixa(193, 199), pescoco: faixa(78, 92), brincos: faixa(113, 142), pulso: faixa(143, 162),
+      jovem: { torso: [1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 20, 202, 203, 208, 209, 212, 215, 219, 220, 222, 223, 224], pernas: [32, 35, 36, 37, 38, 42, 43, 44, 53, 54, 57, 228, 231, 232, 236, 238, 239, 240], calcados: [93, 94, 95, 96, 97, 98, 99, 100, 242, 244] },
+      cabeca: [...faixa(163, 192), 246, 247], oculos: [...faixa(61, 77), ...faixa(193, 199)], grau: faixa(193, 199), pescoco: [...faixa(78, 92), 245], brincos: faixa(113, 142), pulso: faixa(143, 162),
     },
   };
 
