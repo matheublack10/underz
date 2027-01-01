@@ -58,7 +58,7 @@
       const dado = (a, b) => h('div', h('dd.mono', a), h('dt', b));
       return h('section.cas-lar',
         h('div.cas-lar-t', h('h2.disp', H.nome), h('p', H.desc)),
-        h('dl', dado(custo[0], custo[1]), H.vagas || g.tem ? dado(`${g.tem} de ${g.cabe}`, 'vagas na garagem') : null, dado('+' + H.comfort, 'de conforto'), dado('+' + H.ls, 'de Life Style')));
+        h('dl', dado(custo[0], custo[1]), H.vagas || g.tem ? dado(`${g.tem} de ${g.cabe}`, 'vagas na garagem') : null, H.estudio ? dado('+' + H.estudio, 'do estúdio na música') : null, dado('+' + H.comfort, 'de conforto'), dado('+' + H.ls, 'de Life Style')));
     },
   };
   UZ.CasaUI = Casa;

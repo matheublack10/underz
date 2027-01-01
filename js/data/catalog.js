@@ -73,15 +73,15 @@
 
   // ---------- Casas (Quarto Andar) ----------
   // nomes e legendas são do autor do jogo: não "corrigir". scene = imagem em assets/ambientes; comfort entra na linha de base do bem-estar
-  // roupas = peças no guarda-roupa; vagas = carros (moto e bicicleta não ocupam); festa = convidados; clima = quanto a casa melhora a festa
+  // roupas = peças no guarda-roupa; vagas = carros (moto e bicicleta não ocupam); festa = convidados; clima = quanto a casa melhora a festa; estudio = pontos somados na qualidade das suas músicas
   UZ.DATA.homes = [
     { id: 'h_familia', scene: 'quarto', kind: 'familia', nome: 'QUARTO', rent: 0, ls: 3, comfort: 3, roupas: 16, vagas: 0, festa: 10, clima: 0, desc: 'A casa do seus pais inicial, você ainda é um fudido' },
     { id: 'h_barraco', scene: 'barraco', kind: 'aluguel', nome: 'BARRACO', rent: 650, ls: 5, comfort: 2, roupas: 20, vagas: 0, festa: 14, clima: 0, desc: 'barraco simples de 1 cômodo, cê continuas um fudido, mas com liberdade' },
     { id: 'h_kitnet', scene: 'kitnet', kind: 'aluguel', nome: 'KITNET DAORA', rent: 1300, ls: 9, comfort: 4, roupas: 35, vagas: 0, festa: 20, clima: 0, desc: 'Uma casa simples com 3 cômodos, finalmente um lugar descente' },
     { id: 'h_goma', scene: 'goma', kind: 'aluguel', nome: 'GOMA DE ARTISTA', rent: 3200, ls: 17, comfort: 6, roupas: 55, vagas: 1, festa: 35, clima: 0, desc: 'Agora você pode ter um carro, essa goma é bonita e tem uma garagem' },
     { id: 'h_foda', scene: 'foda', kind: 'aluguel', nome: 'CASA FODA', rent: 6500, ls: 25, comfort: 8, roupas: 80, vagas: 2, festa: 60, clima: 0, desc: 'Agora você pode ter 2 carros, a casa... é quase a mesma coisa, mas é FODA' },
-    { id: 'h_casarao', scene: 'casarao', kind: 'aluguel', nome: 'CASARÃO', rent: 20000, ls: 33, comfort: 9, roupas: 220, vagas: 3, festa: 130, clima: 8, desc: 'AGORA TU VIROU PATRÃO DE VERDADE. Casa enorme, com 3 espaços pra carros, closet e um lugar onde suas festas ganharão outro sentido!' },
-    { id: 'h_mansao', scene: 'mansao', kind: 'aluguel', nome: 'MANSÃO DE ARTISTA', rent: 60000, ls: 40, comfort: 10, roupas: 600, vagas: 4, festa: 200, clima: 12, desc: 'CARALHO! PERDEU A HUMILDADE? Essa casa tem 4 espaços pra carro, uma piscina e um closet ENORME, você finalmente alcançou o pódio.' },
+    { id: 'h_casarao', scene: 'casarao', kind: 'aluguel', nome: 'CASARÃO', rent: 20000, ls: 33, comfort: 9, roupas: 220, vagas: 3, festa: 130, clima: 8, estudio: 6, desc: 'AGORA TU VIROU PATRÃO DE VERDADE. Casa enorme, com 3 espaços pra carros, closet e um lugar onde suas festas ganharão outro sentido!' },
+    { id: 'h_mansao', scene: 'mansao', kind: 'aluguel', nome: 'MANSÃO DE ARTISTA', rent: 60000, ls: 40, comfort: 10, roupas: 600, vagas: 4, festa: 200, clima: 12, estudio: 10, desc: 'CARALHO! PERDEU A HUMILDADE? Essa casa tem 4 espaços pra carro, uma piscina e um closet ENORME, você finalmente alcançou o pódio.' },
   ];
 
   // ---------- Veículos (MyCar) ----------

@@ -394,9 +394,9 @@
       // previsão: só o que as regras do jogo garantem
       const previsao = () => {
         const w = C.weights, fs = pj.tracks.filter((t) => t.lyr != null && t.beat && t.beat.status === 'pronto' && t.vocal != null && t.mix && t.mix.status === 'pronto');
-        const q = fs.length ? Math.round(U.avg(fs, (t) => { let x = w.beat * t.beat.q + w.lyrics * t.lyr + w.vocal * t.vocal + w.mix * t.mix.q; if (t.feat && t.feat.status === 'gravado') x += (t.feat.q - x) * 0.18 + 2; return U.clamp(x + (pj.type === 'album' ? 1.5 : 0), 1, 99); })) : null;
+        const q = fs.length ? Math.round(U.avg(fs, (t) => { let x = w.beat * t.beat.q + w.lyrics * t.lyr + w.vocal * t.vocal + w.mix * t.mix.q; if (t.feat && t.feat.status === 'gravado') x += (t.feat.q - x) * 0.18 + 2; return U.clamp(x + (pj.type === 'album' ? 1.5 : 0) + M.estudioCasa(pj), 1, 99); })) : null;
         const cf = pj.cover ? pj.cover.q / 9 : -3, clipOk = clipe && clipe.status === 'pronto';
-        return UI.nums([['Qualidade esperada', q == null ? '?' : `~${q}`],
+        return UI.nums([[M.estudioCasa(pj) ? `Qualidade, já com +${M.estudioCasa(pj)} do seu estúdio` : 'Qualidade esperada', q == null ? '?' : `~${q}`],
           ['Alcance da capa', `${cf < 0 ? '-' : '+'}${Math.abs(cf).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`],
           ['Alcance do clipe', clipOk ? `+${Math.round(clipe.q * C.clipBoost * 1.6)}%` : '0%'],
           ['Ouvintes de fora', pj.promo ? `+${U.num(C.promoEfeito(pj.promo) * C.promoPerReal * mkt)}` : '0']], 'prj-prev');

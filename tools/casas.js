@@ -39,7 +39,11 @@ const antigo = (homeId, owned) => { const d = JSON.parse(JSON.stringify(S)); d.m
 { const d = antigo('h_mansao', [{ homeId: 'h_mansao', price: 38000000 }, { homeId: 'h_loft', price: 790000 }]); t('imóvel comprado volta em dinheiro', d.player.money === 1000 + 38790000 && d.player.homeId === 'h_mansao' && !d.player.ownedHomes && d.ledger[0].v === 38790000); t('migrar de novo não paga outra vez', migra(d).player.money === 1000 + 38790000); }
 // home studio: saiu do jogo na v8 do save
 { const d = JSON.parse(JSON.stringify(S)); Object.assign(d.player, { money: 1000, beatmaker: true, gear: ['sg_mic', 'sg_int', 'sg_monit'], studioXp: 6 }); d.meta.version = 7; migra(d); t('equipamento volta em dinheiro', d.player.money === 1000 + 590 + 4900 && !d.player.gear && !('studioXp' in d.player)); t('devolve uma vez só', migra(d).player.money === 6490); }
-t('home studio saiu', !E.buyGear && !E.studioLevel && !UZ.DATA.studioGear && !UZ.Events.get('equipamento_roubado') && H.every((h) => !h.studio) && !('gear' in p));
+t('home studio saiu', !E.buyGear && !E.studioLevel && !UZ.DATA.studioGear && !UZ.Events.get('equipamento_roubado') && !('gear' in p));
 { const M = UZ.CFG.MUSIC, pior = 48; [5, 30, 60, 100].forEach((k) => t('estúdio pago ganha do celular com habilidade ' + k, k * 0.72 + pior * 0.32 > M.selfVocalQ(k), [k * 0.72 + pior * 0.32, M.selfVocalQ(k)])); }
+t('estúdio das casas', H.map((h) => h.estudio || 0).join() === '0,0,0,0,0,6,10');
+{ const q = (casa) => { p.homeId = casa; let n = 0; for (let i = 0; i < 200; i++) { n += lanca(); } return n / 200; };
+  const lanca = () => { const pj = { id: 'pt', type: 'single', theme: Object.keys(UZ.DATA.themes)[0], style: 'trap', title: 'T', promo: 0, status: 'producao', tracks: [{ id: 't', title: 'T', lyr: 50, beat: { q: 50, status: 'pronto' }, vocal: 50, mix: { q: 50, status: 'pronto' } }] }; S.projects.pt = pj; const r = UZ.Music.release('pt'); delete S.projects.pt; return r.q; };
+  const a = q('h_foda'), b = q('h_casarao'), c2 = q('h_mansao'); t('casarão soma 6 e mansão soma 10', Math.abs(b - a - 6) < 1.2 && Math.abs(c2 - a - 10) < 1.2, [a, b, c2]); t('produtora não usa o estúdio da casa', UZ.Music.estudioCasa({ org: 'x' }) === 0); }
 for (let i = 0; i < 40; i++) { S.pending = []; p.energy = 9; UZ.Time.advanceDay(); } t('40 dias sem erro', true);
 console.log(`${ok} de ${tot} conferências passaram`); process.exit(ok === tot ? 0 : 1);

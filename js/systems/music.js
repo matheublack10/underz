@@ -450,7 +450,7 @@
         let q = w.beat * t.beat.q + w.lyrics * t.lyr + w.vocal * t.vocal + w.mix * t.mix.q;
         if (t.feat && t.feat.status === 'gravado') q += (t.feat.q - q) * 0.18 + 2;
         if (pj.type === 'album' && sameStyle) q += 1.5;
-        q = Math.round(U.clamp(q + U.gauss(0, 3), 1, 99));
+        q = Math.round(U.clamp(q + Music.estudioCasa(pj) + U.gauss(0, 3), 1, 99));
         const th = UZ.DATA.themes[pj.theme];
         let h = U.gauss(50, 14) + th.hook + (t.beat.q - 50) * 0.2;
         if (pj.theme === 'diss' && pj.target) h += 8;
@@ -494,6 +494,9 @@
       UZ.bus.emit('release', { project: pj, songs });
       return pj;
     },
+
+    /** estúdio da casa onde você mora: soma na qualidade final das suas músicas. Projeto da produtora usa o estúdio dela */
+    estudioCasa(pj) { return pj && pj.org ? 0 : UZ.Econ.home().estudio || 0; },
 
     /** lançamento de um projeto da produtora: mesma conta de qualidade, quem canta é o elenco */
     releaseCasa(pj) {
